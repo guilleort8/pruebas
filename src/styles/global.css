@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+@config '../../tailwind.config.mjs';
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-cream font-sans text-[17px] leading-relaxed text-ink antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-serif font-normal leading-tight text-ink;
+    text-wrap: balance;
+  }
+  /* Foco visible y propio en todo lo interactivo */
+  :focus-visible {
+    outline: 3px solid #3f5235;
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: #ffffff;
+  }
+  address {
+    font-style: normal;
+  }
+  /* Barra de acciones fija en móvil: que no tape el final de la página */
+  @media (max-width: 767.98px) {
+    body {
+      padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply relative py-14 sm:py-20;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center text-base font-bold leading-tight no-underline transition duration-200;
+  }
+  .btn-primary {
+    @apply bg-olive text-white shadow-soft hover:bg-olive-dark;
+  }
+  .btn-outline {
+    @apply border-2 border-olive bg-transparent text-olive hover:bg-olive hover:text-white;
+  }
+  .btn-light {
+    @apply bg-white text-olive-dark shadow-soft hover:bg-cream;
+  }
+  .btn-ghost-light {
+    @apply border-2 border-white/80 text-white hover:bg-white hover:text-olive-dark;
+  }
+  .card {
+    @apply rounded-3xl bg-white shadow-soft;
+  }
+  .link {
+    @apply font-bold text-olive underline decoration-sage decoration-2 underline-offset-4 hover:decoration-olive;
+  }
+  .price {
+    @apply font-bold whitespace-nowrap text-olive;
+    font-variant-numeric: tabular-nums;
+  }
+  .eyebrow {
+    @apply text-sm font-bold tracking-[0.18em] text-olive uppercase;
+  }
+}

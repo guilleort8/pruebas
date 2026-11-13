@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://barracu.es/sitemap-index.xml
