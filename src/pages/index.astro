@@ -1,0 +1,235 @@
+---
+import { getImage, Image } from 'astro:assets';
+import HoursList from '../components/HoursList.astro';
+import Icon from '../components/Icon.astro';
+import Leaf from '../components/Leaf.astro';
+import NewTab from '../components/NewTab.astro';
+import OpenNowBadge from '../components/OpenNowBadge.astro';
+import PdfButton from '../components/PdfButton.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import Stars from '../components/Stars.astro';
+import { business } from '../data/business';
+import { images } from '../data/images';
+import { reviews } from '../data/reviews';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { hasMenuPdf } from '../lib/pdf';
+import { url } from '../lib/url';
+
+// Imagen del hero: se precarga y se sirve en varios tamaños
+const heroWidths = [640, 960, 1280, 1920];
+const heroImage = await getImage({ src: images.hero.src, widths: heroWidths, format: 'webp', quality: 70 });
+const heroSizes = '100vw';
+
+const services = [
+  { icon: 'utensils', title: 'Carta variada', text: 'De raciones a hamburguesas, para todos los gustos.' },
+  { icon: 'pin', title: 'Ubicación y reservas', text: 'Fácil de encontrar. Reserva tu mesa por teléfono.' },
+  { icon: 'heart', title: 'Ambiente acogedor', text: 'Familiar, para venir con amigos o en familia.' },
+] as const;
+const { address } = business;
+---
+<BaseLayout
+  title="Barracu | Restaurante en Fuenlabrada · Raciones, bocadillos y cocina casera"
+  description={business.description}
+  path="/"
+  section="inicio"
+>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href={heroImage.src}
+    imagesrcset={heroImage.srcSet.attribute}
+    imagesizes={heroSizes}
+    fetchpriority="high"
+  />
+
+  {/* 1. Hero */}
+  <section class="on-dark relative isolate flex min-h-[34rem] items-center overflow-hidden bg-olive-dark text-white sm:min-h-[38rem]">
+    <img
+      src={heroImage.src}
+      srcset={heroImage.srcSet.attribute}
+      sizes={heroSizes}
+      width={images.hero.src.width}
+      height={images.hero.src.height}
+      alt={images.hero.alt}
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+      class="absolute inset-0 -z-20 h-full w-full object-cover"
+    />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#1f2b1a]/90 via-[#1f2b1a]/65 to-[#1f2b1a]/30" aria-hidden="true"></div>
+    <div class="container-page py-16">
+      <OpenNowBadge />
+      <h1 class="mt-6 max-w-2xl font-serif text-5xl text-white sm:text-6xl lg:text-7xl">Bienvenido a Barracu</h1>
+      <p class="mt-4 max-w-xl text-xl text-white sm:text-2xl">Cocina tradicional y casera en Fuenlabrada</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href={business.phoneHref} class="btn btn-light text-lg"><Icon name="phone" />Reservar por teléfono</a>
+        <a href={url('/carta')} class="btn btn-ghost-light"><Icon name="book" />Ver la carta</a>
+        <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ghost-light">
+          <Icon name="pin" />Cómo llegar<NewTab />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* 2 y 3. Carta física y menú del día */}
+  <section class="section isolate overflow-hidden">
+    <Leaf variant="a" class="-top-6 -right-10 w-44 rotate-12 opacity-25 sm:w-56" />
+    <div class="container-page grid gap-6 md:grid-cols-2">
+      <article class="card p-7 sm:p-9">
+        <p class="eyebrow">Carta física</p>
+        <h2 class="mt-2 text-3xl sm:text-4xl">Nuestra carta en PDF</h2>
+        <p class="mt-3 text-ink/80">
+          {hasMenuPdf
+            ? 'Descárgala y llévala siempre en el móvil.'
+            : 'Consulta todos los platos y precios en nuestra carta online.'}
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          {/* TODO: subir carta-barracu.pdf a public/ (mientras no exista, el botón de descarga no se muestra) */}
+          <PdfButton />
+          <a href={url('/carta')} class:list={['btn', hasMenuPdf ? 'btn-outline' : 'btn-primary']}><Icon name="book" />Ver la carta</a>
+        </div>
+      </article>
+
+      <article class="card p-7 sm:p-9">
+        <p class="eyebrow">Cada día</p>
+        <h2 class="mt-2 text-3xl sm:text-4xl">Menú del día</h2>
+        <p class="mt-3 text-ink/80">Publicamos el menú del día cada día en nuestro Instagram.</p>
+        <div class="mt-6">
+          <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+            <Icon name="instagram" />Ver el menú del día en Instagram<NewTab />
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  {/* 4. Reseñas */}
+  <section class="section bg-sage-light/50" aria-labelledby="titulo-resenas">
+    <div class="container-page">
+      <p class="eyebrow text-center">Opiniones</p>
+      <h2 id="titulo-resenas" class="mt-2 text-center text-3xl sm:text-4xl">Lo que dicen nuestros clientes</h2>
+      <ul class="mt-10 grid gap-5 md:grid-cols-3">
+        {reviews.map((review) => (
+          <li class="card flex flex-col gap-3 p-7">
+            <Stars rating={review.rating} />
+            {/* Si no hay texto se muestran solo las estrellas y el nombre */}
+            {review.text && <blockquote class="text-ink/85">«{review.text}»</blockquote>}
+            <p class="mt-auto font-bold">{review.author}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 text-center">
+        <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+          Ver más reseñas en Google<Icon name="external" size={18} /><NewTab />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  {/* 5. Postres caseros */}
+  <section class="section isolate overflow-hidden">
+    <Leaf variant="b" class="-bottom-10 -left-10 w-44 opacity-25 sm:w-56" />
+    <div class="container-page grid items-center gap-8 md:grid-cols-2 md:gap-14">
+      <Image
+        src={images.flan.src}
+        alt={images.flan.alt}
+        widths={[360, 540, 720]}
+        sizes="(min-width: 768px) 420px, 90vw"
+        loading="lazy"
+        class="blob mx-auto aspect-square w-full max-w-sm object-cover shadow-soft"
+      />
+      <div>
+        <p class="eyebrow">Para terminar</p>
+        <h2 class="mt-2 text-3xl sm:text-4xl">Postres caseros</h2>
+        <p class="mt-3 text-lg text-ink/85">Flan casero con nata y caramelo (según disponibilidad).</p>
+      </div>
+    </div>
+  </section>
+
+  {/* 6. Galería de platos */}
+  <section class="section pt-0" aria-labelledby="titulo-galeria">
+    <div class="container-page">
+      <h2 id="titulo-galeria" class="text-center text-3xl sm:text-4xl">Nuestros platos</h2>
+      <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+        {images.gallery.map((photo) => (
+          <li>
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              widths={[240, 400, 640]}
+              sizes="(min-width: 1152px) 360px, (min-width: 768px) 31vw, 46vw"
+              loading="lazy"
+              class="aspect-square w-full rounded-3xl object-cover shadow-soft"
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 7. Sobre nosotros */}
+  <section class="section isolate overflow-hidden bg-white">
+    <Leaf variant="c" class="-top-8 -right-8 w-44 opacity-20 sm:w-52" />
+    <div class="container-page max-w-3xl text-center">
+      <p class="eyebrow">Sobre nosotros</p>
+      <h2 class="mt-2 text-3xl sm:text-4xl">Como en casa, en Fuenlabrada</h2>
+      <p class="mt-5 text-lg text-ink/85">
+        En Barracu ofrecemos una experiencia culinaria en un ambiente familiar y moderno. Aquí vas a encontrar
+        cocina casera, raciones para compartir, bocadillos y platos para desayunar, comer o cenar en Fuenlabrada.
+        Ven con hambre y sin prisa: te esperamos.
+      </p>
+    </div>
+  </section>
+
+  {/* 8. Servicios */}
+  <section class="section" aria-labelledby="titulo-servicios">
+    <div class="container-page">
+      <h2 id="titulo-servicios" class="text-center text-3xl sm:text-4xl">Qué te espera en Barracu</h2>
+      <ul class="mt-10 grid gap-5 md:grid-cols-3">
+        {services.map((service) => (
+          <li class="card p-7 text-center transition duration-200 hover:-translate-y-1">
+            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sage-light text-olive">
+              <Icon name={service.icon} size={28} />
+            </span>
+            <h3 class="mt-4 text-2xl">{service.title}</h3>
+            <p class="mt-2 text-ink/80">{service.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 9. Redes y contacto */}
+  <section class="section bg-sage-light/50" aria-labelledby="titulo-redes">
+    <div class="container-page grid gap-10 md:grid-cols-2">
+      <div>
+        <h2 id="titulo-redes" class="text-3xl sm:text-4xl">Síguenos</h2>
+        <p class="mt-3 max-w-md text-lg text-ink/85">Mantente al día de nuestras novedades siguiéndonos en redes.</p>
+        <SocialLinks class="mt-6" />
+        <h3 class="mt-10 text-2xl">Dónde estamos</h3>
+        <address class="mt-2 text-ink/85">
+          {address.street}<br />
+          {address.postalCode} {address.locality}, {address.region}
+        </address>
+        <p class="mt-5 flex flex-wrap gap-3">
+          <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <Icon name="pin" />Cómo llegar<NewTab />
+          </a>
+          <a href={url('/contacto')} class="btn btn-outline">Contacto</a>
+        </p>
+      </div>
+      <div class="card p-7 sm:p-9">
+        <h3 class="flex items-center gap-2 text-2xl"><Icon name="clock" size={24} class="text-olive" />Horario</h3>
+        <HoursList class="mt-4" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Forma orgánica, como las fotos de la carta impresa */
+  .blob {
+    border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+  }
+</style>

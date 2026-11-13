@@ -1,0 +1,111 @@
+---
+import HoursList from '../components/HoursList.astro';
+import Icon from '../components/Icon.astro';
+import Leaf from '../components/Leaf.astro';
+import NewTab from '../components/NewTab.astro';
+import OpenNowBadge from '../components/OpenNowBadge.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { business } from '../data/business';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { address } = business;
+const mapQuery = `${business.name}, ${address.locality}`;
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
+const mapTitle = `Mapa de Google con la ubicación de ${business.name} en ${address.locality}`;
+---
+<BaseLayout
+  title="Contacto y cómo llegar | Barracu, Fuenlabrada"
+  description={`Barracu está en ${address.street}, ${address.postalCode} ${address.locality} (${address.region}). Reserva por teléfono en el ${business.phoneDisplay}. Consulta el horario y cómo llegar.`}
+  path="/contacto"
+  section="contacto"
+>
+  <section class="section isolate overflow-hidden pt-10 sm:pt-14">
+    <Leaf variant="a" class="-top-4 -right-10 w-40 rotate-12 opacity-25 sm:w-52" />
+    <div class="container-page">
+      <h1 class="text-4xl sm:text-6xl">Contacto y ubicación</h1>
+      <OpenNowBadge class="mt-5" />
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <div class="card p-7 sm:p-9">
+          <h2 class="text-3xl">Dónde estamos</h2>
+          <address class="mt-3 text-lg">
+            {address.street}<br />
+            {address.postalCode} {address.locality}, {address.region}
+          </address>
+          <p class="mt-5">
+            <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <Icon name="pin" />Cómo llegar<NewTab />
+            </a>
+          </p>
+
+          <h2 class="mt-10 text-3xl">Llámanos o escríbenos</h2>
+          <ul class="mt-3 space-y-1 text-lg">
+            <li>
+              <a href={business.phoneHref} class="link inline-flex min-h-11 items-center gap-2">
+                <Icon name="phone" />{business.phoneDisplay}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${business.email}`} class="link inline-flex min-h-11 items-center gap-2 break-all">
+                <Icon name="mail" />{business.email}
+              </a>
+            </li>
+            {business.whatsapp && (
+              <li>
+                <a href={`https://wa.me/${business.whatsapp}`} target="_blank" rel="noopener noreferrer" class="link inline-flex min-h-11 items-center gap-2">
+                  <Icon name="whatsapp" />WhatsApp<NewTab />
+                </a>
+              </li>
+            )}
+          </ul>
+
+          <h2 class="mt-10 text-3xl">Redes sociales</h2>
+          <SocialLinks class="mt-4" />
+        </div>
+
+        <div class="card p-7 sm:p-9">
+          <h2 class="flex items-center gap-2 text-3xl"><Icon name="clock" size={26} class="text-olive" />Horario</h2>
+          <HoursList class="mt-4 text-lg" />
+        </div>
+      </div>
+
+      {/* Mapa: solo se carga Google Maps cuando la persona pulsa "Ver mapa" */}
+      <div class="mt-6">
+        <h2 class="sr-only">Mapa</h2>
+        <div
+          data-map
+          data-src={mapSrc}
+          data-title={mapTitle}
+          class="card relative isolate flex aspect-[4/3] max-h-[30rem] w-full items-center justify-center overflow-hidden bg-sage-light sm:aspect-[16/9]"
+        >
+          <Leaf variant="b" class="-bottom-8 -left-6 w-40 text-olive opacity-20" />
+          <Leaf variant="c" class="-top-8 -right-6 w-40 text-olive opacity-20" />
+          <div class="px-6 text-center">
+            <p class="font-serif text-2xl">{address.street}</p>
+            <p class="text-ink/80">{address.postalCode} {address.locality}</p>
+            <button type="button" data-map-button class="btn btn-primary mt-5">
+              <Icon name="pin" />Ver mapa
+            </button>
+            <p class="mt-3 text-sm text-ink/70">El mapa se carga desde Google Maps.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((box) => {
+    box.querySelector('[data-map-button]')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = box.dataset.src ?? '';
+      iframe.title = box.dataset.title ?? 'Mapa';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      iframe.allowFullscreen = true;
+      iframe.className = 'absolute inset-0 h-full w-full border-0';
+      box.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
+</script>

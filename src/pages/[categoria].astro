@@ -1,0 +1,107 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BocadillosTable from '../components/BocadillosTable.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CallCta from '../components/CallCta.astro';
+import CategoryNav from '../components/CategoryNav.astro';
+import DishCard from '../components/DishCard.astro';
+import Icon from '../components/Icon.astro';
+import Leaf from '../components/Leaf.astro';
+import { business } from '../data/business';
+import { categories, type Category } from '../data/menu';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { breadcrumbSchema, menuSectionSchema } from '../lib/schema';
+import { url } from '../lib/url';
+
+export const getStaticPaths = (() =>
+  categories.map((category, index) => ({
+    params: { categoria: category.slug },
+    props: {
+      category,
+      previous: categories[index - 1] ?? null,
+      next: categories[index + 1] ?? null,
+    },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  category: Category;
+  previous: Category | null;
+  next: Category | null;
+}
+const { category, previous, next } = Astro.props;
+
+const path = `/${category.slug}`;
+const crumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Carta', path: '/carta' },
+  { name: category.name, path },
+];
+const hasTwoPrices = category.dishes.some((dish) => dish.prices);
+---
+<BaseLayout
+  title={category.seoTitle}
+  description={category.seoDescription}
+  path={path}
+  section="carta"
+  schema={[breadcrumbSchema(crumbs), menuSectionSchema(category)]}
+>
+  <article class="section isolate overflow-hidden pt-6 sm:pt-8">
+    <Leaf variant="c" class="-top-6 -right-10 w-40 opacity-20 sm:w-52" />
+    <div class="container-page max-w-4xl">
+      <Breadcrumbs items={crumbs} />
+
+      <header class="mt-4">
+        <h1 class="text-4xl sm:text-6xl">{category.name}</h1>
+        <p class="mt-3 text-lg text-ink/85">{category.intro}</p>
+      </header>
+
+      <div class="mt-6">
+        <CategoryNav current={category.slug} />
+      </div>
+
+      <div class="mt-6">
+        {hasTwoPrices ? (
+          <BocadillosTable dishes={category.dishes} caption={`${category.name}: precios en montadito y en bocadillo`} />
+        ) : (
+          <ul class="grid gap-4">
+            {category.dishes.map((dish) => <DishCard dish={dish} showAllergens={!category.byPhone} />)}
+          </ul>
+        )}
+      </div>
+
+      {category.note && (
+        <p class="mt-5 rounded-2xl border border-sage bg-sage-light/50 px-5 py-3 font-bold text-olive-dark">{category.note}</p>
+      )}
+
+      {category.byPhone && (
+        <div class="mt-8 text-center">
+          <a href={business.phoneHref} class="btn btn-primary min-h-14 px-8 text-lg">
+            <Icon name="phone" size={22} />Llamar para encargar
+          </a>
+          <p class="mt-4 text-ink/80">Alérgenos: consúltalos al hacer el encargo.</p>
+        </div>
+      )}
+
+      <p class="mt-8 text-[15px] text-ink/80">
+        Precios con IVA incluido. Si tienes alguna alergia o intolerancia alimentaria, consulta con nuestro personal antes de pedir.
+      </p>
+
+      <nav aria-label="Otras categorías" class="mt-8 flex flex-wrap justify-between gap-3 border-t border-sage/50 pt-6">
+        {previous ? (
+          <a href={url(`/${previous.slug}`)} class="link inline-flex min-h-11 items-center gap-1">
+            <span aria-hidden="true">←</span> {previous.name}
+          </a>
+        ) : <span></span>}
+        {next ? (
+          <a href={url(`/${next.slug}`)} class="link ml-auto inline-flex min-h-11 items-center gap-1 text-right">
+            {next.name} <span aria-hidden="true">→</span>
+          </a>
+        ) : <span></span>}
+      </nav>
+
+      <div class="mt-12">
+        <CallCta />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

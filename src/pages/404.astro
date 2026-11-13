@@ -1,0 +1,25 @@
+---
+import Leaf from '../components/Leaf.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+<BaseLayout
+  title="Página no encontrada | Barracu"
+  description="Esta página no existe. Vuelve al inicio o consulta la carta de Barracu."
+  path="/404"
+  noindex
+>
+  <section class="section isolate flex min-h-[60vh] items-center overflow-hidden">
+    <Leaf variant="a" class="top-0 -right-10 w-44 rotate-12 opacity-25" />
+    <Leaf variant="b" class="bottom-0 -left-10 w-44 opacity-25" />
+    <div class="container-page text-center">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="mt-2 text-4xl sm:text-6xl">Vaya, esta página no existe.</h1>
+      <p class="mt-4 text-lg text-ink/85">Puede que el enlace esté mal escrito o que la página haya cambiado de sitio.</p>
+      <p class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href={url('/')} class="btn btn-primary">Ir al inicio</a>
+        <a href={url('/carta')} class="btn btn-outline">Ver la carta</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
