@@ -1,0 +1,57 @@
+name: Publicar la web en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Dirección de pruebas. Para pasar la web a barracu.es, ver el README
+  # (SITE_URL=https://barracu.es, BASE_PATH=/, NOINDEX=false).
+  SITE_URL: https://guilleort8.github.io
+  BASE_PATH: /pruebas
+  NOINDEX: 'true'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Comprobar horario y carta
+        run: |
+          npx vitest run
+          npm run verify:menu
+      - name: Generar la web con Astro
+        uses: withastro/action@v3
+        with:
+          node-version: 22
+      - name: Comprobar la web generada
+        run: npm run verify:dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
