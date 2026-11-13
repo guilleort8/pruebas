@@ -1,2 +1,69 @@
-# pruebas
-Pruebas pa aprender
+# Web de Barracu
+
+Nueva web del restaurante **Barracu** (Fuenlabrada, Madrid).
+
+## 1. Dónde está
+
+- **Web publicada (dirección de pruebas):** https://guilleort8.github.io/pruebas/
+- **Repositorio:** https://github.com/guilleort8/pruebas
+- La dirección definitiva será **https://barracu.es** (todavía apunta a la web antigua; ver el punto 4).
+
+La web se vuelve a publicar sola cada vez que se sube un cambio a la rama principal (`main`).
+
+## 2. Cómo pedir cambios
+
+No hace falta saber programar. Abre **Claude Code** en esta carpeta y escribe lo que quieres cambiar con palabras normales. Por ejemplo:
+
+- «Sube el precio de las patatas bravas a 7,50 €.»
+- «A partir de ahora abrimos también los martes, de 8:30 a medianoche.»
+- «Añade a Raciones un plato nuevo: Ensaladilla rusa, 9 €, lleva huevo y pescado.»
+- «Quita el Sándwich vegetal de la carta.»
+
+Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y te confirma cuándo está en la web.
+
+## 3. Cómo cambiar las fotos y el PDF de la carta
+
+- **Fotos:** deja las fotos nuevas en la carpeta `src/assets/img/` (da igual el nombre) y dile a Claude Code, por ejemplo: «He dejado fotos nuevas en la carpeta de imágenes: usa `calamares.jpg` para Productos del mar y `flan.jpg` para el postre».
+- **Logo:** igual: deja el archivo del logo en esa carpeta y pide «pon este logo en la cabecera».
+- **PDF de la carta:** deja el archivo con el nombre `carta-barracu.pdf` en la carpeta `public/` y dile «he subido el PDF de la carta, publícalo». El botón «Descargar la carta (PDF)» aparece solo cuando el archivo existe.
+
+## 4. Pasar la web a barracu.es
+
+**No hacerlo hasta que la web esté aprobada.** Cuando llegue el momento, dile a Claude Code: «pasa la web a barracu.es». Los pasos que seguirá son:
+
+1. En `.github/workflows/deploy.yml`, cambiar `SITE_URL` a `https://barracu.es`, `BASE_PATH` a `/` y `NOINDEX` a `false`, y añadir el archivo `public/CNAME` con el texto `barracu.es`.
+2. Configurar `barracu.es` como dominio personalizado en GitHub Pages y activar HTTPS.
+3. Darte los datos exactos que hay que poner en el panel de Hostinger (Dominios → barracu.es → DNS / Nameservers → Registros DNS):
+   - Cuatro registros **A** para `@` (barracu.es): `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153` (borrando el registro A antiguo de Hostinger).
+   - Un registro **CNAME** para `www` que apunte a `guilleort8.github.io`.
+4. Comprobar cuándo se ha propagado el cambio, que el candado (HTTPS) funciona y que `www.barracu.es` lleva a `barracu.es`.
+
+## 5. Pendiente (TODO)
+
+- [ ] **Fotos reales**: portada, una por categoría (11), flan y 6 de la galería. Ahora hay imágenes provisionales.
+- [ ] **Logo** en imagen (ahora el nombre va en texto).
+- [ ] **PDF de la carta** (`public/carta-barracu.pdf`).
+- [ ] **Texto de las tres reseñas** de Google (ahora solo aparecen nombre y estrellas).
+- [ ] **Validar los alérgenos** de todos los platos con el restaurante.
+- [ ] **Número de WhatsApp** (si se quiere mostrar el botón).
+- [ ] Cuando esté aprobada, **pasar la web a barracu.es** (punto 4).
+
+---
+
+<details>
+<summary>Detalles técnicos (para quien programe)</summary>
+
+Astro (salida estática) + Tailwind CSS + TypeScript. Todo el contenido editable está en `src/data/`.
+
+```bash
+npm install
+npm run dev          # ver la web en local
+npm run build        # generar la web en dist/
+npx vitest run       # tests del horario ("Abierto ahora")
+npm run verify:menu  # comprueba platos y precios de la carta
+npm run verify:dist  # comprueba la web generada (SEO, JSON-LD, enlaces)
+npx astro check      # comprobación de tipos
+```
+
+Más información en `CLAUDE.md`.
+</details>
