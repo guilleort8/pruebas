@@ -1,0 +1,11 @@
+---
+interface Props { rating: number }
+const { rating } = Astro.props;
+---
+<span class="inline-flex gap-0.5 text-[#B7791F]" role="img" aria-label={`${rating} de 5 estrellas`}>
+  {Array.from({ length: 5 }, (_, i) => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill={i < rating ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5">
+      <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+    </svg>
+  ))}
+</span>

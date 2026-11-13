@@ -1,0 +1,86 @@
+---
+import '@fontsource/dm-serif-display/latin-400.css';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';
+import '../styles/global.css';
+
+import { getImage } from 'astro:assets';
+import titleFontUrl from '@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2?url';
+
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import JsonLd from '../components/JsonLd.astro';
+import MobileActionBar from '../components/MobileActionBar.astro';
+import { images } from '../data/images';
+import { restaurantSchema } from '../lib/schema';
+import { canonicalAssetUrl, canonicalUrl, url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Ruta lógica de la página, sin `base`: "/", "/carta", "/combos"… */
+  path: string;
+  section?: 'inicio' | 'carta' | 'contacto';
+  /** JSON-LD propio de la página (además del de Restaurant). */
+  schema?: Record<string, unknown>[];
+  /** Página que no debe indexarse nunca (404). */
+  noindex?: boolean;
+}
+
+const { title, description, path, section, schema = [], noindex = false } = Astro.props;
+
+// Mientras la web esté en la dirección de pruebas (github.io) no debe indexarse.
+const blockIndexing = noindex || process.env.NOINDEX === 'true';
+
+const canonical = canonicalUrl(path);
+const ogImage = await getImage({ src: images.og.src, width: 1200, height: 630, format: 'png' });
+// Para compartir: dirección real donde está publicada la imagen ahora mismo.
+const ogImageUrl = new URL(ogImage.src, Astro.site).href;
+// Para Google (JSON-LD): siempre el dominio definitivo.
+const schemaImageUrl = canonicalAssetUrl(ogImage.src);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {blockIndexing && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#3F5235" />
+
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="preload" href={titleFontUrl} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Barracu" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={images.og.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <JsonLd data={[restaurantSchema(schemaImageUrl), ...schema]} />
+  </head>
+  <body>
+    <a href="#contenido" class="sr-only z-50 rounded-full bg-olive px-5 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+      Saltar al contenido
+    </a>
+    <Header path={path} section={section} />
+    <main id="contenido" tabindex="-1" class="pt-[4.6rem] outline-none">
+      <slot />
+    </main>
+    <Footer />
+    <MobileActionBar />
+  </body>
+</html>

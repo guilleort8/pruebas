@@ -1,0 +1,36 @@
+---
+/**
+ * Chip "Abierto ahora". En el HTML estático muestra un texto neutro;
+ * el script lo actualiza con la hora real de Madrid.
+ */
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+---
+<p
+  data-open-badge
+  class:list={[
+    'inline-flex min-h-9 items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-bold text-ink shadow-soft',
+    className,
+  ]}
+>
+  <span data-open-dot class="h-2.5 w-2.5 shrink-0 rounded-full bg-sage" aria-hidden="true"></span>
+  <span data-open-text>Consulta nuestro horario</span>
+</p>
+
+<script>
+  import { openingHours } from '../data/business';
+  import { getOpenStatus } from '../lib/openingHours';
+
+  function update() {
+    const status = getOpenStatus(openingHours, new Date());
+    document.querySelectorAll<HTMLElement>('[data-open-badge]').forEach((badge) => {
+      const text = badge.querySelector('[data-open-text]');
+      const dot = badge.querySelector<HTMLElement>('[data-open-dot]');
+      if (text) text.textContent = status.label;
+      if (dot) dot.style.backgroundColor = status.isOpen ? '#2E8B3D' : '#B3402E';
+      badge.dataset.open = String(status.isOpen);
+    });
+  }
+  update();
+  setInterval(update, 60_000);
+</script>

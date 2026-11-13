@@ -1,0 +1,135 @@
+---
+import { business } from '../data/business';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props { path: string; section?: 'inicio' | 'carta' | 'contacto' }
+const { path, section } = Astro.props;
+
+const nav = [
+  { label: 'Inicio', path: '/', key: 'inicio' },
+  { label: 'Carta', path: '/carta', key: 'carta' },
+  { label: 'Contacto', path: '/contacto', key: 'contacto' },
+] as const;
+
+/** aria-current="page" en la página exacta; "true" si estamos dentro de esa sección (p. ej. una categoría de la carta). */
+const current = (item: (typeof nav)[number]) =>
+  item.path === path ? 'page' : item.key === section ? 'true' : undefined;
+---
+<header data-header class="site-header fixed inset-x-0 top-0 z-40 border-b border-sage/30 bg-cream/95 backdrop-blur">
+  <div class="container-page header-inner flex items-center justify-between gap-3">
+    {/* TODO: sustituir el texto por el logo en imagen cuando esté disponible */}
+    <a href={url('/')} class="logo inline-flex min-h-11 items-center font-serif leading-none text-olive" aria-label="Barracu, ir al inicio">Barracu</a>
+
+    <nav aria-label="Principal" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {nav.map((item) => (
+          <li>
+            <a href={url(item.path)} aria-current={current(item)} class="nav-link inline-flex min-h-11 items-center rounded-full px-4 font-bold text-ink transition duration-200 hover:text-olive">
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href={business.phoneHref} class="btn btn-primary min-h-11 px-5 py-2" aria-label={`Reservar por teléfono: ${business.phoneDisplay}`}>
+        <Icon name="phone" size={18} />
+        Reservar
+      </a>
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="menu-movil"
+        aria-label="Abrir el menú"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-sage text-olive-dark md:hidden"
+      >
+        <span data-icon-open><Icon name="menu" size={22} /></span>
+        <span data-icon-close hidden><Icon name="close" size={22} /></span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="menu-movil" data-mobile-menu aria-label="Menú móvil" hidden class="mobile-menu border-t border-sage/30 bg-cream md:hidden">
+    <ul class="container-page flex flex-col py-3">
+      {nav.map((item) => (
+        <li>
+          <a href={url(item.path)} aria-current={current(item)} class="nav-link flex min-h-12 items-center rounded-2xl px-3 font-serif text-2xl text-ink">
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .header-inner {
+    padding-block: 0.9rem;
+    transition: padding 0.25s ease;
+  }
+  .logo {
+    font-size: 1.9rem;
+    transition: font-size 0.25s ease;
+  }
+  .site-header {
+    transition: box-shadow 0.25s ease;
+  }
+  .site-header[data-scrolled] {
+    box-shadow: 0 6px 24px -12px rgba(26, 26, 26, 0.25);
+  }
+  .site-header[data-scrolled] .header-inner {
+    padding-block: 0.4rem;
+  }
+  .site-header[data-scrolled] .logo {
+    font-size: 1.55rem;
+  }
+  .nav-link[aria-current] {
+    color: #3f5235;
+    text-decoration: underline;
+    text-decoration-color: #a9b89a;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+  }
+  .mobile-menu:not([hidden]) {
+    animation: menu-in 0.2s ease;
+  }
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+
+  // La cabecera se compacta al hacer scroll
+  const onScroll = () => header?.toggleAttribute('data-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Menú móvil accesible
+  function setOpen(open: boolean) {
+    if (!toggle || !menu) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar el menú' : 'Abrir el menú');
+    menu.hidden = !open;
+    toggle.querySelector<HTMLElement>('[data-icon-open]')!.hidden = open;
+    toggle.querySelector<HTMLElement>('[data-icon-close]')!.hidden = !open;
+  }
+  const isOpen = () => toggle?.getAttribute('aria-expanded') === 'true';
+
+  toggle?.addEventListener('click', () => setOpen(!isOpen()));
+  menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) {
+      setOpen(false);
+      toggle?.focus();
+    }
+  });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && setOpen(false));
+</script>

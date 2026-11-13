@@ -1,0 +1,62 @@
+---
+/** Iconos SVG en línea (trazo simple). Decorativos por defecto. */
+export type IconName = keyof typeof paths;
+
+const paths = {
+  // Interfaz
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  book: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z M12 6v14',
+  pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',
+  mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M3 7l9 6 9-6',
+  download: 'M12 3v12 M7 11l5 5 5-5 M4 20h16',
+  'arrow-left': 'M19 12H5 M11 6l-6 6 6 6',
+  'arrow-right': 'M5 12h14 M13 6l6 6-6 6',
+  external: 'M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  menu: 'M4 7h16 M4 12h16 M4 17h16',
+  close: 'M6 6l12 12 M18 6L6 18',
+  utensils: 'M7 3v8a2 2 0 0 0 2 2v8 M5 3v6 M9 3v6 M17 21v-7h-3s0-9 3-11v11',
+  heart: 'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',
+  // Redes
+  instagram: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M17.5 6.5h.01',
+  tiktok: 'M10 12a4 4 0 1 0 4 4V3c.5 3 2.5 5 5.5 5',
+  facebook: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z',
+  whatsapp: 'M4 20l1.3-4A8 8 0 1 1 8.5 19z M9 9c0 3 3 6 6 6l1.2-1.5-2-1-1 .8c-.8-.4-1.6-1.2-2-2l.8-1-1-2z',
+  // Alérgenos
+  gluten: 'M12 21V5 M12 9L9 6 M12 9l3-3 M12 13l-3-3 M12 13l3-3 M12 17l-3-3 M12 17l3-3',
+  crustaceos: 'M6 13a6 6 0 0 1 12 0c0 3.5-2.5 6-6 6 M18 13h-5 M12 19l-3 2 M9 8L6 4 M12 7l-1-4',
+  huevo: 'M12 3c-3.5 0-6 5-6 9a6 6 0 0 0 12 0c0-4-2.5-9-6-9z',
+  pescado: 'M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2z M8 11h.01',
+  cacahuetes: 'M12 3a4 4 0 0 0-3 6.6c.6.8.6 1.9 0 2.8a5 5 0 1 0 6 0c-.6-.9-.6-2 0-2.8A4 4 0 0 0 12 3z',
+  soja: 'M4 14c0-6 5-10 16-10 0 9-4 16-10 16-3 0-6-2-6-6z M9 14h.01 M13 10h.01',
+  lacteos: 'M9 2h6v4l2 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3z M7 13h10',
+  'frutos-cascara': 'M5 10a7 5 0 0 1 14 0z M6 10c0 6 3 10 6 11 3-1 6-5 6-11 M12 5V2',
+  apio: 'M12 22V10 M12 10C9 8 8 5 9 2c2 1 3 4 3 8z M12 10c3-2 4-5 3-8-2 1-3 4-3 8z M8 22h8',
+  mostaza: 'M8 6h8v3a3 3 0 0 1 1 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a3 3 0 0 1 1-2z M10 2h4v4h-4z',
+  sesamo: 'M7 6c2 1 3 3 2 5-2-1-3-3-2-5z M16 5c1 2 0 4-2 5-1-2 0-4 2-5z M12 14c2 1 3 3 2 5-2-1-3-3-2-5z',
+  sulfitos: 'M8 3h8l-1 6a3 3 0 0 1-6 0z M12 12v8 M8 21h8',
+  altramuces: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M16 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  moluscos: 'M12 20c-5 0-9-4-9-9a9 9 0 0 1 18 0c0 5-4 9-9 9z M12 20V4 M12 20L5 8 M12 20l7-12',
+} as const;
+
+interface Props {
+  name: IconName;
+  class?: string;
+  size?: number;
+}
+const { name, class: className = '', size = 20 } = Astro.props;
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  class:list={['shrink-0', className]}
+><path d={paths[name]} /></svg>

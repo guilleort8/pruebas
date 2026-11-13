@@ -1,0 +1,30 @@
+---
+/** Barra de acciones fija abajo, solo en móvil (<768 px). */
+import { business } from '../data/business';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import NewTab from './NewTab.astro';
+
+const item = 'flex min-h-[4.25rem] flex-1 flex-col items-center justify-center gap-0.5 text-[13px] font-bold text-white active:bg-white/10';
+---
+<nav aria-label="Acciones rápidas" class="mobile-bar on-dark fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-olive md:hidden">
+  <ul class="flex divide-x divide-white/15">
+    <li class="flex flex-1">
+      <a href={business.phoneHref} class={item}><Icon name="phone" size={22} />Llamar</a>
+    </li>
+    <li class="flex flex-1">
+      <a href={url('/carta')} class={item}><Icon name="book" size={22} />Carta</a>
+    </li>
+    <li class="flex flex-1">
+      <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class={item}>
+        <Icon name="pin" size={22} />Cómo llegar<NewTab />
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .mobile-bar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+</style>

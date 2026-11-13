@@ -1,0 +1,32 @@
+---
+import { business } from '../data/business';
+import Icon from './Icon.astro';
+
+interface Props { tone?: 'light' | 'dark'; class?: string }
+const { tone = 'light', class: className = '' } = Astro.props;
+
+const networks = [
+  { name: 'Instagram', icon: 'instagram', href: business.social.instagram },
+  { name: 'TikTok', icon: 'tiktok', href: business.social.tiktok },
+  { name: 'Facebook', icon: 'facebook', href: business.social.facebook },
+] as const;
+const style =
+  tone === 'dark'
+    ? 'border-white/40 text-white hover:bg-white hover:text-olive-dark'
+    : 'border-sage text-olive hover:bg-olive hover:text-white hover:border-olive';
+---
+<ul class:list={['flex flex-wrap gap-3', className]}>
+  {networks.map((n) => (
+    <li>
+      <a
+        href={n.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${n.name} de Barracu (se abre en una pestaña nueva)`}
+        class:list={['inline-flex h-12 w-12 items-center justify-center rounded-full border-2 transition duration-200', style]}
+      >
+        <Icon name={n.icon} size={22} />
+      </a>
+    </li>
+  ))}
+</ul>

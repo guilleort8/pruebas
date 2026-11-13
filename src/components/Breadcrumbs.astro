@@ -1,0 +1,23 @@
+---
+import { url } from '../lib/url';
+
+interface Props { items: { name: string; path: string }[] }
+const { items } = Astro.props;
+---
+<nav aria-label="Migas de pan" class="text-sm">
+  <ol class="flex flex-wrap items-center gap-x-1 text-ink/70">
+    {items.map((item, i) => {
+      const last = i === items.length - 1;
+      return (
+        <li class="inline-flex items-center gap-x-1">
+          {i > 0 && <span aria-hidden="true">›</span>}
+          {last ? (
+            <span aria-current="page" class="py-3 font-bold text-ink">{item.name}</span>
+          ) : (
+            <a href={url(item.path)} class="inline-flex min-h-11 min-w-11 items-center justify-center px-1 underline decoration-sage underline-offset-4 hover:text-olive">{item.name}</a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
