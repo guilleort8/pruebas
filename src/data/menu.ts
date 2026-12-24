@@ -219,7 +219,7 @@ const categoryData: CategoryData[] = [
       },
       {
         name: 'Cachopo de ternera trinchado',
-        description: 'Filete de ternera relleno de jamón serrano y queso, empanado y frito.',
+        description: 'Filetes de ternera rellenos de jamón serrano y queso, empanados y fritos.',
         price: 16.5,
         allergens: ['gluten', 'huevo', 'lacteos'],
       },
@@ -427,31 +427,30 @@ const categoryData: CategoryData[] = [
     name: 'Hamburguesas',
     cardName: 'Hamburguesas',
     intro: 'De la Junior a la doble de la casa.',
-    note: 'Todas las hamburguesas incluyen patatas fritas.',
     dishes: [
       {
         name: 'Hamburguesa caramelizada',
         description:
-          'Carne Angus de 250 g con lechuga, tomate, cebolla caramelizada y queso de cabra.',
+          'Hamburguesa de carne Angus 250 g acompañada de lechuga y tomate con cebolla caramelizada y queso de cabra (patatas fritas incluidas).',
         price: 11,
         allergens: ['gluten', 'lacteos'],
       },
       {
         name: 'Hamburguesa Barracu',
         description:
-          'Lechuga, tomate, cebolla, huevo frito, doble de carne, doble de queso, jamón york y serrano.',
+          'Lechuga, tomate, cebolla, huevo frito, doble de carne, doble de queso, jamón york y serrano (patatas fritas incluidas).',
         price: 11,
         allergens: ['gluten', 'huevo', 'lacteos'],
       },
       {
         name: 'Hamburguesa de pollo crujiente',
-        description: 'Pollo empanado con Corn Flakes, lechuga, tomate, beicon, queso y cebolla.',
+        description: 'Pollo empanado con Corn Flakes, lechuga, tomate, beicon, queso y cebolla (patatas fritas incluidas).',
         price: 9,
         allergens: ['gluten', 'huevo', 'lacteos'],
       },
       {
         name: 'Hamburguesa Junior',
-        description: 'Hamburguesa sencilla de carne y queso.',
+        description: 'Hamburguesa sencilla de carne y queso (patatas fritas incluidas).',
         price: 6,
         allergens: ['gluten', 'lacteos'],
       },
@@ -462,24 +461,23 @@ const categoryData: CategoryData[] = [
     name: 'Sándwiches',
     cardName: 'Sándwiches',
     intro: 'Del mixto al de tres pisos.',
-    note: 'Todos los sándwiches incluyen patatas fritas.',
     dishes: [
       {
         name: 'Sándwich Especial Barracu',
         description:
-          'Tres pisos de pan con lechuga, tomate, atún, espárragos, jamón york, beicon, queso y tortilla francesa.',
+          'Tres pisos de pan con lechuga, tomate, atún, espárragos, jamón york, beicon, queso y tortilla francesa (patatas fritas incluidas).',
         price: 9,
         allergens: ['gluten', 'pescado', 'huevo', 'lacteos'],
       },
       {
         name: 'Sándwich vegetal',
-        description: 'Lechuga, tomate, huevo cocido, atún y espárragos.',
+        description: 'Lechuga, tomate, huevo cocido, atún y espárragos (patatas fritas incluidas).',
         price: 6.5,
         allergens: ['gluten', 'huevo', 'pescado'],
       },
       {
         name: 'Sándwich mixto',
-        description: 'Sándwich clásico de jamón y queso.',
+        description: 'Sándwich clásico de jamón y queso (patatas fritas incluidas).',
         price: 3.5,
         allergens: ['gluten', 'lacteos'],
       },

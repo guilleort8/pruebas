@@ -41,7 +41,7 @@ export function initDeck() {
     const set = (s: string, t: string) => { el.querySelector(s)!.textContent = t; };
     const img = el.querySelector('img')!;
     img.src = plates[id(e)]!;
-    if (['bocadillos', 'tostajos'].includes(e.slug) || id(e) === 'raciones/queso-curado') img.className = 'tabla'; // apaisado: puede ir más grande
+    if (e.slug === 'bocadillos' || id(e) === 'raciones/queso-curado') img.className = 'tabla'; // apaisado: puede ir más grande
     const cat = names[e.slug]!; // "Bocadillo de…" ya dice su categoría
     set('[data-c]', cat.slice(0, 5) === e.name.slice(0, 5) ? '' : cat);
     set('[data-n]', e.name);

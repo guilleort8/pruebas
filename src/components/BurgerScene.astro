@@ -4,44 +4,49 @@ import { allergenLabels, type Dish, type Option } from '../data/menu';
 import AddButton from './AddButton.astro';
 interface Props { dish: Dish; option: Option }
 const { dish, option } = Astro.props;
-const parts = (dish.description ?? '').replace(/\.$/, '').split(', ');
+const parts = (dish.description ?? '').replace(/\.$/, '').split(/, | (?=\()/);
 const wave = (w: number, h: number, n: number) => { const s = (w * 2) / n; let d = `M${-w} 0`; for (let i = 0; i < n; i++) d += `q${s / 4} ${i % 2 ? h : h * 1.7} ${s / 2} ${h * 0.7}t${s / 2} ${-h * 0.7}`; return d; };
-const meat = '<rect x="-142" y="-34" width="284" height="38" rx="19" fill="#4A2418"/><rect x="-142" y="-36" width="284" height="34" rx="17" fill="#7A3F28"/><path d="M-118 -24h70M-20 -20h54M66 -25h48M-90 -12h44M10 -10h70" stroke="#9A5A3E" stroke-width="5" stroke-linecap="round"/>';
-const cheese = '<path d="M-150 -12H150L118 -2L92 24L58 0H-20L-52 30L-92 0H-126Z" fill="#E0A62A"/><path d="M-150 -14H150L118 -5L92 19L58 -4H-20L-52 25L-92 -4H-126Z" fill="#F7CB52"/>';
-/** De abajo arriba: palabra de la descripción que la hace aparecer, altura que ocupa y dibujo. */
+const meat = '<path d="M-146 -16Q-146 -36 -120 -37H120Q146 -36 146 -16Q146 4 118 4H-118Q-146 4 -146 -16Z" fill="#3E1D12"/><path d="M-146 -20Q-146 -38 -118 -38Q-60 -43 0 -39T118 -38Q146 -38 146 -20Q146 -5 118 -5H-118Q-146 -5 -146 -20Z" fill="#6E3822"/><path d="M-118 -25h40M-60 -30h30M-10 -22h46M52 -30h38M100 -22h22M-96 -13h30M-30 -12h34M40 -13h50" stroke="#945639" stroke-width="5" stroke-linecap="round"/>';
+const cheese = '<path d="M-152 -12H152L140 6Q120 26 96 34Q74 16 44 8H-40Q-70 14 -96 30Q-124 20 -140 6Z" fill="#DDBB62"/><path d="M-152 -15H152L140 1Q120 20 96 28Q74 10 44 2H-40Q-70 8 -96 24Q-124 14 -140 1Z" fill="#F5DC93"/><path d="M-120 -6H90" stroke="#FFF3C8" stroke-width="5" stroke-linecap="round"/>';
+/**
+ * De abajo arriba, en el mismo orden que en la foto del plato: palabra de la descripción que la hace aparecer,
+ * altura que ocupa y dibujo.
+ */
 const layers: [string, number, string][] = [
-  ['lechuga', 15, `<path d="${wave(156, 15, 9)}V-14H-156Z" fill="#6E8B4E"/><path d="${wave(150, 9, 11)}V-16H-150Z" fill="#9DB56F"/>`],
+  ['lechuga', 15, `<path d="${wave(162, 18, 9)}V-14H-162Z" fill="#5F8040"/><path d="${wave(155, 10, 11)}V-16H-155Z" fill="#94B35F"/>`],
   ['tomate', 17, [-92, 0, 92].map((x) => `<rect x="${x - 52}" y="-18" width="104" height="20" rx="10" fill="#9E2C18"/><rect x="${x - 52}" y="-19" width="104" height="16" rx="8" fill="#E0694A"/><path d="M${x - 30} -11h16m12 0h16m12 0h8" stroke="#F8D98B" stroke-width="4" stroke-linecap="round"/>`).join('')],
   ['cebolla', 10, [-104, -36, 34, 102].map((x) => `<rect x="${x - 40}" y="-11" width="80" height="12" rx="6" fill="#F0DDE8" stroke="#B98AA2" stroke-width="3"/>`).join('')],
-  ['huevo', 19, '<path d="M-150 -8Q-120 -26 -60 -20Q0 -30 70 -20Q130 -26 152 -6Q158 16 132 12Q112 30 92 10Q30 6 -20 10Q-62 34 -84 10Q-150 20 -150 -8Z" fill="#fff"/><path d="M-26 -18Q8 -52 46 -18Z" fill="#F2A922"/><path d="M-6 -28q14 -9 26 0" stroke="#FCD98A" stroke-width="6" fill="none" stroke-linecap="round"/>'],
-  ['carne', 34, meat], ['queso', 9, cheese], ['carne', 34, meat], ['queso', 9, cheese],
-  ['jamón', 11, `<path d="${wave(148, 9, 7)}V-12H-148Z" fill="#D98B86"/><path d="${wave(144, 4, 7)}V-13H-144Z" fill="#F2B7AE"/>`],
-  ['serrano', 13, `<path d="${wave(140, 12, 6)}V-14H-140Z" fill="#7E1F17"/><path d="${wave(136, 6, 6)}V-15H-136Z" fill="#B8433A"/><path d="M-120 -8q30 -8 60 0t60 0t60 0t56 0" stroke="#EDB3A2" stroke-width="4" fill="none"/>`],
+  ['carne', 34, meat],
+  ['jamón', 9, `<path d="${wave(152, 13, 7)}V-11H-152Z" fill="#CF8580"/><path d="${wave(148, 7, 7)}V-13H-148Z" fill="#F2B3AD"/>`],
+  ['queso', 10, cheese], ['carne', 34, meat], ['queso', 10, cheese],
+  ['serrano', 12, `<path d="${wave(146, 13, 6)}V-14H-146Z" fill="#7E1F17"/><path d="${wave(142, 7, 6)}V-15H-142Z" fill="#B8433A"/><path d="M-124 -8q30 -8 60 0t60 0t60 0t56 0" stroke="#EDB3A2" stroke-width="4" fill="none"/>`],
+  ['huevo', 38, '<path d="M-150 -6Q-126 -26 -66 -21Q0 -32 72 -21Q132 -26 152 -4Q160 20 136 18Q118 40 96 16Q34 8 -18 14Q-60 40 -86 14Q-152 26 -150 -6Z" fill="#D9A858"/><path d="M-146 -8Q-122 -27 -64 -22Q0 -32 70 -22Q128 -26 148 -7Q152 14 132 12Q114 32 94 10Q34 2 -18 8Q-60 32 -84 8Q-146 18 -146 -8Z" fill="#fff"/><path d="M-30 -20Q6 -52 48 -20Z" fill="#F2A922"/><path d="M-8 -31q16 -9 30 1" stroke="#FCD98A" stroke-width="6" fill="none" stroke-linecap="round"/>'],
 ];
-const step = 0.74 / Math.max(1, parts.length);
 let y = 392;
-const seen = new Map<number, number>();
 const drawn = layers.flatMap(([word, h, body]) => {
-  const k = parts.findIndex((p) => p.toLowerCase().includes(word));
-  if (k < 0) return [];
-  const nth = seen.get(k) ?? 0; seen.set(k, nth + 1);
+  if (!parts.some((p) => p.toLowerCase().includes(word))) return [];
   const top = y; y -= h;
-  return [{ body, y: top, s: 0.04 + k * step + nth * step * 0.4 }];
+  return [{ word, body, y: top, s: 0 }];
 });
-const seeds = [[-84, -44, -20], [-46, -66, 10], [-6, -76, -8], [36, -70, 24], [78, -50, 40], [-62, -30, 30], [-22, -46, -30], [20, -44, 12], [58, -30, -16], [104, -28, 30], [-108, -24, -40]];
+drawn.forEach((l, i) => (l.s = 0.04 + (i * 0.68) / Math.max(1, drawn.length - 1)));
+/** Cada ingrediente se subraya cuando cae su última capa; las patatas, al final. */
+const wordStart = (p: string) => Math.max(...drawn.filter((l) => p.toLowerCase().includes(l.word)).map((l) => l.s), p.startsWith('(') ? 0.88 : 0);
+const chips = [[-168, -14, -62], [-150, -6, -28], [-182, 2, -10], [-160, 8, 12], [168, -14, 64], [150, -6, 30], [184, 2, 8], [160, 8, -14], [-138, 12, -6], [138, 12, 8]];
+const seeds = [[-84, -44, -20], [-46, -66, 10], [-6, -76, -8], [36, -70, 24], [78, -50, 40], [-62, -30, 30], [-22, -46, -30], [20, -44, 12], [58, -30, -16], [104, -28, 30], [-108, -24, -40], [0, -96, 5], [-60, -86, -24], [62, -84, 26]];
 ---
 <section data-escena data-antes="0.45" id="la-de-la-casa" class="escena escena-burger" aria-labelledby="t-burger">
   <div data-fijo class="fijo on-dark bg-tomate text-white">
     <div class="wrap burger-caja">
-      <svg viewBox="40 0 320 450" class="burger" aria-hidden="true">
-        <ellipse cx="200" cy="436" rx="150" ry="12" fill="#000" opacity=".22" />
-        <g transform="translate(200 436)"><path d="M-146 -44H146V-26Q146 0 112 0H-112Q-146 0 -146 -26Z" fill="#B97430" /><path d="M-146 -46H146V-32Q146 -10 112 -10H-112Q-146 -10 -146 -32Z" fill="#D9964A" /><path d="M-146 -46H146V-38H-146Z" fill="#F6DFB0" /></g>
+      <svg viewBox="0 -14 400 470" class="burger" aria-hidden="true">
+        <ellipse cx="200" cy="442" rx="198" ry="13" fill="#000" opacity=".22" /><ellipse cx="200" cy="434" rx="196" ry="14" fill="#E9E1CE" /><ellipse cx="200" cy="431" rx="194" ry="12" fill="#FFFDF7" />
+        <g transform="translate(200 436)"><path d="M-146 -44H146V-26Q146 0 112 0H-112Q-146 0 -146 -26Z" fill="#9A5422" /><path d="M-146 -46H146V-32Q146 -10 112 -10H-112Q-146 -10 -146 -32Z" fill="#C98644" /><path d="M-146 -46H146V-38H-146Z" fill="#F6DFB0" /></g>
         {drawn.map((l) => <g transform={`translate(200 ${l.y})`}><g class="capa" style={`--s:${l.s.toFixed(3)}`} set:html={l.body} /></g>)}
-        <g transform={`translate(200 ${y})`}><g class="capa" style="--s:.82"><path d="M-148 0Q-156 -100 0 -106Q156 -100 148 0Q146 6 130 6H-130Q-146 6 -148 0Z" fill="#B97430" /><path d="M-148 -6Q-152 -100 0 -106Q152 -100 148 -6Q80 -14 0 -14T-148 -6Z" fill="#D9964A" /><path d="M-112 -52Q-84 -88 -30 -92" stroke="#EDBB78" stroke-width="11" fill="none" stroke-linecap="round" />{seeds.map(([a, b, c]) => <ellipse cx={a} cy={b} rx="7" ry="4.2" fill="#F6DFB0" transform={`rotate(${c} ${a} ${b})`} />)}</g></g>
+        <g transform={`translate(200 ${y})`}><g class="capa" style="--s:.8"><path d="M-148 0Q-156 -100 0 -106Q156 -100 148 0Q146 6 130 6H-130Q-146 6 -148 0Z" fill="#9A5422" /><path d="M-148 -6Q-152 -100 0 -106Q152 -100 148 -6Q80 -14 0 -14T-148 -6Z" fill="#C98644" /><path d="M-112 -52Q-84 -88 -30 -92" stroke="#E7AF6E" stroke-width="11" fill="none" stroke-linecap="round" />{seeds.map(([a, b, c]) => <ellipse cx={a} cy={b} rx="7" ry="4.2" fill="#F6DFB0" transform={`rotate(${c} ${a} ${b})`} />)}</g></g>
+        <g transform="translate(200 424)"><g class="capa" style="--s:.88">{chips.map(([a, b, c]) => <g transform={`translate(${a} ${b}) rotate(${c})`}><rect x="-31" y="-9" width="62" height="18" rx="5" fill="#D79C36" /><rect x="-31" y="-10" width="62" height="14" rx="5" fill="#F0C764" /></g>)}</g></g>
       </svg>
       <div class="burger-texto">
         <h2 id="t-burger" class="title-xl">{dish.name}</h2>
-        <p class="mt-3 text-[1.3rem] leading-snug font-bold sm:text-3xl">{parts.map((p, i) => <><span class="palabra" style={`--s:${(0.04 + i * step).toFixed(3)}`}>{p}{i < parts.length - 1 ? ',' : '.'}</span>{' '}</>)}</p>
+        <p class="mt-3 text-[1.3rem] leading-snug font-bold sm:text-3xl">{parts.map((p, i) => <><span class="palabra" style={`--s:${wordStart(p).toFixed(3)}`}>{p}{i === parts.length - 1 ? '.' : parts[i + 1]!.startsWith('(') ? '' : ','}</span>{' '}</>)}</p>
         <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <AddButton option={option} name={dish.name} class="w-fit" />
           <p class="text-sm">{dish.allergens.length ? `Alérgenos: ${dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal'}</p>
