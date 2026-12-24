@@ -1,21 +1,28 @@
 ---
 /** Horario completo. El script resalta el día de hoy. */
-import { dayLabels, dayOrder, openingHours } from '../data/business';
+import { dayLabels, dayOrder, openingHours, specialDays } from '../data/business';
 interface Props { class?: string }
 const { class: cls = '' } = Astro.props;
 const short = (h: string) => h.replace(/^0/, '');
+const text = (h: { open: string; close: string } | null) => (h ? `${short(h.open)} – ${short(h.close)}` : 'Cerrado');
+const longDate = (d: string) => new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 ---
 <dl data-hours class:list={['num', cls]}>
   {dayOrder.map((day, i) => {
     const h = openingHours[day];
     return (
-      <div data-day={i} class="flex justify-between gap-6 border-b border-current/15 py-2 last:border-0">
+      <div data-day={i} data-usual={text(h)} class="flex justify-between gap-6 border-b border-current/15 py-2 last:border-0">
         <dt>{dayLabels[day]}<span data-today-label hidden>, hoy</span></dt>
-        <dd>{h ? `${short(h.open)} – ${short(h.close)}` : 'Cerrado'}</dd>
+        <dd>{text(h)}</dd>
       </div>
     );
   })}
 </dl>
+{specialDays.length > 0 && (
+  <ul class="num mt-3 border-l-4 border-yema pl-3 text-[0.9375rem]">
+    {specialDays.map((d) => <li data-special={d.date}><strong>{longDate(d.date)}</strong>{d.note && ` (${d.note})`}: {text(d.hours).toLowerCase()}</li>)}
+  </ul>
+)}
 <style>
   dl :global([data-today]) { font-weight: 700; box-shadow: inset 4px 0 0 #f2b233; padding-left: 0.85rem; }
 </style>

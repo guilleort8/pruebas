@@ -11,7 +11,8 @@ const hoursAbove = ['/', '/contacto'].includes(Astro.props.path);
 const year = new Date().getFullYear();
 const a = 'inline-flex min-h-11 items-center underline decoration-white/40 underline-offset-4 hover:decoration-white';
 ---
-<footer class="on-dark mt-16 bg-olive-dark text-white">
+<div class="mantel mantel-fino mt-16" aria-hidden="true"></div>
+<footer class="on-dark bg-olive-dark text-white">
   <div class="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr]">
     <div>
       <p class="font-serif text-4xl">Barracu</p>

@@ -54,6 +54,15 @@ export const dayLabels: Record<DayKey, string> = {
   domingo: 'Domingo',
 };
 
+/**
+ * Días con horario distinto (festivos, vacaciones). Cambian solos el aviso de
+ * "Abierto ahora" y la tabla de horario. `hours: null` = cerrado ese día.
+ * Ejemplo: { date: '2027-01-01', hours: null, note: 'Año Nuevo' }
+ */
+export type SpecialDay = { date: string; hours: DayHours; note?: string };
+// TODO: pedir al restaurante los festivos y las vacaciones
+export const specialDays: SpecialDay[] = [];
+
 /** Horario de apertura (zona horaria Europe/Madrid). */
 export const openingHours: Record<DayKey, DayHours> = {
   lunes: { open: '08:30', close: '00:00' },

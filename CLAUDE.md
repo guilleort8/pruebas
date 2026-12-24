@@ -5,7 +5,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 ## Dónde está cada cosa
 
 - **`src/data/` → todo el contenido editable** (nunca escribir precios, platos, horarios ni teléfonos a mano en las páginas):
-  - `business.ts`: nombre, dirección, teléfono, email, WhatsApp, redes y **horario**.
+  - `business.ts`: nombre, dirección, teléfono, email, WhatsApp, redes, **horario** y `specialDays` (festivos y vacaciones).
   - `menu.ts`: **carta completa** (11 categorías, platos, precios, alérgenos), `formatPrice()`.
   - `reviews.ts`: reseñas de la portada.
   - `images.ts`: imágenes. Sin fotos reales se usan platos ilustrados (`src/assets/platos/`); al añadir una foto en `photos` o `gallery`, sustituye sola al dibujo.
@@ -15,7 +15,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - `src/lib/pdf.ts`: detecta si existe `public/carta-barracu.pdf`; si no existe, el botón de descarga se oculta.
 - `src/layouts/BaseLayout.astro`: `<head>` con SEO, cabecera, pie, barra móvil y panel "Mi lista".
 - `src/components/`: `MenuSelector` (pestañas, índice y filtro de alérgenos), `Dish` (una línea de la carta), `AddButton` (precio que se apunta en la lista), `Plate` (dibujo o foto).
-- `src/scripts/`: interacción sin librerías. `swipe.ts` (gesto de deslizar), `list.ts` (Mi lista), `filter.ts` (alérgenos ocultos), `menu.ts` (buscador, filtro, pestañas, paso entre categorías), `deck.ts` (baraja de la portada), `app.ts` (arranque, horario, paneles).
+- `src/scripts/`: interacción sin librerías. `swipe.ts` (gesto de deslizar), `list.ts` (Mi lista), `filter.ts` (alérgenos ocultos), `finder.ts` (panel de búsqueda), `live.ts` (avisos para lectores de pantalla), `menu.ts` (buscador, filtro, pestañas, paso entre categorías), `deck.ts` (baraja de la portada), `app.ts` (arranque, horario, paneles).
 - `src/pages/`: `index`, `carta`, `[categoria]` (genera las 11 categorías desde `menu.ts`), `contacto`, `404`.
 - `scripts/verify-menu.ts`: comprueba platos y precios contra la carta acordada.
 - `scripts/verify-dist.ts`: comprueba la web generada (titles, canonical, JSON-LD, enlaces rotos).
@@ -36,6 +36,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - El filtro de alérgenos es orientativo: los platos sin dato nunca se presentan como seguros.
 - "Mi lista" no es un pedido: se guarda solo en el dispositivo del cliente.
 - Diseño: líneas de carta, no tarjetas; sin fotos de stock, sin "foto pendiente", sin adornos genéricos.
+- Al añadir un plato a la carta hay que dibujarlo en `dishArt` (`scripts/make-plates.ts`) y ejecutar `npm run platos`: el dibujo debe corresponder al plato.
 
 ## Flujo obligatorio para cualquier cambio
 

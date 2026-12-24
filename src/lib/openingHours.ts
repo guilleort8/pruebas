@@ -1,4 +1,4 @@
-import type { DayHours, DayKey } from '../data/business';
+import type { DayHours, DayKey, SpecialDay } from '../data/business';
 
 export type WeekSchedule = Record<DayKey, DayHours>;
 
@@ -52,9 +52,17 @@ export function getStatusAt(
   schedule: WeekSchedule,
   dayIndex: number,
   minutes: number,
+  /** Horario especial de un día (0 = hoy, -1 = ayer…); `undefined` = el de siempre. */
+  special: (offset: number) => DayHours | undefined = () => undefined,
+  /** Nombre de un día lejano, p. ej. "8 de enero". */
+  farDay: (offset: number) => string = () => '',
 ): OpenStatus {
+  const hoursOn = (offset: number): DayHours => {
+    const s = special(offset);
+    return s !== undefined ? s : schedule[DAY_KEYS[(dayIndex + offset + 7) % 7]!];
+  };
   // 1) ¿Sigue abierto el turno de ayer (cierre pasada la medianoche)?
-  const yesterday = schedule[DAY_KEYS[(dayIndex + 6) % 7]!];
+  const yesterday = hoursOn(-1);
   if (yesterday) {
     const closes = closingMinutes(yesterday);
     if (closes > MINUTES_PER_DAY && minutes < closes - MINUTES_PER_DAY) {
@@ -63,7 +71,7 @@ export function getStatusAt(
   }
 
   // 2) ¿Está dentro del turno de hoy?
-  const today = schedule[DAY_KEYS[dayIndex]!];
+  const today = hoursOn(0);
   if (today) {
     const opens = toMinutes(today.open);
     if (minutes >= opens && minutes < closingMinutes(today)) {
@@ -75,13 +83,13 @@ export function getStatusAt(
   }
 
   // 3) Cerrado: buscar la siguiente apertura.
-  for (let offset = 1; offset <= 7; offset++) {
+  for (let offset = 1; offset <= 60; offset++) {
     const key = DAY_KEYS[(dayIndex + offset) % 7]!;
-    const next = schedule[key];
+    const next = hoursOn(offset);
     if (next) {
       return {
         isOpen: false,
-        label: `Cerrado · abre el ${DAY_NAMES[key]} ${formatHour(next.open)}`,
+        label: `Cerrado · abre el ${offset < 7 ? DAY_NAMES[key] : farDay(offset) || DAY_NAMES[key]} ${formatHour(next.open)}`,
       };
     }
   }
@@ -111,7 +119,23 @@ export function getOpenStatus(
   schedule: WeekSchedule,
   date: Date = new Date(),
   timeZone = 'Europe/Madrid',
+  specialDays: SpecialDay[] = [],
 ): OpenStatus {
   const { dayIndex, minutes } = getZonedParts(date, timeZone);
-  return getStatusAt(schedule, dayIndex, minutes);
+  const today = isoDate(date, timeZone);
+  const day = (offset: number) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + offset); return d; };
+  return getStatusAt(schedule, dayIndex, minutes,
+    (offset) => specialDays.find((s) => s.date === day(offset).toISOString().slice(0, 10))?.hours,
+    (offset) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(day(offset)));
+}
+
+/** Fecha "2026-12-24" en la zona horaria indicada. */
+export function isoDate(date: Date, timeZone = 'Europe/Madrid'): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+
+/** Versión corta para la cabecera del móvil: "Abierto hasta las 0:00", "Cerrado · abre mié 8:30". */
+export function shortStatus({ isOpen, label }: OpenStatus): string {
+  if (isOpen) return label.replace('Abierto ahora · cierra a', 'Abierto hasta');
+  return label.replace(/abre el ([^\s\d]{3})\S* a las? /, 'abre $1 ').replace(/ a las? /, ' ');
 }

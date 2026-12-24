@@ -19,19 +19,20 @@ import { url } from '../lib/url';
     <div class="pb-4 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pb-8">
       <div>
         <h1 class="font-serif text-[2.6rem] leading-none sm:text-6xl">Nuestra carta</h1>
-        <p class="mt-2 text-gris">Toca un precio para apuntarlo en tu lista. Todos incluyen IVA.</p>
+        <p class="no-papel mt-2 text-gris">Toca un precio para apuntarlo en tu lista. Todos incluyen IVA.</p>
+        <p class="no-papel"><a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="link inline-flex min-h-11 items-center">Menú del día, en Instagram<span class="sr-only"> (se abre en una pestaña nueva)</span></a></p>
       </div>
       <form role="search" class="solo-js relative mt-4 lg:mt-0 lg:w-96">
         <label for="buscar" class="sr-only">Buscar en la carta</label>
         <Icon name="search" class="pointer-events-none absolute top-3.5 left-3.5 text-gris" size={22} />
-        <input id="buscar" data-search type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca un plato" class="h-13 w-full appearance-none rounded-lg border-2 border-ink/20 bg-white pr-28 pl-11 text-[1.0625rem] placeholder:text-gris focus:border-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
-        <span data-search-live role="status" class="num pointer-events-none absolute top-0 right-12 flex h-13 items-center text-sm text-gris"></span>
+        <input id="buscar" data-search type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca un plato" class="h-13 w-full appearance-none rounded-lg border-2 border-ink/45 bg-white pr-28 pl-11 text-[1.0625rem] placeholder:text-gris focus:border-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+        <span data-search-count aria-hidden="true" class="num pointer-events-none absolute top-0 right-12 flex h-13 items-center text-sm text-gris"></span>
         <button type="button" data-search-clear hidden aria-label="Borrar búsqueda" class="absolute top-1 right-1 inline-flex h-11 w-11 items-center justify-center"><Icon name="close" /></button>
       </form>
     </div>
     <div class="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-14">
       <MenuSelector />
-      <div class="min-w-0">
+      <div class="carta-cuerpo min-w-0">
         <FilterNote />
         {categories.map((c) => (
           <section id={c.slug} data-section class="pt-8 first-of-type:pt-6 lg:first-of-type:pt-0" aria-labelledby={`t-${c.slug}`}>
@@ -44,7 +45,7 @@ import { url } from '../lib/url';
             </div>
             <ul class:list={[!c.dishes.some((d) => d.prices) && 'xl:grid xl:grid-cols-2 xl:gap-x-12']}>{c.dishes.map((d) => <Dish dish={d} slug={c.slug} byPhone={c.byPhone} level="h3" />)}</ul>
             {c.dishes.some((d) => d.prices) && <p class="mt-3 text-[0.9375rem]">{c.note}</p>}
-            {c.byPhone && <p class="mt-4"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a></p>}
+            {c.byPhone && <p class="mt-4"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" /><span>Llamar para encargar<span class="num hidden md:inline"> · {business.phoneDisplay}</span></span></a></p>}
           </section>
         ))}
         <Notice />

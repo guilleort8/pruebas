@@ -2,7 +2,7 @@
  * Datos estructurados (JSON-LD) para Google. Se generan siempre desde
  * src/data/, nunca a mano.
  */
-import { business, dayOrder, openingHours, type DayKey } from '../data/business';
+import { business, dayOrder, openingHours, specialDays, type DayKey } from '../data/business';
 import { categories, type Category, type Dish } from '../data/menu';
 import { canonicalUrl } from './url';
 
@@ -51,6 +51,9 @@ export function restaurantSchema(imageUrl: string) {
         },
       ];
     }),
+    ...(specialDays.length ? { specialOpeningHoursSpecification: specialDays.map((d) => ({
+      '@type': 'OpeningHoursSpecification', validFrom: d.date, validThrough: d.date, opens: d.hours?.open ?? '00:00', closes: d.hours?.close ?? '00:00',
+    })) } : {}),
     sameAs: Object.values(business.social),
     hasMenu: canonicalUrl('/carta'),
   };
@@ -104,6 +107,9 @@ export function menuSchema() {
     hasMenuSection: categories.map(menuSection),
   };
 }
+
+/** Ayuda a Google a mostrar "Barracu" como nombre del sitio (solo en la portada). */
+export const websiteSchema = () => ({ '@context': 'https://schema.org', '@type': 'WebSite', name: business.name, url: canonicalUrl('/') });
 
 export function breadcrumbSchema(items: { name: string; path: string }[]) {
   return {

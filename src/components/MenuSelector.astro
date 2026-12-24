@@ -4,19 +4,23 @@
  * índice visual, buscador y filtro de alérgenos.
  * En /carta las pestañas saltan a la sección; en una categoría, cambian de página.
  */
-import { allergenLabels, categories, dishCountLabel, totalDishes, type Allergen } from '../data/menu';
+import { business } from '../data/business';
+import { dishPlateUrl } from '../data/images';
+import { categories, dishCountLabel, slugify, totalDishes } from '../data/menu';
 import { url } from '../lib/url';
+import FilterSheet from './FilterSheet.astro';
 import Icon from './Icon.astro';
 import Plate from './Plate.astro';
 import SheetHead from './SheetHead.astro';
 interface Props { current?: string }
 const { current } = Astro.props;
 const href = (slug: string) => (current ? url(`/${slug}`) : `#${slug}`);
-const used = (Object.keys(allergenLabels) as Allergen[]).filter((a) => categories.some((c) => c.dishes.some((d) => d.allergens.includes(a))));
+const base = url('/').replace(/\/$/, '');
+const plates = Object.fromEntries(categories.flatMap((c) => c.dishes.map((d) => { const key = `${c.slug}/${slugify(d.name)}`; return [key, dishPlateUrl(key)]; })));
 ---
 <div class="selector sticky top-0 z-20 -mx-4 border-b border-ink/10 bg-cream sm:-mx-6 lg:top-4 lg:mx-0 lg:border-0 lg:self-start">
   <div class="flex items-center lg:block">
-    <button type="button" data-open-sheet="hoja-categorias" class="solo-js inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-r border-ink/10 px-2.5 text-xs font-bold lg:hidden"><Icon name="grid" size={20} />Índice<span class="sr-only"> de categorías</span></button>
+    <button type="button" data-open-sheet="hoja-categorias" class:list={['solo-js inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-r border-ink/10 px-2.5 text-xs font-bold', current ? 'lg:mb-3 lg:min-h-12 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:rounded-lg lg:border-2 lg:border-ink/20 lg:bg-white lg:px-3 lg:text-base lg:font-normal lg:text-gris' : 'lg:hidden']}><Icon name="search" size={20} /><span>Buscar<span class="sr-only lg:not-sr-only"> un plato</span></span></button>
     <nav aria-label="Categorías de la carta" class="min-w-0 flex-1">
       <ul data-tabs class="relative flex overflow-x-auto overscroll-x-contain px-1 [scrollbar-width:none] lg:block lg:overflow-visible lg:px-0">
         {current && <li class="shrink-0"><a href={url('/carta')} class="tab">Toda la carta</a></li>}
@@ -34,42 +38,32 @@ const used = (Object.keys(allergenLabels) as Allergen[]).filter((a) => categorie
 <script is:inline>
   (function () {
     var l = document.querySelector('[data-tabs]'), a = l && l.querySelector('[aria-current]');
-    if (a) l.scrollLeft = a.offsetLeft - (l.clientWidth - a.offsetWidth) / 2;
+    if (a) l.scrollLeft = Math.min(a.offsetLeft - 8, a.offsetLeft - (l.clientWidth - a.offsetWidth) / 2);
   })();
 </script>
 
-<dialog id="hoja-categorias" class="hoja" aria-labelledby="hoja-cat-t">
+<dialog id="hoja-categorias" class="hoja hoja-alta" aria-labelledby="hoja-cat-t" data-base={base} data-current={current} data-plates={JSON.stringify(plates)}>
   <SheetHead title="¿Qué buscas?" id="hoja-cat-t" />
-  <div class="hoja-cuerpo">
-    {current
-      ? <a href={url("/carta?buscar")} class="mb-5 flex min-h-12 items-center gap-3 rounded-lg border-2 border-ink/20 bg-white px-3.5 text-gris"><Icon name="search" size={22} />Busca un plato</a>
-      : <button type="button" data-focus-search data-close-sheet class="mb-5 flex min-h-12 w-full items-center gap-3 rounded-lg border-2 border-ink/20 bg-white px-3.5 text-gris"><Icon name="search" size={22} />Busca un plato</button>}
-    <ul class="grid grid-cols-3 gap-x-2 gap-y-4">
+  <form role="search" class="relative mx-5 mb-4 shrink-0">
+    <label for="buscar-panel" class="sr-only">Buscar en la carta</label>
+    <Icon name="search" class="pointer-events-none absolute top-3.5 left-3.5 text-gris" size={22} />
+    <input id="buscar-panel" data-find type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca un plato" class="h-13 w-full appearance-none rounded-lg border-2 border-ink/45 bg-white pr-12 pl-11 text-[1.0625rem] placeholder:text-gris focus:border-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+    <button type="button" data-find-clear hidden aria-label="Borrar búsqueda" class="absolute top-1 right-1 inline-flex h-11 w-11 items-center justify-center"><Icon name="close" /></button>
+  </form>
+  <div class="hoja-cuerpo flex-1">
+    <p data-find-menu hidden class="mb-3 rounded-lg bg-sage-light p-4">El menú del día lo publicamos cada día en Instagram. <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="link inline-flex min-h-11 items-center">Ver el menú de hoy<span class="sr-only"> (se abre en una pestaña nueva)</span></a></p>
+    <p data-find-allergens hidden class="mb-3 rounded-lg bg-sage-light p-4">¿Buscas platos sin algún alérgeno? <button type="button" data-open-sheet="hoja-filtro" class="link min-h-11">Ocultar alérgenos</button></p>
+    <p data-find-info class="num text-sm text-gris"></p>
+    <ul data-find-list></ul>
+    <ul data-find-index class="grid grid-cols-3 gap-x-2 gap-y-4">
       {categories.map((c, i) => (
         <li><a href={href(c.slug)} data-close-sheet data-goto={c.slug} data-index={i} aria-current={c.slug === current ? 'page' : undefined} class="flex flex-col items-center rounded-lg p-1 text-center text-[0.9375rem] leading-tight font-bold aria-[current]:bg-sage-light aria-disabled:opacity-40">
-          <Plate slug={c.slug} size={84} class="w-[84px]" /><span class="mt-1">{c.cardName}</span><span class="text-sm font-normal text-gris">{dishCountLabel(c)}</span>
+          <Plate slug={c.slug} size={84} class="w-[84px]" /><span class="mt-1">{c.cardName}</span><span class="text-sm font-normal text-gris" data-count data-words>{dishCountLabel(c)}</span>
         </a></li>
       ))}
-      {current && <li class="flex"><a href={url('/carta')} class="flex flex-1 items-center justify-center rounded-lg border-2 border-ink/20 p-1 text-center leading-tight font-bold">Toda la carta ({totalDishes})</a></li>}
+      {current && <li class="flex"><a href={url('/carta')} data-close-sheet class="flex flex-1 items-center justify-center rounded-lg border-2 border-ink/20 p-1 text-center leading-tight font-bold">Toda la carta ({totalDishes})</a></li>}
     </ul>
   </div>
 </dialog>
 
-<dialog id="hoja-filtro" class="hoja" aria-labelledby="hoja-fil-t">
-  <SheetHead title="Ocultar alérgenos" id="hoja-fil-t" />
-  <div class="hoja-cuerpo">
-    <p class="text-gris">Marca lo que no puedes comer y quitamos de la vista los platos que lo llevan.</p>
-    <ul class="mt-4 grid grid-cols-2 gap-2">
-      {used.map((a) => (
-        <li><label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 border-ink/15 bg-white px-3 leading-tight font-bold has-checked:border-tomate has-checked:bg-tomate has-checked:text-white has-focus-visible:outline-3">
-          <input type="checkbox" autocomplete="off" data-filter value={a} class="h-5 w-5 shrink-0 accent-ink" />{allergenLabels[a]}
-        </label></li>
-      ))}
-    </ul>
-    <p class="mt-4 border-l-4 border-yema pl-3 text-[0.9375rem]"><strong>Es una orientación, no una garantía.</strong> Si tienes alergia, dínoslo siempre antes de pedir.</p>
-  </div>
-  <div class="hoja-pie flex gap-2">
-    <button type="button" data-filter-clear class="btn btn-line">Quitar</button>
-    <button type="button" data-close-sheet class="btn btn-olive flex-1" data-filter-result>Ver platos</button>
-  </div>
-</dialog>
+<FilterSheet />

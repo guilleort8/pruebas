@@ -50,6 +50,8 @@ type CategoryData = {
   cardName: string;
   /** Una frase para la cabecera de la página. */
   intro: string;
+  /** Otras palabras con las que se busca esta categoría. */
+  keywords?: string;
   /** Nota al pie de la categoría. */
   note?: string;
   /** Categoría que se pide por teléfono (sin precios ni alérgenos por plato). */
@@ -96,6 +98,7 @@ const categoryData: CategoryData[] = [
     name: 'Productos del mar',
     cardName: 'Productos del mar',
     intro: 'Fritos, a la plancha y en vinagre.',
+    keywords: 'marisco',
     dishes: [
       {
         name: 'Fritura de pescado',
@@ -385,7 +388,7 @@ const categoryData: CategoryData[] = [
     slug: 'tostajos',
     name: 'Tostajos',
     cardName: 'Tostajos',
-    intro: 'Rebanada de pan con cosas ricas encima. Todos al mismo precio.',
+    intro: 'Rebanadas de pan con carne, pescado o jamón. Todos al mismo precio.',
     dishes: [
       {
         name: 'Tostajo matrimonio',
@@ -516,7 +519,9 @@ export function normalize(text: string): string {
 }
 
 /** Algo que se puede apuntar en "Mi lista": un plato en un formato concreto. */
-export type Option = { key: string; label: string; price: number };
+export type Option = { key: string; label: string; /** `null` = precio a consultar por teléfono. */ price: number | null };
+
+export const priceText = (price: number | null) => (price === null ? 'A consultar' : formatPrice(price));
 
 /** Formatos disponibles de un plato (uno, o montadito/bocadillo). */
 export function dishOptions(slug: string, dish: Dish): Option[] {
@@ -525,7 +530,13 @@ export function dishOptions(slug: string, dish: Dish): Option[] {
   const out: Option[] = [];
   if (dish.prices?.montadito) out.push({ key: `${id}/montadito`, label: 'Montadito', price: dish.prices.montadito });
   if (dish.prices?.bocadillo) out.push({ key: `${id}/bocadillo`, label: 'Bocadillo', price: dish.prices.bocadillo });
+  if (!out.length) out.push({ key: id, label: '', price: null });
   return out;
+}
+
+/** Texto por el que se encuentra un plato: nombre, descripción, categoría y formatos. */
+export function searchText(category: CategoryData, dish: Dish): string {
+  return normalize([dish.name, dish.description, category.name, category.cardName, category.keywords, ...dishOptions(category.slug, dish).map((o) => o.label)].filter(Boolean).join(' '));
 }
 
 /** Todos los precios (numéricos) de un plato. */
@@ -555,15 +566,19 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
-/** Descripción para Google generada desde los datos: 2-3 platos y el precio "desde". */
+/** Descripción para Google generada desde los datos: 2-3 platos y el precio. */
 function buildSeoDescription(category: CategoryData): string {
-  const names = joinNames(category.dishes.slice(0, 3).map((d) => d.name));
-  const from = minPrice(category);
+  const { dishes } = category;
+  const from = minPrice(category), to = Math.max(...dishes.flatMap(dishPrices));
   if (category.byPhone || from === null) {
-    return `${category.name} en Barracu, Fuenlabrada: ${names}. Llámanos por teléfono para consultar precio y hacer tu encargo.`;
+    return `${joinNames(dishes.map((d) => d.name))} por encargo en Barracu, Fuenlabrada. Llámanos por teléfono para consultar precio y hacer tu encargo.`;
   }
-  const more = category.dishes.length > 3 ? ' y más' : '';
-  return `${category.name} en Barracu, Fuenlabrada: ${names}${more}. Desde ${formatPrice(from)}, IVA incluido.`;
+  const price = `${from === to ? '' : 'Desde '}${formatPrice(from)}, IVA incluido.`;
+  if (dishes.length === 1) return `${dishes[0]!.name} en Barracu, Fuenlabrada. ${dishes[0]!.description} ${price}`;
+  const first = dishes.slice(0, 3).map((d) => d.name);
+  // Si los nombres ya llevan comas (combos), se separan con puntos para que se entiendan
+  const names = first.some((x) => x.includes(',')) ? first.join(' · ') : dishes.length > 3 ? `${first.join(', ')} y más platos` : joinNames(first);
+  return `${category.name} en Barracu, Fuenlabrada: ${names}. ${price}`;
 }
 
 /** Categorías en el orden del hub y de la navegación. */

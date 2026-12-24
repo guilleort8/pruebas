@@ -3,12 +3,15 @@ type Handlers = { axis: 'x' | 'y'; move: (d: number) => void; end: (d: number, s
 
 export function onSwipe(el: HTMLElement, h: Handlers) {
   let id = -1, x0 = 0, y0 = 0, t0 = 0, d = 0, locked = false;
+  const cancel = () => { id = -1; if (locked) { locked = false; h.end(0, 0); } };
   el.addEventListener('pointerdown', (e) => {
-    if (id !== -1 || (e.pointerType === 'mouse' && (!h.mouse || e.button !== 0)) || h.ignore?.(e)) return;
+    if (id !== -1) return cancel(); // un segundo dedo: está ampliando, no deslizando
+    if ((e.pointerType === 'mouse' && (!h.mouse || e.button !== 0)) || h.ignore?.(e) || (visualViewport?.scale ?? 1) > 1.01) return;
     id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; d = 0; locked = false;
   });
   el.addEventListener('pointermove', (e) => {
     if (e.pointerId !== id) return;
+    if (e.pointerType === 'mouse' && !e.buttons) return cancel(); // soltó el botón fuera
     const dx = e.clientX - x0, dy = e.clientY - y0;
     const main = h.axis === 'x' ? dx : dy, cross = h.axis === 'x' ? dy : dx;
     if (!locked) {
@@ -20,17 +23,16 @@ export function onSwipe(el: HTMLElement, h: Handlers) {
     d = main;
     h.move(d);
   });
-  const finish = (e: PointerEvent) => {
+  el.addEventListener('pointerup', (e) => {
     if (e.pointerId !== id) return;
     id = -1;
     if (!locked) return;
-    const cancelled = e.type === 'pointercancel';
-    h.end(cancelled ? 0 : d, cancelled ? 0 : Math.abs(d) / Math.max(1, e.timeStamp - t0));
+    locked = false;
+    h.end(d, Math.abs(d) / Math.max(1, e.timeStamp - t0));
     // Que soltar el dedo no cuente como un toque en lo que haya debajo
     const stop = (c: Event) => { c.preventDefault(); c.stopPropagation(); };
     el.addEventListener('click', stop, { capture: true, once: true });
     setTimeout(() => el.removeEventListener('click', stop, { capture: true }), 50);
-  };
-  el.addEventListener('pointerup', finish);
-  el.addEventListener('pointercancel', finish);
+  });
+  el.addEventListener('pointercancel', (e) => { if (e.pointerId === id) cancel(); });
 }

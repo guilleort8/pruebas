@@ -98,6 +98,7 @@ for (const page of pages) {
 // Sitemap y robots
 const sitemap = existsSync(join(DIST, 'sitemap-0.xml')) ? readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8') : '';
 if (!existsSync(join(DIST, 'sitemap-index.xml'))) errors.push('Falta sitemap-index.xml');
+if (process.env.NOINDEX !== 'true' && !base && !sitemap.includes(`<loc>${business.siteUrl}`)) errors.push('El sitemap no usa el dominio definitivo');
 if (/404/.test(sitemap)) errors.push('El sitemap incluye la 404');
 const sitemapUrls = sitemap.match(/<loc>/g)?.length ?? 0;
 if (sitemapUrls !== pages.length - 1) errors.push(`El sitemap tiene ${sitemapUrls} URLs (deberían ser ${pages.length - 1})`);

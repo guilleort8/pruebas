@@ -1,0 +1,27 @@
+---
+/** Panel para ocultar platos según sus alérgenos. */
+import { allergenLabels, categories, type Allergen } from '../data/menu';
+import SheetHead from './SheetHead.astro';
+const keys = Object.keys(allergenLabels) as Allergen[];
+const used = keys.filter((a) => categories.some((c) => c.dishes.some((d) => d.allergens.includes(a))));
+const unused = keys.filter((a) => !used.includes(a)).map((a) => allergenLabels[a].toLowerCase());
+---
+<dialog id="hoja-filtro" class="hoja" aria-labelledby="hoja-fil-t">
+  <SheetHead title="Ocultar alérgenos" id="hoja-fil-t" />
+  <div class="hoja-cuerpo">
+    <p class="text-gris">Marca lo que no puedes comer y quitamos de la vista los platos que lo declaran.</p>
+    <ul class="mt-4 grid grid-cols-2 gap-2">
+      {used.map((a) => (
+        <li><label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 border-ink/15 bg-white px-3 leading-tight font-bold has-checked:border-tomate has-checked:bg-tomate has-checked:text-white has-focus-visible:outline-3">
+          <input type="checkbox" autocomplete="off" data-filter value={a} class="h-5 w-5 shrink-0 accent-ink" />{allergenLabels[a]}
+        </label></li>
+      ))}
+    </ul>
+    <p class="mt-4 border-l-4 border-yema pl-3 text-[0.9375rem]"><strong>Es una orientación, no una garantía.</strong> Que un plato siga a la vista no quiere decir que sea apto: puede haber trazas o faltar datos. Si tienes alergia, dínoslo siempre antes de pedir.</p>
+    {unused.length > 0 && <p class="mt-3 text-[0.9375rem] text-gris">Ningún plato de la carta declara {unused.slice(0, -1).join(', ')} ni {unused.at(-1)}. Si te afectan, pregúntanos.</p>}
+  </div>
+  <div class="hoja-pie flex gap-2">
+    <button type="button" data-filter-clear class="btn btn-line shrink-0">Quitar filtro</button>
+    <button type="button" data-close-sheet class="btn btn-olive flex-1" data-filter-result>Listo</button>
+  </div>
+</dialog>

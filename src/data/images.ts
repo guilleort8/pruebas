@@ -19,6 +19,15 @@ export function plateUrl(slug: string): string {
   return file.default.src;
 }
 
+const dishFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/platos/carta/*.svg', { eager: true });
+
+/** Dirección del dibujo de un plato concreto. `key` = "raciones/patatas-bravas". */
+export function dishPlateUrl(key: string): string {
+  const file = dishFiles[`../assets/platos/carta/${key.replace('/', '--')}.svg`];
+  if (!file) throw new Error(`No existe el dibujo de ${key} (ejecuta npm run platos)`);
+  return file.default.src;
+}
+
 /** Fotos reales. Clave = URL de la categoría, o "postre" para el flan. */
 export const photos: Record<string, SiteImage> = {
   // TODO: 'productos-del-mar': { src: fotoMar, alt: 'Fritura de pescado de Barracu' },

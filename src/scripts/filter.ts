@@ -1,11 +1,41 @@
-/** Alérgenos que la persona ha pedido ocultar (se recuerdan mientras dura la visita). */
+/** Alérgenos que la persona ha pedido ocultar. Se recuerdan en su dispositivo y siempre se ven en pantalla. */
+import { allergenLabels, type Allergen } from '../data/menu';
+
 const KEY = 'barracu:alergenos';
-let memory: string[] = [];
-export const hiddenAllergens = (): string[] => {
-  try { return JSON.parse(sessionStorage.getItem(KEY) ?? '[]'); } catch { return memory; }
+let memory: Allergen[] = [];
+export const hiddenAllergens = (): Allergen[] => {
+  try { return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Allergen[]).filter((a) => a in allergenLabels); } catch { return memory; }
 };
-export const saveHiddenAllergens = (list: string[]) => {
+const changed = () => dispatchEvent(new Event('barracu:filtro'));
+const save = (list: Allergen[]) => {
   memory = list;
-  try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch { /* sin almacenamiento */ }
-  dispatchEvent(new Event('barracu:filtro'));
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* sin almacenamiento */ }
+  changed();
 };
+/** "gluten, huevo y lácteos" */
+export const allergenNames = (list: Allergen[], last = ' y ') => list.map((a) => allergenLabels[a].toLowerCase()).join(', ').replace(/, ([^,]*)$/, `${last}$1`);
+
+export function initFilter() {
+  const all = (s: string) => document.querySelectorAll<HTMLElement>(s);
+  const boxes = document.querySelectorAll<HTMLInputElement>('[data-filter]');
+  // Lo guardado manda siempre; las casillas solo lo reflejan (el navegador puede restaurarlas por su cuenta)
+  const sync = () => {
+    const off = hiddenAllergens();
+    boxes.forEach((b) => (b.checked = off.includes(b.value as Allergen)));
+    all('[data-filter-count]').forEach((c) => { c.hidden = !off.length; c.textContent = String(off.length); });
+    all('[data-filter-names]').forEach((c) => (c.textContent = allergenNames(off, ' o ')));
+    all('[data-filter-on]').forEach((c) => (c.hidden = !off.length));
+  };
+  addEventListener('barracu:filtro', sync);
+  addEventListener('storage', (e) => { if (e.key === KEY) changed(); });
+  addEventListener('pageshow', () => { changed(); setTimeout(changed); });
+  boxes.forEach((b) => b.addEventListener('change', () => {
+    const rest = hiddenAllergens().filter((a) => a !== b.value);
+    save(b.checked ? [...rest, b.value as Allergen] : rest);
+  }));
+  all('[data-filter-clear]').forEach((b) => b.addEventListener('click', () => {
+    save([]);
+    if (!b.closest('dialog')) document.querySelector<HTMLElement>('[data-open-sheet="hoja-filtro"]')?.focus();
+  }));
+  sync();
+}

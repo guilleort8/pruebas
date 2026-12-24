@@ -10,23 +10,34 @@ import SheetHead from './SheetHead.astro';
   <div class="hoja-cuerpo">
     <div data-list-empty class="py-4">
       <p class="text-lg">Aún no has apuntado nada.</p>
-      <p class="mt-1 text-gris">Toca el precio de un plato para añadirlo. Así lo tienes a mano al pedir y sabes cuánto va a ser.</p>
-      <a href={url('/carta')} data-close-sheet class="btn btn-olive mt-5">Ir a la carta</a>
+      <p class="mt-1 text-gris">Toca el precio de un plato para apuntarlo. Así lo tienes a mano al pedir y sabes cuánto suma.</p>
+      <a href={url('/carta')} data-carta-url data-close-sheet class="btn btn-olive mt-5">Ir a la carta</a>
     </div>
     <ul data-list-items></ul>
     <button type="button" data-list-clear hidden class="link mt-1 inline-flex min-h-11 items-center gap-2"><Icon name="trash" size={18} />Vaciar la lista</button>
   </div>
   <div class="hoja-pie" data-list-foot hidden>
     <p class="flex items-baseline justify-between text-xl font-bold"><span>Total</span><span class="num" data-list-total></span></p>
-    <p class="mt-1 text-sm text-gris">Es solo para ti: no hemos recibido ningún pedido. Enséñasela a quien os atienda o llámanos. IVA incluido.</p>
+    <p data-list-ask hidden class="text-sm">Sin contar los encargos: el precio se consulta por teléfono.</p>
+    <p class="mt-1 text-sm text-gris">Es solo para ti: no nos ha llegado ningún pedido. Enséñasela al camarero o llámanos. IVA incluido.</p>
+    <textarea data-list-text hidden readonly rows="5" aria-label="Texto de la lista para copiar" class="mt-2 w-full rounded-lg border-2 border-ink/30 bg-white p-2 text-sm"></textarea>
     <div class="mt-3 flex flex-wrap gap-2">
-      <a href={business.phoneHref} class="btn btn-olive flex-1"><Icon name="phone" size={18} />Llamar</a>
+      <a href={business.phoneHref} class="btn btn-olive flex-1 md:basis-full"><Icon name="phone" size={18} /><span>Llamar<span class="num hidden md:inline"> al {business.phoneDisplay}</span></span></a>
       <button type="button" data-list-share class="btn btn-line flex-1"><Icon name="share" size={18} />Compartir</button>
+      <button type="button" data-list-print class="btn btn-line hidden flex-1 md:inline-flex">Imprimir</button>
     </div>
   </div>
 </dialog>
 
-<div data-toast role="status" class="on-dark pointer-events-none fixed inset-x-3 bottom-[calc(var(--barra)+0.75rem)] z-50 mx-auto flex max-w-sm translate-y-3 items-center justify-between gap-3 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-[0.9375rem] text-white opacity-0 transition duration-200">
+<div data-toast class="aviso on-dark fixed inset-x-3 bottom-[calc(var(--barra)+0.75rem)] z-50 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-[0.9375rem] leading-snug text-white">
   <span data-toast-text></span>
-  <button type="button" data-toast-action tabindex="-1" hidden class="min-h-11 shrink-0 rounded-md px-3 font-bold text-yema"></button>
+  <button type="button" data-toast-action hidden class="min-h-11 shrink-0 rounded-md px-3 font-bold whitespace-nowrap text-yema"></button>
 </div>
+
+<section data-print-list class="solo-papel">
+  <h2 class="font-serif text-3xl">Mi lista en {business.name}</h2>
+  <p>{business.address.street}, {business.address.locality} · {business.phoneDisplay}</p>
+  <table><thead><tr><th>Cant.</th><th>Plato</th><th>Precio</th><th>Suma</th></tr></thead><tbody data-print-rows></tbody></table>
+  <p><strong data-print-total></strong></p>
+  <p>Es una idea, no un pedido. Alergias e intolerancias: consúltalas antes de pedir.</p>
+</section>

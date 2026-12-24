@@ -25,6 +25,7 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "fontkitten": "^1.0.3",
     "tsx": "^4.23.15",
     "vitest": "^5.1.0"
   }

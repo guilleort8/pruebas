@@ -10,9 +10,10 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scroll-padding-block: 4.75rem calc(var(--barra) + 1rem); }
-  body { @apply bg-cream font-sans text-[1.0625rem] leading-normal text-ink antialiased; display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: var(--barra); }
-  main { flex: 1; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-block: 4.75rem calc(var(--barra) + 1rem + var(--aviso, 0px)); }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { @apply bg-cream font-sans text-[1.0625rem] leading-normal text-ink antialiased; display: flex; flex-direction: column; min-height: 100dvh; padding: 0 env(safe-area-inset-right, 0px) var(--barra) env(safe-area-inset-left, 0px); }
+  main { flex: 1; overflow-x: clip; }
   h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
   button, summary { cursor: pointer; }
   a, button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -25,6 +26,8 @@
 @layer components {
   .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
   .title { @apply font-serif text-[2rem] leading-[1.08] sm:text-[2.75rem]; }
+  .title-xl { @apply font-serif text-[2.6rem] leading-[1.02] sm:text-6xl; }
+  .title-s { @apply font-serif text-[1.75rem] leading-[1.1] sm:text-4xl; }
   .btn { @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg px-5 py-2.5 text-center font-bold leading-tight transition-colors duration-150; }
   .btn-olive { @apply bg-olive text-white hover:bg-olive-dark; }
   .btn-line { @apply border-2 border-ink text-ink hover:bg-ink hover:text-white; }
@@ -40,6 +43,12 @@
       linear-gradient(rgb(63 82 53 / 0.42) 50%, transparent 50%);
     background-size: 56px 56px;
   }
+  .mantel-fino { background-size: 28px 28px; height: 28px; }
+  /* Cartel de papel sobre el mantel */
+  .cartel { @apply relative rounded-xl border-2 border-ink bg-cream px-6 py-6 text-center sm:px-10; }
+  main:has(> .mantel:last-child) + .mantel-fino { display: none; } /* en contacto, el mantel ya llega al pie */
+  main:has(> .mantel:last-child) ~ footer { border-top: 2px solid #1a1a1a; }
+  .mantel.con-mapa { height: 26rem; }
   .plato { filter: drop-shadow(0 10px 8px rgb(26 26 26 / 0.22)); }
 
   /* Listas que se deslizan con el dedo */
@@ -58,6 +67,7 @@
   /* Pestañas de categorías */
   .tab { @apply relative inline-flex min-h-12 items-center px-3 text-[0.9375rem] font-bold whitespace-nowrap text-gris; }
   .tab:hover { color: #1a1a1a; }
+  .tab[aria-disabled] { opacity: 0.45; text-decoration: line-through; }
   .tab[aria-current] { color: #1a1a1a; }
   .tab[aria-current]::after { content: ''; position: absolute; inset: auto 0.75rem 0; height: 4px; background: #b93a24; border-radius: 4px 4px 0 0; }
   @media (min-width: 1024px) {
@@ -69,58 +79,127 @@
 
   /* Precio: al tocarlo se apunta en la lista */
   .pick { font-variant-numeric: tabular-nums; @apply flex min-h-11 items-stretch overflow-hidden rounded-lg border-2 border-olive/35 bg-white font-bold whitespace-nowrap text-ink transition-colors duration-150 hover:border-olive; }
+  .pick-solo { min-width: 9.5rem; }
   .pick button { @apply min-h-11; }
   .pick button:focus-visible { outline-offset: -4px; }
   .pick [data-add] { @apply flex flex-1 items-center justify-between gap-2 py-1 pr-2 pl-3; }
-  .pick [data-sub] { @apply w-10 shrink-0 text-xl hover:bg-olive-dark; }
+  .pick [data-sub] { @apply w-11 shrink-0 text-xl hover:bg-olive-dark; }
   .pick .mas { @apply inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-olive px-1 text-[0.9375rem] leading-none text-white; }
   .pick.puesto { @apply border-olive bg-olive text-white; }
   .pick.puesto [data-add] { @apply pl-1; }
   .pick.puesto .mas { @apply bg-yema text-ink; }
   .pick.puesto button:focus-visible { outline-color: #fff; }
-  html:not(.js) .pick .mas, html:not(.js) .solo-js { display: none; }
+  html:not(.js) .pick .mas, html:not(.js) .solo-js { display: none !important; }
+  .pick.puesto .mas { animation: latido 0.25s ease-out; }
+  [data-dish]:target { background: rgb(242 178 51 / 0.28); box-shadow: 0 0 0 0.5rem rgb(242 178 51 / 0.28); }
 
   /* Con un filtro puesto, los platos sin dato de alérgenos se señalan uno a uno */
   .sin-datos .sin-dato { color: #b93a24; font-weight: 700; }
-  .sin-datos .sin-dato::before { content: 'Sin confirmar. '; }
+  .sin-datos .sin-dato::before { content: 'Sin datos. '; }
 
-  /* El aviso, dentro de un panel, va en su propio sitio y no tapa nada */
-  .hoja [data-toast] { position: static !important; max-width: none !important; margin: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important; }
-  .hoja [data-toast].opacity-0 { display: none !important; }
+  /* Aviso flotante. Dentro de un panel va en su propio sitio y no tapa nada */
+  .aviso { visibility: hidden; opacity: 0; transform: translateY(0.75rem); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+  .aviso[data-toast='on'] { visibility: visible; opacity: 1; transform: none; }
+  .hoja .aviso { position: static !important; flex-shrink: 0; max-width: none !important; margin: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important; }
+  .hoja .aviso:not([data-toast='on']) { display: none; }
 
   /* Paneles: desde abajo en el móvil, a un lado en el ordenador */
   .hoja {
     position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 88dvh;
-    background: #faf8f2; color: #1a1a1a; border-radius: 1.25rem 1.25rem 0 0; padding: 0; overflow: hidden;
+    background: #faf8f2; color: #1a1a1a; border-radius: 1.25rem 1.25rem 0 0; padding: 0; overflow: hidden; flex-direction: column;
+    --fuera: translateY(100%); transform: var(--fuera);
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), display 0.24s allow-discrete, overlay 0.24s allow-discrete;
   }
-  .hoja[open] { display: flex; flex-direction: column; animation: sube 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .hoja::backdrop { background: rgb(26 26 26 / 0.55); }
+  .hoja[open] { display: flex; transform: none; }
+  .hoja::backdrop { background: rgb(26 26 26 / 0.55); opacity: 0; transition: opacity 0.24s, display 0.24s allow-discrete, overlay 0.24s allow-discrete; }
+  .hoja[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .hoja[open] { transform: var(--fuera); }
+    .hoja[open]::backdrop { opacity: 0; }
+  }
+  .hoja-alta { height: 88dvh; }
   .hoja-cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem 1.25rem; }
   .hoja-pie { border-top: 1px solid #ddd5c3; padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
   @media (min-width: 768px) {
-    .hoja { inset: 0 0 0 auto; width: 26rem; height: 100dvh; max-height: none; border-radius: 0; }
-    .hoja[open] { animation-name: entra; }
+    .hoja { inset: 0 0 0 auto; width: 26rem; height: 100dvh; max-height: none; border-radius: 0; --fuera: translateX(100%); }
     .hoja-cuerpo { flex: 1; }
   }
 }
 
-@keyframes sube { from { transform: translateY(100%); } }
-@keyframes entra { from { transform: translateX(100%); } }
+@keyframes latido { from { transform: scale(1.5); } }
 
 .cabecera { view-transition-name: cabecera; }
 .barra-movil { view-transition-name: barra; }
 .selector { view-transition-name: selector; }
 .panel { view-transition-name: panel; }
-@keyframes sale-izq { to { transform: translateX(-60%); opacity: 0; } }
-@keyframes entra-der { from { transform: translateX(70%); opacity: 0; } }
-@keyframes sale-der { to { transform: translateX(60%); opacity: 0; } }
-@keyframes entra-izq { from { transform: translateX(-70%); opacity: 0; } }
-html:active-view-transition-type(siguiente)::view-transition-old(panel) { animation: sale-izq 0.22s ease-in both; }
-html:active-view-transition-type(siguiente)::view-transition-new(panel) { animation: entra-der 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-html:active-view-transition-type(anterior)::view-transition-old(panel) { animation: sale-der 0.22s ease-in both; }
-html:active-view-transition-type(anterior)::view-transition-new(panel) { animation: entra-izq 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* Entre categorías: lo viejo se desvanece y lo nuevo entra de lado. El navegador no debe recolocar el bloque por su cuenta. */
+@keyframes desvanece { to { opacity: 0; } }
+@keyframes entra-der { from { transform: translateX(60%); opacity: 0; } }
+@keyframes entra-izq { from { transform: translateX(-60%); opacity: 0; } }
+::view-transition-group(panel) { animation: none; }
+::view-transition-old(panel) { animation: desvanece 0.09s linear both; height: auto; }
+::view-transition-new(panel) { height: auto; }
+html:active-view-transition-type(siguiente)::view-transition-new(panel) { animation: entra-der 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html:active-view-transition-type(anterior)::view-transition-new(panel) { animation: entra-izq 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* Si ya lo ha sacado el dedo, lo viejo no vuelve a aparecer */
+html:active-view-transition-type(deslizado)::view-transition-old(panel) { animation: none; opacity: 0; }
+
+.destino { position: fixed; inset: 45% 0 auto; text-align: center; font: 1.75rem 'DM Serif Display', serif; opacity: 0; pointer-events: none; }
+.destino.visible { opacity: 1; transition: opacity 0.2s 0.35s; }
+
+/* Pantallas muy bajas: móvil en horizontal o página muy ampliada */
+@media (max-height: 30rem) {
+  .hoja, .hoja-alta { height: auto; max-height: 100dvh; overflow-y: auto; }
+  .hoja[open] { display: block; }
+  .hoja-cuerpo { overflow: visible; }
+  .hoja .aviso { position: sticky !important; bottom: 0.5rem; }
+  .panel header .plato { display: none; }
+  .panel h1 { font-size: 1.75rem !important; }
+}
+@media (max-height: 30rem) and (max-width: 767.98px) {
+  :root { --barra: calc(2.75rem + env(safe-area-inset-bottom, 0px)); --cabecera: 2.75rem; }
+  .barra-movil :is(a, button) { height: 2.75rem !important; flex-direction: row !important; gap: 0.4rem !important; }
+  .barra-movil svg { width: 1.1rem; }
+  .barra-movil [data-list-count] { position: static !important; }
+  .selector :is(button, .tab) { min-height: 2.75rem !important; }
+}
+
+@media (forced-colors: active) {
+  .btn, .pick, .aviso, .hoja, .cartel, .pick .mas { border: 2px solid ButtonText; }
+  .tab[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after, ::backdrop { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   @view-transition { navigation: none; }
+}
+
+/* Papel: la carta a dos columnas sin menús ni botones; con Mi lista abierta, solo la lista */
+.solo-papel { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body { display: block; background: #fff; color: #000; font-size: 10pt; padding: 0; min-height: 0; }
+  header.cabecera, footer, .barra-movil, .selector, .aviso, dialog, form, .btn, [data-sort], [data-filter-note] button, .panel nav, nav, .pick .mas, .pick [data-sub], .mantel, [data-deck], .panel .plato, section .plato { display: none !important; }
+  .solo-papel:not([data-print-list]) { display: block; margin-bottom: 6mm; }
+  .wrap { max-width: none; padding: 0; }
+  .lg\:grid { display: block !important; }
+  [data-section], .panel > ul { break-inside: auto; }
+  main:has([data-section]) .carta-cuerpo { columns: 2; column-gap: 10mm; }
+  [data-section] { padding-top: 0 !important; margin-bottom: 6mm; }
+  [data-section] > div:first-child { break-after: avoid; }
+  [data-dish] { break-inside: avoid; padding: 2mm 0 !important; }
+  li[data-dish] { gap: 3mm !important; }
+  li[data-dish]:has(.grid) { display: block !important; }
+  li[data-dish] > .grid { width: auto !important; margin-top: 1mm; }
+  li[data-dish] > .grid > p { border: 0; min-height: 0; padding: 0; }
+  .pick-consultar, .no-papel { display: none !important; }
+  .pick, .pick.puesto { overflow: visible; border: 0; background: none; color: #000; min-width: 0; min-height: 0; }
+  .pick button { min-height: 0; padding: 0 !important; }
+  .text-gris { color: #333 !important; }
+  .imprime-lista body > *:not([data-print-list]) { display: none !important; }
+  .imprime-lista [data-print-list] { display: block; font-size: 11pt; }
+  [data-print-list] table { width: 100%; border-collapse: collapse; margin: 5mm 0; }
+  [data-print-list] :is(td, th) { border-bottom: 1px solid #999; padding: 1.2mm 1mm; text-align: left; }
+  [data-print-list] :is(td, th):nth-child(n + 3) { text-align: right; white-space: nowrap; }
+  [data-print-list] tr { break-inside: avoid; }
 }
