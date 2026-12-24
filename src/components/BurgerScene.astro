@@ -10,7 +10,7 @@ const meat = '<path d="M-146 -16Q-146 -36 -120 -37H120Q146 -36 146 -16Q146 4 118
 const cheese = '<path d="M-152 -12H152L140 6Q120 26 96 34Q74 16 44 8H-40Q-70 14 -96 30Q-124 20 -140 6Z" fill="#DDBB62"/><path d="M-152 -15H152L140 1Q120 20 96 28Q74 10 44 2H-40Q-70 8 -96 24Q-124 14 -140 1Z" fill="#F5DC93"/><path d="M-120 -6H90" stroke="#FFF3C8" stroke-width="5" stroke-linecap="round"/>';
 /**
  * De abajo arriba, en el mismo orden que en la foto del plato: palabra de la descripción que la hace aparecer,
- * altura que ocupa y dibujo.
+ * altura que ocupa y dibujo. El huevo ocupa menos de lo que mide: el pan de arriba cierra sobre la clara y tapa la yema.
  */
 const layers: [string, number, string][] = [
   ['lechuga', 15, `<path d="${wave(162, 18, 9)}V-14H-162Z" fill="#5F8040"/><path d="${wave(155, 10, 11)}V-16H-155Z" fill="#94B35F"/>`],
@@ -20,7 +20,7 @@ const layers: [string, number, string][] = [
   ['jamón', 9, `<path d="${wave(152, 13, 7)}V-11H-152Z" fill="#CF8580"/><path d="${wave(148, 7, 7)}V-13H-148Z" fill="#F2B3AD"/>`],
   ['queso', 10, cheese], ['carne', 34, meat], ['queso', 10, cheese],
   ['serrano', 12, `<path d="${wave(146, 13, 6)}V-14H-146Z" fill="#7E1F17"/><path d="${wave(142, 7, 6)}V-15H-142Z" fill="#B8433A"/><path d="M-124 -8q30 -8 60 0t60 0t60 0t56 0" stroke="#EDB3A2" stroke-width="4" fill="none"/>`],
-  ['huevo', 38, '<path d="M-150 -6Q-126 -26 -66 -21Q0 -32 72 -21Q132 -26 152 -4Q160 20 136 18Q118 40 96 16Q34 8 -18 14Q-60 40 -86 14Q-152 26 -150 -6Z" fill="#D9A858"/><path d="M-146 -8Q-122 -27 -64 -22Q0 -32 70 -22Q128 -26 148 -7Q152 14 132 12Q114 32 94 10Q34 2 -18 8Q-60 32 -84 8Q-146 18 -146 -8Z" fill="#fff"/><path d="M-30 -20Q6 -52 48 -20Z" fill="#F2A922"/><path d="M-8 -31q16 -9 30 1" stroke="#FCD98A" stroke-width="6" fill="none" stroke-linecap="round"/>'],
+  ['huevo', 14, '<path d="M-150 -6Q-126 -26 -66 -21Q0 -32 72 -21Q132 -26 152 -4Q160 20 136 18Q118 40 96 16Q34 8 -18 14Q-60 40 -86 14Q-152 26 -150 -6Z" fill="#D9A858"/><path d="M-146 -8Q-122 -27 -64 -22Q0 -32 70 -22Q128 -26 148 -7Q152 14 132 12Q114 32 94 10Q34 2 -18 8Q-60 32 -84 8Q-146 18 -146 -8Z" fill="#fff"/><path d="M-30 -20Q6 -52 48 -20Z" fill="#F2A922"/><path d="M-8 -31q16 -9 30 1" stroke="#FCD98A" stroke-width="6" fill="none" stroke-linecap="round"/>'],
 ];
 let y = 392;
 const drawn = layers.flatMap(([word, h, body]) => {
