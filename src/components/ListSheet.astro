@@ -1,0 +1,32 @@
+---
+/** "Mi lista": lo que la persona va apuntando para pedir en la mesa o por teléfono. No es un pedido online. */
+import { business } from '../data/business';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import SheetHead from './SheetHead.astro';
+---
+<dialog id="hoja-lista" class="hoja" aria-labelledby="hoja-lista-t">
+  <SheetHead title="Mi lista" id="hoja-lista-t" />
+  <div class="hoja-cuerpo">
+    <div data-list-empty class="py-4">
+      <p class="text-lg">Aún no has apuntado nada.</p>
+      <p class="mt-1 text-gris">Toca el precio de un plato para añadirlo. Así lo tienes a mano al pedir y sabes cuánto va a ser.</p>
+      <a href={url('/carta')} data-close-sheet class="btn btn-olive mt-5">Ir a la carta</a>
+    </div>
+    <ul data-list-items></ul>
+  </div>
+  <div class="hoja-pie" data-list-foot hidden>
+    <p class="flex items-baseline justify-between text-xl font-bold"><span>Total</span><span class="num" data-list-total></span></p>
+    <p class="mt-1 text-sm text-gris">Es solo para ti: no hemos recibido ningún pedido. Enséñasela a quien os atienda o llámanos. IVA incluido.</p>
+    <div class="mt-3 flex gap-2">
+      <a href={business.phoneHref} class="btn btn-olive flex-1"><Icon name="phone" size={18} />Llamar</a>
+      <button type="button" data-list-share class="btn btn-line flex-1"><Icon name="share" size={18} />Compartir</button>
+      <button type="button" data-list-clear aria-label="Vaciar la lista" class="btn px-3 hover:bg-crema2"><Icon name="trash" size={20} /></button>
+    </div>
+  </div>
+</dialog>
+
+<div data-toast role="status" class="on-dark pointer-events-none fixed inset-x-3 bottom-[calc(var(--barra)+0.75rem)] z-50 mx-auto flex max-w-sm translate-y-3 items-center justify-between gap-3 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-[15px] text-white opacity-0 transition duration-200">
+  <span data-toast-text></span>
+  <button type="button" data-toast-action tabindex="-1" class="min-h-11 shrink-0 rounded-md px-3 font-bold text-yema"></button>
+</div>

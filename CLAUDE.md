@@ -8,16 +8,18 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
   - `business.ts`: nombre, dirección, teléfono, email, WhatsApp, redes y **horario**.
   - `menu.ts`: **carta completa** (11 categorías, platos, precios, alérgenos), `formatPrice()`.
   - `reviews.ts`: reseñas de la portada.
-  - `images.ts`: rutas y textos `alt` de todas las imágenes (`src/assets/img/`).
+  - `images.ts`: imágenes. Sin fotos reales se usan platos ilustrados (`src/assets/platos/`); al añadir una foto en `photos` o `gallery`, sustituye sola al dibujo.
 - `src/lib/openingHours.ts`: lógica pura de "Abierto ahora" (tests en `openingHours.test.ts`).
 - `src/lib/schema.ts`: JSON-LD (Restaurant, Menu, MenuSection, BreadcrumbList) generado desde los datos.
 - `src/lib/url.ts`: `url()` para enlaces internos (respeta `base`) y `canonicalUrl()` (siempre `https://barracu.es`).
 - `src/lib/pdf.ts`: detecta si existe `public/carta-barracu.pdf`; si no existe, el botón de descarga se oculta.
-- `src/layouts/BaseLayout.astro`: `<head>` con SEO, cabecera, pie y barra móvil.
+- `src/layouts/BaseLayout.astro`: `<head>` con SEO, cabecera, pie, barra móvil y panel "Mi lista".
+- `src/components/`: `MenuSelector` (pestañas, índice y filtro de alérgenos), `Dish` (una línea de la carta), `Plate` (dibujo o foto).
+- `src/scripts/`: interacción sin librerías. `swipe.ts` (gesto de deslizar), `list.ts` (Mi lista), `menu.ts` (buscador, filtro, pestañas, paso entre categorías), `deck.ts` (baraja de la portada), `app.ts` (arranque, horario, paneles).
 - `src/pages/`: `index`, `carta`, `[categoria]` (genera las 11 categorías desde `menu.ts`), `contacto`, `404`.
 - `scripts/verify-menu.ts`: comprueba platos y precios contra la carta acordada.
 - `scripts/verify-dist.ts`: comprueba la web generada (titles, canonical, JSON-LD, enlaces rotos).
-- `scripts/make-placeholders.mjs`: regenera las imágenes provisionales.
+- `scripts/make-plates.ts`: dibuja los platos ilustrados y la imagen para redes (`npm run platos`).
 - `.github/workflows/deploy.yml`: publicación automática al subir cambios a `main`. Ahí están `SITE_URL`, `BASE_PATH` y `NOINDEX`.
 
 ## Reglas del proyecto
@@ -29,6 +31,11 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - Sin scripts de terceros en la carga inicial. Fuentes autoalojadas (`@fontsource`).
 - **Los alérgenos no se cambian sin confirmación expresa del usuario.**
 - **No pasar la web al dominio barracu.es sin que el usuario lo pida** (pasos en el README).
+
+- Todo lo que se hace deslizando debe poder hacerse también con botones y con teclado.
+- El filtro de alérgenos es orientativo: los platos sin dato nunca se presentan como seguros.
+- "Mi lista" no es un pedido: se guarda solo en el dispositivo del cliente.
+- Diseño: líneas de carta, no tarjetas; sin fotos de stock, sin "foto pendiente", sin adornos genéricos.
 
 ## Flujo obligatorio para cualquier cambio
 

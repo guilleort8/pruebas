@@ -1,0 +1,13 @@
+---
+/** Plato visto desde arriba: la foto real si existe; si no, el dibujo. Decorativo salvo que lleve alt. */
+import { Image } from 'astro:assets';
+import { photos, plateUrl } from '../data/images';
+interface Props { slug: string; size: number; class?: string; eager?: boolean }
+const { slug, size, class: cls = '', eager = false } = Astro.props;
+const photo = photos[slug];
+---
+{photo ? (
+  <Image src={photo.src} alt={photo.alt} width={size * 2} height={size * 2} loading={eager ? 'eager' : 'lazy'} class:list={['plato aspect-square rounded-full object-cover', cls]} />
+) : (
+  <img src={plateUrl(slug)} alt="" width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable="false" class:list={['plato', cls]} />
+)}

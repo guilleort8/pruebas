@@ -1,16 +1,8 @@
 ---
-/** Botón de descarga de la carta en PDF. Si el archivo no existe en public/, no se muestra nada. */
+/** Descarga de la carta en PDF. Si el archivo no existe en public/, no se muestra nada. */
 import { hasMenuPdf, MENU_PDF_FILE } from '../lib/pdf';
 import { url } from '../lib/url';
 import Icon from './Icon.astro';
-
-interface Props { class?: string }
-const { class: className = 'btn btn-primary' } = Astro.props;
 ---
 {/* TODO: subir carta-barracu.pdf a public/ */}
-{hasMenuPdf && (
-  <a href={url(`/${MENU_PDF_FILE}`)} download class={className}>
-    <Icon name="download" />
-    Descargar la carta (PDF)
-  </a>
-)}
+{hasMenuPdf && <a href={url(`/${MENU_PDF_FILE}`)} download class="btn btn-line"><Icon name="download" />Descargar la carta (PDF)</a>}

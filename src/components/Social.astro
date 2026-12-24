@@ -1,0 +1,12 @@
+---
+import { business } from '../data/business';
+import Icon from './Icon.astro';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const nets = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook']] as const;
+---
+<ul class:list={['-ml-2.5 flex', cls]}>
+  {nets.map(([k, name]) => (
+    <li><a href={business.social[k]} target="_blank" rel="noopener noreferrer" aria-label={`${name} de Barracu (se abre en una pestaña nueva)`} class="inline-flex h-12 w-12 items-center justify-center rounded-lg hover:bg-current/10"><Icon name={k} size={25} /></a></li>
+  ))}
+</ul>

@@ -1,62 +1,33 @@
 /**
  * Todas las imágenes de la web, en un solo sitio.
  *
- * TODO: ahora mismo son imágenes provisionales (placeholders). Para poner las
- * fotos reales, sustituye los archivos de src/assets/img/ (o deja las fotos
- * nuevas en esa carpeta y cambia aquí la ruta) y revisa el texto `alt`.
+ * Mientras no haya fotos reales se usan platos ilustrados (src/assets/platos/).
+ * TODO: añadir las fotos del restaurante. Se copian en src/assets/img/, se importan
+ * aquí y se ponen en `photos`; la web sustituye sola el dibujo por la foto.
  */
 import type { ImageMetadata } from 'astro';
-
-import hero from '../assets/img/hero.png';
 import og from '../assets/img/og.png';
-import flan from '../assets/img/flan.png';
-import combos from '../assets/img/categoria-combos.png';
-import productosDelMar from '../assets/img/categoria-productos-del-mar.png';
-import ensaladas from '../assets/img/categoria-ensaladas.png';
-import huevosRotos from '../assets/img/categoria-huevos-rotos.png';
-import salchipapas from '../assets/img/categoria-salchipapas.png';
-import raciones from '../assets/img/categoria-raciones.png';
-import bocadillos from '../assets/img/categoria-bocadillos.png';
-import tostajos from '../assets/img/categoria-tostajos.png';
-import hamburguesas from '../assets/img/categoria-hamburguesas.png';
-import sandwiches from '../assets/img/categoria-sandwiches.png';
-import encargos from '../assets/img/categoria-encargos.png';
-import galeria1 from '../assets/img/galeria-1.png';
-import galeria2 from '../assets/img/galeria-2.png';
-import galeria3 from '../assets/img/galeria-3.png';
-import galeria4 from '../assets/img/galeria-4.png';
-import galeria5 from '../assets/img/galeria-5.png';
-import galeria6 from '../assets/img/galeria-6.png';
 
 export type SiteImage = { src: ImageMetadata; alt: string };
 
-export const images = {
-  /** Fondo de la portada (decorativo: el texto va encima). */
-  hero: { src: hero, alt: '' },
-  /** Imagen al compartir la web en redes (1200×630). */
-  og: { src: og, alt: 'Barracu, cocina tradicional y casera en Fuenlabrada' },
-  flan: { src: flan, alt: 'Flan casero con nata y caramelo de Barracu' },
-  /** Una por categoría de la carta; la clave coincide con la URL. */
-  categories: {
-    combos: { src: combos, alt: 'Combos de raciones de Barracu' },
-    'productos-del-mar': { src: productosDelMar, alt: 'Productos del mar de Barracu' },
-    ensaladas: { src: ensaladas, alt: 'Ensaladas de Barracu' },
-    'huevos-rotos': { src: huevosRotos, alt: 'Huevos rotos de Barracu' },
-    salchipapas: { src: salchipapas, alt: 'Salchipapas de Barracu' },
-    raciones: { src: raciones, alt: 'Raciones de Barracu' },
-    bocadillos: { src: bocadillos, alt: 'Bocadillos y montados de Barracu' },
-    tostajos: { src: tostajos, alt: 'Tostajos de Barracu' },
-    hamburguesas: { src: hamburguesas, alt: 'Hamburguesas de Barracu' },
-    sandwiches: { src: sandwiches, alt: 'Sándwiches de Barracu' },
-    encargos: { src: encargos, alt: 'Platos por encargo de Barracu' },
-  } as Record<string, SiteImage>,
-  /** Galería de platos de la portada (6 fotos). TODO: cambiar el alt al poner cada foto real. */
-  gallery: [
-    { src: galeria1, alt: 'Plato de Barracu (foto 1 de la galería)' },
-    { src: galeria2, alt: 'Plato de Barracu (foto 2 de la galería)' },
-    { src: galeria3, alt: 'Plato de Barracu (foto 3 de la galería)' },
-    { src: galeria4, alt: 'Plato de Barracu (foto 4 de la galería)' },
-    { src: galeria5, alt: 'Plato de Barracu (foto 5 de la galería)' },
-    { src: galeria6, alt: 'Plato de Barracu (foto 6 de la galería)' },
-  ] as SiteImage[],
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/platos/*.svg', { eager: true });
+
+/** Dirección del dibujo de una categoría (o "postre"). */
+export function plateUrl(slug: string): string {
+  const file = files[`../assets/platos/${slug}.svg`];
+  if (!file) throw new Error(`No existe el dibujo ${slug}.svg (ejecuta npm run platos)`);
+  return file.default.src;
+}
+
+/** Fotos reales. Clave = URL de la categoría, o "postre" para el flan. */
+export const photos: Record<string, SiteImage> = {
+  // TODO: 'productos-del-mar': { src: fotoMar, alt: 'Fritura de pescado de Barracu' },
 };
+
+/** Galería de la portada. Con la lista vacía, la sección no se muestra. */
+export const gallery: SiteImage[] = [
+  // TODO: { src: foto1, alt: 'Descripción de la foto' },
+];
+
+/** Imagen al compartir la web en redes (1200×630). */
+export const ogImage: SiteImage = { src: og, alt: 'Barracu, cocina casera en Fuenlabrada' };

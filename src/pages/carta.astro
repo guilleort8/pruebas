@@ -1,54 +1,55 @@
 ---
-import { Image } from 'astro:assets';
-import Leaf from '../components/Leaf.astro';
+import Dish from '../components/Dish.astro';
+import FilterNote from '../components/FilterNote.astro';
+import Icon from '../components/Icon.astro';
+import MenuSelector from '../components/MenuSelector.astro';
+import Notice from '../components/Notice.astro';
 import PdfButton from '../components/PdfButton.astro';
-import { images } from '../data/images';
-import { categories, dishCountLabel, totalDishes } from '../data/menu';
+import Plate from '../components/Plate.astro';
+import { business } from '../data/business';
+import { categories, totalDishes } from '../data/menu';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { menuSchema } from '../lib/schema';
 import { url } from '../lib/url';
 ---
-<BaseLayout
-  title="Carta de Barracu | Restaurante en Fuenlabrada"
+<BaseLayout title="Carta de Barracu | Restaurante en Fuenlabrada"
   description={`La carta de Barracu en Fuenlabrada: ${totalDishes} platos entre raciones, productos del mar, bocadillos, tostajos, hamburguesas y sándwiches. Precios con IVA incluido.`}
-  path="/carta"
-  section="carta"
-  schema={[menuSchema()]}
->
-  <section class="section isolate overflow-hidden pt-10 sm:pt-14">
-    <Leaf variant="a" class="-top-4 -right-10 w-40 rotate-12 opacity-25 sm:w-52" />
-    <div class="container-page">
-      <h1 class="text-5xl sm:text-6xl">Nuestra carta</h1>
-      <p class="mt-3 max-w-2xl text-lg text-ink/85">Cocina tradicional y casera: elige una categoría para ver los platos y sus precios.</p>
-
-      <ul class="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-        {categories.map((category, i) => {
-          const image = images.categories[category.slug]!;
-          return (
-            <li>
-              <a href={url(`/${category.slug}`)} class="card group flex h-full flex-col overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-lg">
-                <Image
-                  src={image.src}
-                  alt=""
-                  widths={[200, 320, 480]}
-                  sizes="(min-width: 1024px) 270px, (min-width: 768px) 31vw, 46vw"
-                  loading={i < 4 ? 'eager' : 'lazy'}
-                  class="aspect-[4/3] w-full object-cover"
-                />
-                <span class="flex flex-1 flex-col p-4 sm:p-5">
-                  <span class="font-serif text-xl leading-tight group-hover:text-olive sm:text-2xl">{category.cardName}</span>
-                  <span class="mt-1 text-sm text-ink/70">{dishCountLabel(category)}</span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-
-      <div class="mt-10 flex flex-col items-center gap-4 text-center">
-        <PdfButton />
-        <p class="text-ink/80">Todos los precios incluyen IVA.</p>
+  path="/carta" section="carta" schema={[menuSchema()]}>
+  <div class="wrap pt-6 lg:pt-10">
+    <div class="pb-4 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pb-8">
+      <div>
+        <h1 class="font-serif text-[2.6rem] leading-none sm:text-6xl">Nuestra carta</h1>
+        <p class="mt-2 text-gris">Toca un precio para apuntarlo en tu lista. Todos incluyen IVA.</p>
+      </div>
+      <form role="search" class="solo-js relative mt-4 lg:mt-0 lg:w-96">
+        <label for="buscar" class="sr-only">Buscar en la carta</label>
+        <Icon name="search" class="pointer-events-none absolute top-3.5 left-3.5 text-gris" size={22} />
+        <input id="buscar" data-search type="search" enterkeyhint="search" autocomplete="off" placeholder="Croquetas, calamares, queso…" class="h-13 w-full appearance-none rounded-lg border-2 border-ink/20 bg-white pr-28 pl-11 text-[17px] placeholder:text-gris focus:border-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+        <span data-search-live role="status" class="num pointer-events-none absolute top-0 right-12 flex h-13 items-center text-sm text-gris"></span>
+        <button type="button" data-search-clear hidden aria-label="Borrar búsqueda" class="absolute top-1 right-1 inline-flex h-11 w-11 items-center justify-center"><Icon name="close" /></button>
+      </form>
+    </div>
+    <div class="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-14">
+      <MenuSelector />
+      <div class="min-w-0">
+        <FilterNote />
+        {categories.map((c) => (
+          <section id={c.slug} data-section class="scroll-mt-14 pt-8 lg:scroll-mt-6 lg:first-of-type:pt-0" aria-labelledby={`t-${c.slug}`}>
+            <div class="flex items-center gap-4 border-b-2 border-ink pb-3">
+              <div class="min-w-0 flex-1">
+                <h2 id={`t-${c.slug}`} class="font-serif text-3xl leading-tight sm:text-4xl"><a href={url(`/${c.slug}`)} class="hover:underline">{c.name}</a></h2>
+                <p class="leading-snug text-gris">{c.note && !c.dishes.some((d) => d.prices) ? c.note : c.intro}</p>
+              </div>
+              <Plate slug={c.slug} size={88} class="w-[88px] shrink-0" />
+            </div>
+            <ul class:list={[!c.dishes.some((d) => d.prices) && 'xl:grid xl:grid-cols-2 xl:gap-x-12']}>{c.dishes.map((d) => <Dish dish={d} slug={c.slug} byPhone={c.byPhone} level="h3" />)}</ul>
+            {c.dishes.some((d) => d.prices) && <p class="mt-3 text-[15px]">{c.note}</p>}
+            {c.byPhone && <p class="mt-4"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a></p>}
+          </section>
+        ))}
+        <Notice />
+        <p class="mt-4"><PdfButton /></p>
       </div>
     </div>
-  </section>
+  </div>
 </BaseLayout>

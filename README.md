@@ -40,7 +40,7 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
 
 ## 5. Pendiente (TODO)
 
-- [ ] **Fotos reales**: portada, una por categoría (11), flan y 6 de la galería. Ahora hay imágenes provisionales.
+- [ ] **Fotos reales**: portada, una por categoría (11), flan y 6 de la galería. Mientras tanto se ven dibujos propios; cada foto sustituye a su dibujo y la galería aparece sola.
 - [ ] **Logo** en imagen (ahora el nombre va en texto).
 - [ ] **PDF de la carta** (`public/carta-barracu.pdf`).
 - [ ] **Texto de las tres reseñas** de Google (ahora solo aparecen nombre y estrellas).

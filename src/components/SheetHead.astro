@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+interface Props { title: string; id: string }
+const { title, id } = Astro.props;
+---
+<div data-sheet-drag class="touch-none px-5 pt-2.5 pb-3">
+  <span class="mx-auto block h-1.5 w-11 rounded-full bg-ink/20 md:hidden" aria-hidden="true"></span>
+  <div class="mt-1 flex items-center justify-between">
+    <h2 id={id} class="font-serif text-2xl">{title}</h2>
+    <button type="button" data-close-sheet aria-label="Cerrar" class="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-crema2"><Icon name="close" size={24} /></button>
+  </div>
+</div>

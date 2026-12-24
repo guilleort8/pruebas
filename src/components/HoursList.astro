@@ -1,47 +1,21 @@
 ---
-/** Horario completo. El día de hoy se resalta por script (hora de Madrid). */
+/** Horario completo. El script resalta el día de hoy. */
 import { dayLabels, dayOrder, openingHours } from '../data/business';
-
-interface Props { class?: string; tone?: 'light' | 'dark' }
-const { class: className = '', tone = 'light' } = Astro.props;
-
-const short = (hhmm: string) => hhmm.replace(/^0/, '');
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const short = (h: string) => h.replace(/^0/, '');
 ---
-<dl data-hours data-tone={tone} class:list={['hours grid grid-cols-[auto_1fr] gap-x-6 gap-y-1', className]}>
-  {dayOrder.map((day, index) => {
-    const hours = openingHours[day];
+<dl data-hours class:list={['num', cls]}>
+  {dayOrder.map((day, i) => {
+    const h = openingHours[day];
     return (
-      <div data-day={index} class="col-span-2 grid grid-cols-subgrid rounded-lg px-2 py-1">
-        <dt>
-          {dayLabels[day]}
-          <span data-today-label class="sr-only" hidden> (hoy)</span>
-        </dt>
-        <dd class="text-right tabular-nums">
-          {hours ? `${short(hours.open)} – ${short(hours.close)}` : <strong>Cerrado</strong>}
-        </dd>
+      <div data-day={i} class="flex justify-between gap-6 border-b border-current/15 py-2 last:border-0">
+        <dt>{dayLabels[day]}<span data-today-label hidden>, hoy</span></dt>
+        <dd>{h ? `${short(h.open)} – ${short(h.close)}` : 'Cerrado'}</dd>
       </div>
     );
   })}
 </dl>
-
 <style>
-  .hours :global([data-today]) {
-    font-weight: 700;
-    background: #e4eadd;
-    color: #1a1a1a;
-  }
-  .hours[data-tone='dark'] :global([data-today]) {
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-  }
+  dl :global([data-today]) { font-weight: 700; box-shadow: inset 4px 0 0 #f2b233; padding-left: 0.85rem; }
 </style>
-
-<script>
-  import { getZonedParts } from '../lib/openingHours';
-
-  const { dayIndex } = getZonedParts(new Date());
-  document.querySelectorAll<HTMLElement>(`[data-hours] [data-day="${dayIndex}"]`).forEach((row) => {
-    row.setAttribute('data-today', '');
-    row.querySelector('[data-today-label]')?.removeAttribute('hidden');
-  });
-</script>

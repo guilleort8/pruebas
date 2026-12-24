@@ -11,7 +11,7 @@
     "test": "vitest run",
     "verify:menu": "tsx scripts/verify-menu.ts",
     "verify:dist": "tsx scripts/verify-dist.ts",
-    "placeholders": "node scripts/make-placeholders.mjs"
+    "platos": "tsx scripts/make-plates.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

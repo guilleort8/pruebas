@@ -1,0 +1,22 @@
+---
+/** Barra inferior tipo app, solo en el móvil. */
+import { business } from '../data/business';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+interface Props { path: string; section?: string }
+const { section } = Astro.props;
+const item = 'relative flex h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 text-xs font-bold aria-[current]:text-tomate';
+---
+<nav aria-label="Acciones rápidas" class="barra-movil fixed inset-x-0 bottom-0 z-40 border-t border-ink/15 bg-white pb-[env(safe-area-inset-bottom,0px)] md:hidden">
+  <ul class="grid auto-cols-fr grid-flow-col">
+    <li><a href={url('/carta')} aria-current={section === 'carta' ? 'true' : undefined} class={item}><Icon name="book" size={23} />Carta</a></li>
+    <li class="solo-js">
+      <button type="button" data-open-sheet="hoja-lista" class={item}>
+        <Icon name="list" size={23} />Mi lista
+        <span data-list-count hidden class="num absolute top-1 left-[calc(50%+0.4rem)] min-w-5 rounded-md bg-yema px-1 text-center leading-5 text-ink"></span>
+      </button>
+    </li>
+    <li><a href={business.phoneHref} class={item}><Icon name="phone" size={23} />Llamar</a></li>
+    <li><a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class={item}><Icon name="pin" size={23} />Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a></li>
+  </ul>
+</nav>

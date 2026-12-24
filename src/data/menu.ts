@@ -76,7 +76,7 @@ const categoryData: CategoryData[] = [
     slug: 'combos',
     name: 'Combos',
     cardName: 'Combos',
-    intro: 'Tres raciones en un solo plato, pensadas para compartir.',
+    intro: 'Varias raciones juntas a un solo precio.',
     dishes: [
       { name: 'Lacón, bravas y oreja a la plancha', price: 18, allergens: ['gluten'] },
       {
@@ -95,7 +95,7 @@ const categoryData: CategoryData[] = [
     slug: 'productos-del-mar',
     name: 'Productos del mar',
     cardName: 'Productos del mar',
-    intro: 'Frituras y plancha con sabor a mar.',
+    intro: 'Fritos, a la plancha y en vinagre.',
     dishes: [
       {
         name: 'Fritura de pescado',
@@ -157,7 +157,7 @@ const categoryData: CategoryData[] = [
     slug: 'ensaladas',
     name: 'Ensaladas',
     cardName: 'Ensaladas',
-    intro: 'Frescas y completas, para empezar o para compartir.',
+    intro: 'La de la casa, con queso de cabra, o la mixta de siempre.',
     dishes: [
       {
         name: 'Ensalada Barracu',
@@ -178,7 +178,7 @@ const categoryData: CategoryData[] = [
     slug: 'huevos-rotos',
     name: 'Huevos rotos',
     cardName: 'Huevos rotos',
-    intro: 'Un clásico de la casa, con el acompañamiento que tú elijas.',
+    intro: 'Elige con qué los quieres: chorizo, oreja, jamón o beicon.',
     dishes: [
       {
         name: 'Huevos rotos',
@@ -192,7 +192,7 @@ const categoryData: CategoryData[] = [
     slug: 'salchipapas',
     name: 'Salchipapas',
     cardName: 'Salchipapas',
-    intro: 'Salchichas, patatas fritas y salsas para compartir.',
+    intro: 'Salchichas, patatas fritas y salsas.',
     dishes: [
       {
         name: 'Salchipapas',
@@ -206,7 +206,7 @@ const categoryData: CategoryData[] = [
     slug: 'raciones',
     name: 'Raciones',
     cardName: 'Raciones',
-    intro: 'Las raciones de siempre, para poner en el centro de la mesa.',
+    intro: 'Para poner en el centro y que cada uno pique.',
     dishes: [
       {
         name: 'Oreja a la plancha',
@@ -292,7 +292,7 @@ const categoryData: CategoryData[] = [
     slug: 'bocadillos',
     name: 'Bocadillos y montados',
     cardName: 'Bocadillos y montados',
-    intro: 'En montadito o en bocadillo, recién hechos.',
+    intro: 'Casi todos en dos tamaños: montadito o bocadillo.',
     note: `Coste por suplemento: ${formatPrice(supplements.montadito)} en montadito · ${formatPrice(supplements.bocadillo)} en bocadillo.`,
     dishes: [
       {
@@ -385,7 +385,7 @@ const categoryData: CategoryData[] = [
     slug: 'tostajos',
     name: 'Tostajos',
     cardName: 'Tostajos',
-    intro: 'Pan crujiente con mucho encima.',
+    intro: 'Rebanada de pan con cosas ricas encima. Todos al mismo precio.',
     dishes: [
       {
         name: 'Tostajo matrimonio',
@@ -423,7 +423,7 @@ const categoryData: CategoryData[] = [
     slug: 'hamburguesas',
     name: 'Hamburguesas',
     cardName: 'Hamburguesas',
-    intro: 'Hamburguesas contundentes, servidas con patatas fritas.',
+    intro: 'De la Junior a la doble de la casa.',
     note: 'Todas las hamburguesas incluyen patatas fritas.',
     dishes: [
       {
@@ -458,7 +458,7 @@ const categoryData: CategoryData[] = [
     slug: 'sandwiches',
     name: 'Sándwiches',
     cardName: 'Sándwiches',
-    intro: 'Sándwiches a la plancha, servidos con patatas fritas.',
+    intro: 'Del mixto al de tres pisos.',
     note: 'Todos los sándwiches incluyen patatas fritas.',
     dishes: [
       {
@@ -486,7 +486,7 @@ const categoryData: CategoryData[] = [
     slug: 'encargos',
     name: 'Encargos personalizados',
     cardName: 'Encargos',
-    intro: 'Platos que preparamos por encargo: llámanos y lo dejamos listo.',
+    intro: 'Esto lo hacemos por encargo. Llámanos y lo hablamos.',
     byPhone: true,
     dishes: [
       {
@@ -504,6 +504,29 @@ const categoryData: CategoryData[] = [
     ],
   },
 ];
+
+/** "Croquetas de jamón" → "croquetas-de-jamon" */
+export function slugify(text: string): string {
+  return normalize(text).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+/** Texto en minúsculas y sin acentos, para buscar. */
+export function normalize(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** Algo que se puede apuntar en "Mi lista": un plato en un formato concreto. */
+export type Option = { key: string; label: string; price: number };
+
+/** Formatos disponibles de un plato (uno, o montadito/bocadillo). */
+export function dishOptions(slug: string, dish: Dish): Option[] {
+  const id = `${slug}/${slugify(dish.name)}`;
+  if (typeof dish.price === 'number') return [{ key: id, label: '', price: dish.price }];
+  const out: Option[] = [];
+  if (dish.prices?.montadito) out.push({ key: `${id}/montadito`, label: 'Montadito', price: dish.prices.montadito });
+  if (dish.prices?.bocadillo) out.push({ key: `${id}/bocadillo`, label: 'Bocadillo', price: dish.prices.bocadillo });
+  return out;
+}
 
 /** Todos los precios (numéricos) de un plato. */
 export function dishPrices(dish: Dish): number[] {

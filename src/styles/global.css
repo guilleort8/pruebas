@@ -1,83 +1,112 @@
 @import 'tailwindcss';
 @config '../../tailwind.config.mjs';
 
+/* Al pasar de una página a otra, el contenido se desliza (navegadores compatibles). */
+@view-transition { navigation: auto; }
+
+:root { --barra: 0px; --cabecera: 4rem; }
+@media (max-width: 767.98px) {
+  :root { --barra: calc(3.75rem + env(safe-area-inset-bottom, 0px)); --cabecera: 3.5rem; }
+}
+
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
-    -webkit-text-size-adjust: 100%;
-  }
-  body {
-    @apply bg-cream font-sans text-[17px] leading-relaxed text-ink antialiased;
-  }
-  h1, h2, h3 {
-    @apply font-serif font-normal leading-tight text-ink;
-    text-wrap: balance;
-  }
-  /* Foco visible y propio en todo lo interactivo */
-  :focus-visible {
-    outline: 3px solid #3f5235;
-    outline-offset: 3px;
-    border-radius: 0.5rem;
-  }
-  .on-dark :focus-visible,
-  .on-dark:focus-visible {
-    outline-color: #ffffff;
-  }
-  address {
-    font-style: normal;
-  }
-  /* Barra de acciones fija en móvil: que no tape el final de la página */
-  @media (max-width: 767.98px) {
-    body {
-      padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-cream font-sans text-[17px] leading-normal text-ink antialiased; padding-bottom: var(--barra); }
+  h1, h2, h3 { text-wrap: balance; }
+  button, summary { cursor: pointer; }
+  a, button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: #fff; }
+  address { font-style: normal; }
+  [hidden] { display: none !important; }
 }
 
 @layer components {
-  .container-page {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .title { @apply font-serif text-[2rem] leading-[1.08] sm:text-[2.75rem]; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg px-5 py-2.5 text-center font-bold leading-tight transition-colors duration-150; }
+  .btn-olive { @apply bg-olive text-white hover:bg-olive-dark; }
+  .btn-line { @apply border-2 border-ink text-ink hover:bg-ink hover:text-white; }
+  .btn-white { @apply bg-white text-ink hover:bg-crema2; }
+  .link { @apply font-bold underline decoration-2 underline-offset-4 decoration-sage hover:decoration-ink; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Mantel de cuadros */
+  .mantel {
+    background-color: #fbfaf4;
+    background-image:
+      linear-gradient(90deg, rgb(63 82 53 / 0.42) 50%, transparent 50%),
+      linear-gradient(rgb(63 82 53 / 0.42) 50%, transparent 50%);
+    background-size: 56px 56px;
   }
-  .section {
-    @apply relative py-14 sm:py-20;
+  .plato { filter: drop-shadow(0 10px 8px rgb(26 26 26 / 0.22)); }
+
+  /* Listas que se deslizan con el dedo */
+  .rail {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    scrollbar-width: none; scroll-padding-inline: var(--rail-pad, 1rem);
   }
-  .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center text-base font-bold leading-tight no-underline transition duration-200;
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { scroll-snap-align: start; flex: none; }
+  /* Hasta el borde de la pantalla, alineado con el contenido */
+  .rail-bleed {
+    --rail-pad: max(1rem, calc((100vw - 72rem) / 2 + 1.5rem));
+    padding-inline: var(--rail-pad);
   }
-  .btn-primary {
-    @apply bg-olive text-white shadow-soft hover:bg-olive-dark;
+
+  /* Pestañas de categorías */
+  .tab { @apply relative inline-flex min-h-12 items-center px-3 text-[15px] font-bold whitespace-nowrap text-gris; }
+  .tab:hover { color: #1a1a1a; }
+  .tab[aria-current] { color: #1a1a1a; }
+  .tab[aria-current]::after { content: ''; position: absolute; inset: auto 0.75rem 0; height: 4px; background: #b93a24; border-radius: 4px 4px 0 0; }
+  @media (min-width: 1024px) {
+    .tab { width: 100%; min-height: 2.75rem; justify-content: space-between; border-radius: 0.5rem; }
+    .tab:hover { background: #f1ecdf; }
+    .tab[aria-current] { background: #3f5235; color: #fff; }
+    .tab[aria-current]::after { content: none; }
   }
-  .btn-outline {
-    @apply border-2 border-olive bg-transparent text-olive hover:bg-olive hover:text-white;
+
+  /* Botón de precio: al tocarlo se apunta en la lista */
+  .add { font-variant-numeric: tabular-nums; @apply inline-flex min-h-11 items-center justify-between gap-2 rounded-lg border-2 border-olive/35 bg-white pr-2 pl-3 font-bold whitespace-nowrap text-ink transition-colors duration-150 hover:border-olive; }
+  .add .mas { @apply inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-olive px-1 text-[15px] leading-none text-white; }
+  .add[data-qty] { @apply border-olive bg-olive text-white; }
+  .add[data-qty] .mas { @apply bg-yema text-ink; }
+  html:not(.js) .add .mas, html:not(.js) .solo-js { display: none; }
+
+  /* Paneles: desde abajo en el móvil, a un lado en el ordenador */
+  .hoja {
+    position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 88dvh;
+    background: #faf8f2; color: #1a1a1a; border-radius: 1.25rem 1.25rem 0 0; padding: 0; overflow: hidden;
   }
-  .btn-light {
-    @apply bg-white text-olive-dark shadow-soft hover:bg-cream;
+  .hoja[open] { display: flex; flex-direction: column; animation: sube 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .hoja::backdrop { background: rgb(26 26 26 / 0.55); }
+  .hoja-cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem 1.25rem; }
+  .hoja-pie { border-top: 1px solid #ddd5c3; padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
+  @media (min-width: 768px) {
+    .hoja { inset: 0 0 0 auto; width: 26rem; height: 100dvh; max-height: none; border-radius: 0; }
+    .hoja[open] { animation-name: entra; }
+    .hoja-cuerpo { flex: 1; }
   }
-  .btn-ghost-light {
-    @apply border-2 border-white/80 text-white hover:bg-white hover:text-olive-dark;
-  }
-  .card {
-    @apply rounded-3xl bg-white shadow-soft;
-  }
-  .link {
-    @apply font-bold text-olive underline decoration-sage decoration-2 underline-offset-4 hover:decoration-olive;
-  }
-  .price {
-    @apply font-bold whitespace-nowrap text-olive;
-    font-variant-numeric: tabular-nums;
-  }
-  .eyebrow {
-    @apply text-sm font-bold tracking-[0.18em] text-olive uppercase;
-  }
+}
+
+@keyframes sube { from { transform: translateY(100%); } }
+@keyframes entra { from { transform: translateX(100%); } }
+
+.cabecera { view-transition-name: cabecera; }
+.barra-movil { view-transition-name: barra; }
+.selector { view-transition-name: selector; }
+.panel { view-transition-name: panel; }
+@keyframes sale-izq { to { transform: translateX(-60%); opacity: 0; } }
+@keyframes entra-der { from { transform: translateX(70%); opacity: 0; } }
+@keyframes sale-der { to { transform: translateX(60%); opacity: 0; } }
+@keyframes entra-izq { from { transform: translateX(-70%); opacity: 0; } }
+html:active-view-transition-type(siguiente)::view-transition-old(panel) { animation: sale-izq 0.22s ease-in both; }
+html:active-view-transition-type(siguiente)::view-transition-new(panel) { animation: entra-der 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html:active-view-transition-type(anterior)::view-transition-old(panel) { animation: sale-der 0.22s ease-in both; }
+html:active-view-transition-type(anterior)::view-transition-new(panel) { animation: entra-izq 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  @view-transition { navigation: none; }
 }

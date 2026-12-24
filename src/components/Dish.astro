@@ -1,0 +1,41 @@
+---
+/** Una línea de la carta. El precio es el botón: al tocarlo, el plato se apunta en "Mi lista". */
+import { allergenLabels, dishOptions, formatPrice, normalize, type Dish } from '../data/menu';
+interface Props { dish: Dish; slug: string; byPhone?: boolean; level?: 'h2' | 'h3' }
+const { dish, slug, byPhone = false, level: H = 'h2' } = Astro.props;
+const options = dishOptions(slug, dish);
+const two = !!dish.prices;
+const formats = ['Montadito', 'Bocadillo'];
+---
+<li data-dish data-text={normalize(`${dish.name} ${dish.description ?? ''}`)} data-allergens={dish.allergens.join(' ')} data-unknown={dish.allergens.length === 0 ? '' : undefined}
+  class:list={['border-b border-ink/12 py-4', two ? 'sm:flex sm:items-start sm:justify-between sm:gap-6' : 'flex items-start justify-between gap-4']}>
+  <div class="min-w-0">
+    <H class="text-lg leading-snug font-bold">{dish.name}</H>
+    {dish.description && <p class="mt-0.5 leading-snug text-gris">{dish.description}</p>}
+    {!byPhone && (
+      <p class="mt-1.5 text-sm leading-snug text-gris">
+        {dish.allergens.length ? <><span class="font-bold">Alérgenos:</span> {dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}</> : 'Consulta alérgenos con el personal'}
+      </p>
+    )}
+  </div>
+  {two ? (
+    <div class="mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-0 sm:w-72">
+      {formats.map((f) => {
+        const o = options.find((x) => x.label === f);
+        return o ? (
+          <button type="button" data-add={o.key} data-name={dish.name} class="add flex-wrap py-1" aria-label={`Añadir ${dish.name} en ${f.toLowerCase()}, ${formatPrice(o.price)}`}>
+            <span class="text-left leading-tight"><span class="block text-[13px] font-normal">{f}</span>{formatPrice(o.price)}</span><span class="mas" data-mas aria-hidden="true">+</span>
+          </button>
+        ) : (
+          <p class="flex min-h-11 flex-col justify-center rounded-lg border-2 border-dashed border-ink/15 px-3 py-1 leading-tight text-gris"><span class="text-[13px]">{f}</span><span role="img" aria-label="No disponible">—</span></p>
+        );
+      })}
+    </div>
+  ) : options[0] ? (
+    <button type="button" data-add={options[0].key} data-name={dish.name} class="add shrink-0" aria-label={`Añadir ${dish.name}, ${formatPrice(options[0].price)}`}>
+      {formatPrice(options[0].price)}<span class="mas" data-mas aria-hidden="true">+</span>
+    </button>
+  ) : (
+    <p class="max-w-28 shrink-0 text-right leading-snug font-bold text-olive">{dish.priceNote}</p>
+  )}
+</li>
