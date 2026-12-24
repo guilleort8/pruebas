@@ -8,7 +8,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
   - `business.ts`: nombre, dirección, teléfono, email, WhatsApp, redes, **horario** y `specialDays` (festivos y vacaciones).
   - `menu.ts`: **carta completa** (11 categorías, platos, precios, alérgenos), `formatPrice()`.
   - `menu-del-dia.json`: **menú del día** (precio, lo que incluye y menús por fecha).
-  - `reviews.ts`: reseñas de la portada.
+  - `reviews.ts`: reseñas de la portada (solo texto literal y autor real; sin texto se ve solo el nombre).
   - `images.ts`: imágenes. Sin fotos reales se usan platos ilustrados (`src/assets/platos/`); al añadir una foto en `photos` o `gallery`, sustituye sola al dibujo.
 - `src/lib/openingHours.ts`: lógica pura de "Abierto ahora" (tests en `openingHours.test.ts`).
 - `src/lib/schema.ts`: JSON-LD (Restaurant, Menu, MenuSection, BreadcrumbList) generado desde los datos.
@@ -16,7 +16,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - `src/lib/pdf.ts`: detecta si existe `public/carta-barracu.pdf`; si no existe, el botón de descarga se oculta.
 - `src/layouts/BaseLayout.astro`: `<head>` con SEO, cabecera, pie, barra móvil y panel "Mi lista".
 - `src/components/`: `MenuSelector` (pestañas, índice y filtro de alérgenos), `Dish` (una línea de la carta), `AddButton` (precio que se apunta en la lista), `Plate` (dibujo o foto).
-- `src/scripts/`: interacción sin librerías. `swipe.ts` (gesto de deslizar), `list.ts` (Mi lista), `filter.ts` (alérgenos ocultos), `finder.ts` (panel de búsqueda), `live.ts` (avisos para lectores de pantalla), `menu.ts` (buscador, filtro, pestañas, paso entre categorías), `deck.ts` (baraja de la portada), `app.ts` (arranque, horario, paneles).
+- `src/scripts/`: interacción sin librerías. `swipe.ts` (gesto de deslizar), `list.ts` (Mi lista), `filter.ts` (alérgenos ocultos), `finder.ts` (panel de búsqueda), `live.ts` (avisos para lectores de pantalla), `menu.ts` (buscador, filtro, pestañas, paso entre categorías), `deck.ts` (baraja de la portada), `scenes.ts` (escenas de la portada que avanzan con el scroll), `reviews.ts` (carrusel de reseñas), `app.ts` (arranque, horario, paneles).
 - `src/pages/`: `index`, `carta`, `[categoria]` (genera las 11 categorías desde `menu.ts`), `contacto`, `404`.
 - `scripts/verify-menu.ts`: comprueba platos y precios contra la carta acordada.
 - `scripts/verify-dist.ts`: comprueba la web generada (titles, canonical, JSON-LD, enlaces rotos).
@@ -34,6 +34,9 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - **No pasar la web al dominio barracu.es sin que el usuario lo pida** (pasos en el README).
 
 - Todo lo que se hace deslizando debe poder hacerse también con botones y con teclado.
+- Las escenas de la portada (`src/styles/escenas.css`) solo se mueven si `<html>` tiene la clase `mueve`; sin JavaScript o con "reducir movimiento" la portada debe verse completa y quieta.
+- La hamburguesa que se monta sola (`BurgerScene.astro`) sale de la descripción del plato en `menu.ts`: si cambian sus ingredientes, revisar también el dibujo.
+- El QR de las mesas apunta a `/carta`: esa ruta no puede cambiar y su primera pantalla debe entenderse de un vistazo.
 - El filtro de alérgenos es orientativo: los platos sin dato nunca se presentan como seguros.
 - "Mi lista" no es un pedido: se guarda solo en el dispositivo del cliente.
 - Diseño: líneas de carta, no tarjetas; sin fotos de stock, sin "foto pendiente", sin adornos genéricos.
