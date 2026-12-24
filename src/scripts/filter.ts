@@ -42,7 +42,7 @@ export function initFilter() {
   let looking: HTMLElement | undefined;
   boxes.forEach((b) => b.addEventListener('click', () => { looking ??= [...all('[data-section]')].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.3); }, { capture: true }));
   sheet?.addEventListener('close', () => {
-    if (looking && !looking.checkVisibility() && note?.checkVisibility()) requestAnimationFrame(() => note.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    if (looking && !looking.getClientRects().length && note?.getClientRects().length) requestAnimationFrame(() => note.scrollIntoView({ block: 'start', behavior: 'instant' }));
     looking = undefined;
   });
   sync();

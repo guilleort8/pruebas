@@ -17,7 +17,7 @@ const home = path === '/'; // en el móvil, la portada deja fijo su índice
 <header class:list={['cabecera z-30 border-b border-ink/10 bg-cream', sticky && (home ? 'md:sticky md:top-0' : 'sticky top-0')]}>
   <div class="wrap flex h-[var(--cabecera)] items-center justify-between gap-3">
     {/* TODO: sustituir el texto por el logo en imagen cuando esté disponible */}
-    <a href={url('/')} class="inline-flex min-h-11 items-center font-serif text-[1.75rem] leading-none text-olive" aria-label="Barracu, ir al inicio">Barracu</a>
+    <a href={url('/')} class="inline-flex min-h-11 items-center font-serif text-[1.75rem] leading-none text-olive" aria-label="Barracu, ir al inicio" translate="no">Barracu</a>
 
     <nav aria-label="Principal" class="hidden md:block">
       <ul class="flex gap-1">

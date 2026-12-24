@@ -12,12 +12,11 @@ import SheetHead from './SheetHead.astro';
       <p class="mt-1 text-gris">Toca el precio de un plato para apuntarlo. Así lo tienes a mano al pedir y sabes cuánto suma.</p>
       <a href={url('/carta')} data-close-sheet class="btn btn-olive mt-5">Ir a la carta</a>
     </div>
-    <p data-list-some hidden class="rounded-lg bg-sage-light px-3 py-2 leading-snug"><strong>Es solo para ti:</strong> no nos ha llegado ningún pedido.</p>
+    <p data-list-some hidden class="rounded-lg bg-sage-light px-3 py-1.5 leading-snug"><strong>Solo para ti:</strong> no es un pedido.</p>
     <ul data-list-items></ul>
   </div>
   <div class="hoja-pie" data-list-some hidden>
-    <p class="flex items-baseline justify-between text-xl font-bold"><span>Total</span><span class="num" data-list-total></span></p>
-    <p class="mt-1 text-sm text-gris">IVA incluido.</p>
+    <p class="flex items-baseline justify-between text-xl font-bold"><span>Total <span class="text-sm font-normal text-gris">IVA incluido</span></span><span class="num" data-list-total></span></p>
     <button type="button" data-list-clear class="btn btn-line mt-3 w-full"><Icon name="trash" size={18} />Borrar la lista</button>
   </div>
 </dialog>

@@ -18,10 +18,11 @@ import { url } from '../lib/url';
 <BaseLayout title="Carta de Barracu | Restaurante en Fuenlabrada"
   description={`La carta de Barracu en Fuenlabrada: ${totalDishes} platos entre raciones, productos del mar, bocadillos, tostajos, hamburguesas y sándwiches. Precios con IVA incluido.`}
   path="/carta" section="carta" schema={[menuSchema()]}>
+  <a href={`#${categories[0]!.slug}`} class="sr-only z-50 bg-ink px-5 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Ir a los platos</a>
   <div class="wrap pt-4 lg:pt-10">
     <div class="pb-4 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pb-8">
       <div>
-        <h1 class="font-serif text-[2.4rem] leading-none sm:text-6xl">Nuestra carta</h1>
+        <h1 class="title-xl">Nuestra carta</h1>
         <p class="solo-js no-papel mt-2 text-gris max-lg:hidden">Toca un precio para apuntarlo en tu lista. Todos incluyen IVA.</p>
         <a href={`${url('/')}#menu-del-dia`} data-open-sheet="hoja-menu" class="no-papel mt-3 flex min-h-13 items-center justify-between gap-6 rounded-lg bg-olive px-4 text-lg font-bold text-white hover:bg-olive-dark">Menú del día <span class="num flex items-center gap-3 whitespace-nowrap text-brote"><span data-daily-price>{formatPrice(daily.precio)}</span><Icon name="arrow-right" class="text-white" /></span></a>
       </div>
@@ -68,6 +69,6 @@ import { url } from '../lib/url';
   </div>
   <dialog id="hoja-menu" class="hoja" aria-labelledby="hoja-menu-t">
     <SheetHead title="Menú del día" id="hoja-menu-t" />
-    <div class="hoja-cuerpo pt-3"><DailyMenu title={false} /></div>
+    <div class="hoja-cuerpo pt-3"><DailyMenu title={false} /><a href={business.phoneHref} class="btn btn-line num mt-4 w-full"><Icon name="phone" />Llamar · {business.phoneDisplay}</a></div>
   </dialog>
 </BaseLayout>

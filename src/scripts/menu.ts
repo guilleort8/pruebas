@@ -72,8 +72,8 @@ export function initMenu() {
     mark();
     return unknown ? `${n - unknown} platos que no lo declaran y ${unknown} sin datos` : plates(n);
   }
-  let first = true;
-  addEventListener('barracu:filtro', () => { const text = apply(); if (!first && document.querySelector('#hoja-filtro[open]')) announce(text); first = false; });
+  let starting = true;
+  addEventListener('barracu:filtro', () => { const text = apply(); if (!starting && document.querySelector('#hoja-filtro[open]')) announce(text); starting = false; });
 
   // ---- Buscador de la página de la carta: al borrar, vuelve a donde estaba ----
   let before = 0;
@@ -82,7 +82,8 @@ export function initMenu() {
   all('[data-search-clear]').forEach((b) => b.addEventListener('click', () => { clearSearch(); search!.focus({ preventScroll: true }); if (before > 200) scrollTo({ top: before }); }));
   search?.addEventListener('input', () => {
     const starts = !document.documentElement.classList.contains('buscando');
-    announce(apply());
+    const n = apply();
+    announce([...all('[data-hint-menu]:not([hidden]), [data-hint-allergens]:not([hidden])')].map((x) => x.textContent!.trim()).join(' ') || n);
     // Al empezar a buscar, el buscador sube arriba: los platos quedan a la vista por encima del teclado
     if (starts && search.value.trim() && innerWidth < 1024) scrollTo({ top: search.getBoundingClientRect().top + scrollY - 8, behavior: 'instant' });
   });
@@ -101,13 +102,15 @@ export function initMenu() {
 
   // ---- Pestañas que siguen el scroll (solo en /carta) ----
   let current = '';
+  const first = document.querySelector('[data-portadilla]');
   function mark() {
     if (!sections.length) return;
     const visible = sections.filter((s) => !s.hidden);
     const atEnd = innerHeight + scrollY >= document.body.scrollHeight - 4;
-    const active = (atEnd ? visible.at(-1) : visible.filter((s) => s.getBoundingClientRect().top < 140).at(-1)) ?? visible[0];
-    if (active?.id === current) return;
+    const active = (atEnd ? visible.at(-1) : visible.filter((s) => s.getBoundingClientRect().top < 140).at(-1)) ?? (first?.getClientRects().length ? undefined : visible[0]); // viendo el índice con fotos aún no se está en ninguna
+    if ((active?.id ?? '') === current) return;
     current = active?.id ?? '';
+    if (!current) list!.scrollTo({ left: 0, behavior: smooth() });
     tabs.forEach((t) => {
       if (t.dataset.tab !== current) return t.removeAttribute('aria-current');
       t.setAttribute('aria-current', 'true');
@@ -129,6 +132,9 @@ export function initMenu() {
     if (i !== here) setDir(i > here ? 'siguiente' : 'anterior');
   }));
   const { next, prev, nextName, prevName } = pager.dataset;
+  // Las categorías de al lado se adelantan cuando esta ya está entera
+  const ahead = () => [prev, next].forEach((href) => { if (href) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href })); });
+  if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead);
   const sign = document.createElement('p'); // con mala conexión, dice a dónde va mientras carga
   sign.className = 'destino'; sign.setAttribute('aria-hidden', 'true');
   pager.after(sign);

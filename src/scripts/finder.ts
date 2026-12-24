@@ -1,8 +1,8 @@
 /** Panel "¿Qué buscas?": busca en toda la carta desde cualquier categoría, sin cambiar de página. */
-import { categories, searchText } from '../data/menu';
+import { allergenText, categories, searchText } from '../data/menu';
 import { pickHtml } from '../lib/pick';
 import { asksAllergens, asksDailyMenu, matcher } from '../lib/search';
-import { allergenNames, hiddenAllergens } from './filter';
+import { hiddenAllergens } from './filter';
 import { catalog, render, warning, type Entry } from './list';
 import { announce } from './live';
 
@@ -43,7 +43,7 @@ export function initFinder() {
       a.querySelector('strong')!.textContent = e.name;
       const [cat, has, warn] = a.querySelectorAll('span');
       cat!.textContent = d.cat;
-      has!.textContent = e.dish.allergens.length ? `Alérgenos: ${allergenNames(e.dish.allergens, ', ')}` : 'Consulta alérgenos con el personal'; warn!.textContent = warning(e.dish);
+      has!.textContent = allergenText(e.dish); warn!.textContent = warning(e.dish);
       list.append(li);
     }
     render(); // pone las cantidades que ya haya en la lista
@@ -52,8 +52,12 @@ export function initFinder() {
     $('[data-find-index]').hidden = found.length > 0 || hint;
     const info = !found.length ? (hint ? '' : `No tenemos «${q}» en la carta de la web. Prueba por categorías:`) : `${shown.length === 1 ? '1 plato' : `${shown.length} platos`}${hidden ? `. ${hidden === 1 ? 'Hay 1 más oculto' : `Hay ${hidden} más ocultos`} por tus alérgenos` : ''}`;
     $('[data-find-info]').textContent = info;
-    announce(info);
+    announce(info || [...sheet!.querySelectorAll<HTMLElement>('[data-find-menu]:not([hidden]), [data-find-allergens]:not([hidden])')].map((x) => x.textContent!.trim()).join(' '));
   }
+  // El teclado del móvil tapa la parte de abajo del panel: se le deja ese hueco
+  const view = window.visualViewport;
+  const fit = () => { sheet.style.paddingBottom = view && view.scale < 1.01 && sheet.open ? `${Math.max(0, innerHeight - view.height - view.offsetTop)}px` : ''; };
+  view?.addEventListener('resize', fit); view?.addEventListener('scroll', fit); sheet.addEventListener('close', fit);
   input.addEventListener('input', run);
   addEventListener('barracu:filtro', run);
   $('[data-find-clear]').addEventListener('click', () => { input.value = ''; run(); input.focus(); });

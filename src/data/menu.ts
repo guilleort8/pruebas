@@ -39,6 +39,8 @@ export type Dish = {
   /** P. ej. "Consultar por teléfono". */
   priceNote?: string;
   allergens: Allergen[];
+  /** Parte del plato de la que no tenemos datos de alérgenos, p. ej. "de las bravas". */
+  noData?: string;
 };
 
 type CategoryData = {
@@ -81,7 +83,7 @@ const categoryData: CategoryData[] = [
     cardName: 'Combos',
     intro: 'Varias raciones juntas a un solo precio.',
     dishes: [
-      { name: 'Lacón, bravas y oreja a la plancha', price: 18, allergens: ['gluten'] },
+      { name: 'Lacón, bravas y oreja a la plancha', price: 18, allergens: ['gluten'], noData: 'del lacón y las bravas' },
       {
         name: 'Calamares, alioli y croquetas',
         price: 18,
@@ -532,6 +534,13 @@ export function dishOptions(slug: string, dish: Dish): Option[] {
   if (!out.length) out.push({ key: id, label: '', price: null });
   return out;
 }
+
+/** ¿Falta el dato de alérgenos, entero o de una parte del plato? */
+export const lacksData = (dish: Dish) => !dish.allergens.length || !!dish.noData;
+/** "Alérgenos: gluten, huevo" */
+export const allergenText = (dish: Dish) => (dish.allergens.length
+  ? `Alérgenos: ${dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}${dish.noData ? `. Sin datos ${dish.noData}: pregúntanos` : ''}`
+  : 'Consulta alérgenos con el personal');
 
 /** Texto por el que se encuentra un plato: nombre, descripción, categoría y formatos. */
 export function searchText(category: CategoryData, dish: Dish): string {

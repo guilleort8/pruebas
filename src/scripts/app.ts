@@ -12,11 +12,14 @@ import { initScenes } from './scenes';
 import { onSwipe } from './swipe';
 
 // ---- Abierto ahora y día de hoy ----
+const last = new WeakMap<Element, string>();
+/** Solo escribe si cambia: así no se pierde la traducción automática del navegador. */
+const put = (el: Element, text: string) => { if (last.get(el) !== text) { last.set(el, text); el.textContent = text; } };
 const hour = (h: string) => h.replace(/^0/, '');
 function updateStatus() {
   const now = new Date(), s = getOpenStatus(openingHours, now, 'Europe/Madrid', specialDays);
   document.querySelectorAll<HTMLElement>('[data-open-badge]').forEach((b) => {
-    b.querySelector('[data-open-text]')!.textContent = 'short' in b.dataset ? shortStatus(s) : s.label;
+    put(b.querySelector('[data-open-text]')!, 'short' in b.dataset ? shortStatus(s) : s.label);
     b.querySelector<HTMLElement>('[data-open-dot]')!.style.backgroundColor = s.isOpen ? '#3F9B4B' : '#D2452D';
   });
   const today = isoDate(now), special = specialDays.find((d) => d.date === today), { dayIndex } = getZonedParts(now);
@@ -24,7 +27,7 @@ function updateStatus() {
     const on = r.dataset.day === String(dayIndex), dd = r.querySelector('dd')!;
     r.toggleAttribute('data-today', on);
     r.querySelector<HTMLElement>('[data-today-label]')!.hidden = !on;
-    dd.textContent = on && special ? (special.hours ? `${hour(special.hours.open)} – ${hour(special.hours.close)}` : 'Cerrado') : r.dataset.usual!;
+    put(dd, on && special ? (special.hours ? `${hour(special.hours.open)} – ${hour(special.hours.close)}` : 'Cerrado') : r.dataset.usual!);
   });
   document.querySelectorAll<HTMLElement>('[data-special]').forEach((r) => (r.hidden = r.dataset.special! < today));
 }
@@ -39,13 +42,13 @@ function openSheet(id: string) {
   if (inSheet()) return;
   openedAt = scrollY;
   history.scrollRestoration = 'manual'; // al cerrar no debe moverse la página de debajo
-  history.pushState({ hoja: true }, '');
+  history.pushState({ hoja: true, y: scrollY }, '');
 }
 // El botón "atrás" del móvil cierra el panel, no la página
 const inSheet = () => !!history.state?.hoja, isOpen = () => !!document.querySelector('dialog[open]');
 let openedAt = 0, skipped = false, leaving = false, closedAt = -1e4;
 addEventListener('popstate', () => {
-  if (inSheet()) { if (!isOpen()) { skipped = true; history.back(); } return; } // paso de un panel ya cerrado: se salta
+  if (inSheet()) { if (!isOpen()) { skipped = true; openedAt = history.state.y ?? openedAt; history.back(); } return; } // paso de un panel ya cerrado: se salta
   document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
   if (history.scrollRestoration === 'manual') { history.scrollRestoration = 'auto'; if (skipped) scrollTo({ top: openedAt, behavior: 'instant' }); }
   skipped = false;

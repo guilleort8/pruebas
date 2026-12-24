@@ -1,5 +1,5 @@
 /** "¿No sabes qué pedir?": platos de uno en uno. A la derecha se apunta, a la izquierda se pasa. */
-import { allergenLabels, priceText } from '../data/menu';
+import { allergenText, lacksData, priceText } from '../data/menu';
 import { hiddenAllergens } from './filter';
 import { catalog, getQty, setQty, summary, type Entry } from './list';
 import { announce, calm } from './live';
@@ -22,7 +22,7 @@ export function initDeck() {
     const one = new Map<string, Entry>(); // un formato por plato (el bocadillo antes que el montadito)
     for (const e of catalog.values()) {
       if (e.price === null || seen.has(id(e))) continue;
-      if (off.length && !e.dish.allergens.length) continue; // sin dato: no se propone a quien filtra
+      if (off.length && lacksData(e.dish)) continue; // sin dato: no se propone a quien filtra
       if (!off.some((a) => e.dish.allergens.includes(a))) one.set(id(e), e);
     }
     const pool = [...one.values()];
@@ -46,7 +46,7 @@ export function initDeck() {
     set('[data-n]', e.name);
     set('[data-d]', e.dish.description ?? '');
     set('[data-p]', [e.label, priceText(e.price)].filter(Boolean).join(' · '));
-    set('[data-a]', e.dish.allergens.length ? `Alérgenos: ${e.dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal');
+    set('[data-a]', allergenText(e.dish));
     return el;
   }
   function draw() {
@@ -92,7 +92,8 @@ export function initDeck() {
     draw();
     if (!calm()) {
       stack.append(...leaving);
-      top.animate({ transform: [top.style.transform || 'none', `translateX(${yes ? 130 : -130}%) rotate(${yes ? 20 : -20}deg)`] }, { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = () => top.remove();
+      top.animate({ transform: [top.style.transform || 'none', `translateX(${yes ? 130 : -130}%) rotate(${yes ? 20 : -20}deg)`] }, { duration: 220, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'forwards' }).onfinish = () => top.remove();
+      stack.querySelector('[data-top]')?.animate({ transform: ['rotate(3deg)', 'none'] }, { duration: 180, easing: 'ease-out' }); // la siguiente se endereza
     }
     tell(yes ? `${e.name}, apuntado. Llevas ${summary()}.` : `Has pasado ${e.name}.`);
     $('[data-deck-list]').hidden = !yes;

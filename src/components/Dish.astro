@@ -1,6 +1,6 @@
 ---
 /** Una línea de la carta. */
-import { allergenLabels, dishOptions, dishPrices, getCategory, normalize, searchText, slugify, type Dish } from '../data/menu';
+import { allergenText, dishOptions, dishPrices, getCategory, lacksData, normalize, searchText, slugify, type Dish } from '../data/menu';
 import { dishPlate } from '../data/images';
 import AddButton from './AddButton.astro';
 interface Props { dish: Dish; slug: string; byPhone?: boolean; level?: 'h2' | 'h3' }
@@ -13,7 +13,7 @@ const words = (t: string) => normalize(t).match(/[a-z]+/g) ?? [];
 const inName = new Set([...words(dish.name), 'racion', 'de', 'a', 'la', 'con']);
 const description = dish.description && !words(dish.description).every((w) => inName.has(w)) ? dish.description : undefined;
 ---
-<li id={`p-${slugify(dish.name)}`} data-dish data-price={Math.min(...dishPrices(dish), 999)} data-text={searchText(getCategory(slug)!, dish)} data-allergens={dish.allergens.join(' ')} data-unknown={dish.allergens.length === 0 ? '' : undefined}
+<li id={`p-${slugify(dish.name)}`} data-dish data-price={Math.min(...dishPrices(dish), 999)} data-text={searchText(getCategory(slug)!, dish)} data-allergens={dish.allergens.join(' ')} data-unknown={lacksData(dish) ? '' : undefined}
   class:list={['border-b border-ink/12 py-4', two ? 'sm:flex sm:items-start sm:justify-between sm:gap-6' : 'linea xl:last:odd:col-span-2']}>
   <div class="flex min-w-0 flex-1 items-start gap-3">
    <img src={image} alt="" width="72" height="72" loading="lazy" decoding="async" class:list={['no-papel -ml-1 h-18 w-18 shrink-0', !two && '-mb-6']} />
@@ -23,8 +23,8 @@ const description = dish.description && !words(dish.description).every((w) => in
     {dish.priceNote && <p class="mt-1 font-bold text-olive">{dish.priceNote}</p>}
     <p class="mt-1.5 text-[0.9375rem] leading-snug text-gris">
       {dish.allergens.length
-        ? <><span class="font-bold">Alérgenos:</span> {dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}</>
-        : <span class="sin-dato">{byPhone ? 'Consulta alérgenos al hacer el encargo' : 'Consulta alérgenos con el personal'}</span>}
+        ? <><span class="font-bold">Alérgenos:</span> {allergenText({ ...dish, noData: undefined }).slice(11)}{dish.noData && <span class="sin-dato block">Sin datos {dish.noData}: pregúntanos</span>}</>
+        : <span class="sin-dato"><span class="aviso-dato">Sin datos. </span>{byPhone ? 'Consulta alérgenos al hacer el encargo' : 'Consulta alérgenos con el personal'}</span>}
     </p>
    </div>
   </div>

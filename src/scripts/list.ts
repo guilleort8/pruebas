@@ -1,5 +1,5 @@
 /** "Mi lista": se guarda solo en el dispositivo de cada persona. */
-import { allergenLabels, categories, dishOptions, formatPrice, priceText, type Dish, type Option } from '../data/menu';
+import { allergenText, categories, dishOptions, formatPrice, lacksData, priceText, type Dish, type Option } from '../data/menu';
 import { allergenNames, hiddenAllergens } from './filter';
 import { announce } from './live';
 import { onSwipe } from './swipe';
@@ -19,7 +19,8 @@ const read = () => {
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
 const total = () => [...items].reduce((s, [k, q]) => s + (catalog.get(k)!.price ?? 0) * q, 0);
 const count = () => [...items.values()].reduce((a, b) => a + b, 0);
-const fullName = (e: Entry) => `${e.name}${e.label === 'Montadito' ? ' (montadito)' : ''}`;
+/** Un montadito no se puede leer como bocadillo: "Montadito de calamares". */
+const fullName = (e: Entry) => (e.label !== 'Montadito' ? e.name : /^Bocadillo\b/.test(e.name) ? e.name.replace('Bocadillo', 'Montadito') : `${e.name} (montadito)`);
 /** "3 platos, 35,00 €" */
 export const summary = () => `${count() === 1 ? '1 plato' : `${count()} platos`}, ${formatPrice(total())}`;
 
@@ -37,7 +38,8 @@ export const getQty = (key: string) => items.get(key) ?? 0;
 export function warning(dish: Dish): string {
   const off = hiddenAllergens(), has = dish.allergens.filter((a) => off.includes(a));
   if (has.length) return `Ojo: lleva ${allergenNames(has)}`;
-  return off.length && !dish.allergens.length ? 'Ojo: no tenemos el dato de alérgenos' : '';
+  if (!off.length || !lacksData(dish)) return '';
+  return dish.noData ? `Ojo: sin datos ${dish.noData}` : 'Ojo: no tenemos el dato de alérgenos';
 }
 
 // ---- Aviso flotante ----
@@ -48,7 +50,8 @@ const hideToast = () => {
   box.dataset.toast = '';
   document.documentElement.style.removeProperty('--aviso');
 };
-export function toast(text: string, action?: string, run?: () => void, focusAction = false) {
+/** `say`: lo que oye quien usa lector de pantalla, si es distinto de lo que se ve. */
+export function toast(text: string, action?: string, run?: () => void, { focus: focusAction = false, say: spoken = text, ms = 6000 } = {}) {
   const box = $('[data-toast]')!, btn = $<HTMLButtonElement>('[data-toast-action]')!;
   const host = document.querySelector('dialog[open]') ?? document.body;
   if (box.parentElement !== host) host.append(box); // por encima del panel abierto
@@ -59,9 +62,9 @@ export function toast(text: string, action?: string, run?: () => void, focusActi
   box.dataset.toast = 'on';
   document.documentElement.style.setProperty('--aviso', '5rem'); // que no tape lo que se enfoca con el teclado
   clearTimeout(timer);
-  const wait = () => { timer = window.setTimeout(() => (document.activeElement === btn ? wait() : hideToast()), 6000); }; // no se va mientras tenga el foco
+  const wait = () => { timer = window.setTimeout(() => (document.activeElement === btn ? wait() : hideToast()), ms); }; // no se va mientras tenga el foco
   wait();
-  announce(text);
+  announce(spoken);
   if (focusAction) btn.focus();
 }
 
@@ -74,28 +77,31 @@ function remove(key: string) {
     // Vuelve a su sitio sin tocar lo que se haya cambiado después
     const rest = [...items].filter(([k]) => k !== key);
     rest.splice(index, 0, [key, before + getQty(key)]);
-    items = new Map(rest); save(); focus(key, '[data-less]');
-  }, true);
+    items = new Map(rest); save(); focus(key, '[data-less]'); recovered();
+  }, { focus: true, say: gone(key) });
 }
-const say = (key: string) => announce(`${fullName(catalog.get(key)!)}: ${getQty(key) || 'quitado'}. Total, ${formatPrice(total())}`);
+const gone = (key: string) => `${fullName(catalog.get(key)!)}: ${getQty(key) || 'quitado'}. Total, ${formatPrice(total())}`;
+const say = (key: string) => announce(gone(key));
+const recovered = () => announce(`Recuperado. Total, ${formatPrice(total())}`);
 
 function row(key: string, qty: number) {
   const e = catalog.get(key)!;
   const li = document.createElement('li');
   li.className = 'relative overflow-hidden border-b border-ink/12';
   li.innerHTML = `<span data-bye aria-hidden="true" class="absolute inset-0 flex items-center justify-end bg-tomate pr-5 font-bold text-white opacity-0">Quitar</span>
-    <div class="relative flex touch-pan-y items-center justify-between gap-3 bg-cream py-3">
-      <p class="min-w-0 leading-snug"><strong data-n></strong><span class="num block text-[0.9375rem] text-gris" data-p></span><span class="block text-sm text-gris" data-a></span><span class="block text-sm font-bold text-tomate" data-w></span></p>
+    <div class="relative flex touch-pan-y items-center justify-between gap-3 bg-cream py-2">
+      <p class="min-w-0 leading-snug"><strong data-n translate="no"></strong><span class="num block" data-p></span><span class="block text-sm font-bold" data-c></span><span class="block text-sm text-gris" data-a></span><span class="block text-sm font-bold text-tomate" data-w></span></p>
       <div class="flex shrink-0 items-center rounded-lg border-2 border-ink/15 bg-white">
         <button type="button" data-less class="h-11 w-11 text-xl font-bold"></button><span class="num w-6 text-center font-bold" data-q></span><button type="button" data-more class="h-11 w-11 text-xl font-bold">+</button>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(s: string) => li.querySelector<T>(s)!;
-  q('[data-n]').textContent = e.name;
-  q('[data-p]').textContent = [e.label, qty > 1 && e.price !== null ? `${qty} × ${formatPrice(e.price)} = ${formatPrice(qty * e.price)}` : priceText(e.price)].filter(Boolean).join(' · ');
+  q('[data-n]').textContent = fullName(e);
+  q('[data-c]').textContent = /^A elegir/.test(e.dish.description ?? '') ? 'Al pedir, di con qué los quieres' : '';
+  q('[data-p]').textContent = qty > 1 && e.price !== null ? `${qty} × ${formatPrice(e.price)} = ${formatPrice(qty * e.price)}` : priceText(e.price);
   const warn = warning(e.dish);
   q('[data-w]').textContent = warn;
-  q('[data-a]').textContent = e.dish.allergens.length ? `Alérgenos: ${e.dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal';
+  q('[data-a]').textContent = allergenText(e.dish);
   q('[data-q]').textContent = String(qty);
   const less = q('[data-less]'), more = q('[data-more]');
   less.textContent = '−'; less.ariaLabel = qty === 1 ? `Quitar ${fullName(e)}` : `Uno menos de ${fullName(e)}`;
@@ -153,12 +159,13 @@ export function initList(openSheet: (id: string) => void) {
       // El "−" acaba de aparecer bajo el dedo: un doble toque no debe sumar y restar
       if (added.key === key && e.timeStamp - added.at < 1000) return;
       setQty(key, getQty(key) - 1);
-      hideToast(); say(key);
-      if (!getQty(key)) {
+      hideToast();
+      if (getQty(key)) say(key);
+      else {
         const add = less.nextElementSibling as HTMLElement;
         add.focus({ preventScroll: true });
         back = add;
-        toast(`${fullName(catalog.get(key)!)}: quitado`, 'Deshacer', () => { setQty(key, getQty(key) + 1); add.focus({ preventScroll: true }); });
+        toast(`${fullName(catalog.get(key)!)}: quitado`, 'Deshacer', () => { setQty(key, getQty(key) + 1); add.focus({ preventScroll: true }); recovered(); }, { say: gone(key) });
       }
       return;
     }
@@ -169,7 +176,7 @@ export function initList(openSheet: (id: string) => void) {
     setQty(entry.key, getQty(entry.key) + 1);
     const warn = warning(entry.dish);
     back = b;
-    toast(`${fullName(entry)}, apuntado${warn ? `. ${warn}` : ` · ${summary()}`}`, 'Ver lista', () => { b.focus({ preventScroll: true }); openSheet('hoja-lista'); });
+    toast(`${fullName(entry)}, apuntado${warn ? `. ${warn}` : ` · ${summary()}`}`, 'Ver lista', () => { b.focus({ preventScroll: true }); openSheet('hoja-lista'); }, { ms: warn ? 6000 : 4000 });
   });
   $('[data-list-clear]')!.onclick = () => {
     const before = [...items];
@@ -178,7 +185,7 @@ export function initList(openSheet: (id: string) => void) {
       const now = items;
       items = new Map(before);
       now.forEach((q, k) => items.set(k, (items.get(k) ?? 0) + q)); // conserva lo apuntado mientras tanto
-      save(); $('[data-list-clear]')!.focus();
-    }, true);
+      save(); $('[data-list-clear]')!.focus(); recovered();
+    }, { focus: true });
   };
 }

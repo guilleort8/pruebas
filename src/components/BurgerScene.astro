@@ -1,6 +1,6 @@
 ---
 /** La hamburguesa de la casa se monta sola al deslizar. Los ingredientes salen de su descripción en la carta. */
-import { allergenLabels, type Dish, type Option } from '../data/menu';
+import { allergenText, type Dish, type Option } from '../data/menu';
 import AddButton from './AddButton.astro';
 interface Props { dish: Dish; option: Option }
 const { dish, option } = Astro.props;
@@ -50,7 +50,7 @@ const seeds = [[-84, -44, -20], [-46, -66, 10], [-6, -76, -8], [36, -70, 24], [7
         <p class="mt-3 text-[1.3rem] leading-snug font-bold sm:text-3xl">{parts.map((p, i) => <><span class="palabra" style={`--s:${wordStart(p).toFixed(3)}`}>{p}{i === parts.length - 1 ? '.' : parts[i + 1]!.startsWith('(') ? '' : ','}</span>{' '}</>)}</p>
         <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <AddButton option={option} name={dish.name} class="w-fit" />
-          <p class="text-sm">{dish.allergens.length ? `Alérgenos: ${dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal'}<span data-ojo={option.key} hidden class="block font-bold text-tomate"></span></p>
+          <p class="text-sm">{allergenText(dish)}<span data-ojo={option.key} hidden class="block font-bold text-tomate"></span></p>
         </div>
       </div>
     </div>

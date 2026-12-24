@@ -10,6 +10,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { business } from '../src/data/business';
 import { categories } from '../src/data/menu';
+import daily from '../src/data/menu-del-dia.json';
+import { parseDailyMenus } from '../src/lib/dailyMenu';
+import { isoDate } from '../src/lib/openingHours';
 
 const DIST = join(process.cwd(), 'dist');
 const base = (process.env.BASE_PATH || '/').replace(/\/+$/, '');
@@ -73,6 +76,13 @@ for (const page of pages) {
     if (!types.includes('MenuSection')) errors.push(`${page}: falta MenuSection`);
   }
   if (/aggregateRating|"Review"/.test(html)) errors.push(`${page}: no debe llevar aggregateRating ni Review`);
+
+  // Menú del día: los apuntados llevan su fecha y nunca la marca de ejemplo (si la llevaran, no se verían)
+  if (page === 'index' || page === 'carta') {
+    if (/data-daily-example="false"/.test(html)) errors.push(`${page}: un menú del día apuntado saldría como ejemplo`);
+    for (const m of parseDailyMenus(daily)) if (m.fecha >= isoDate(new Date()) && !html.includes(`data-daily="${m.fecha}"`)) errors.push(`${page}: falta el menú del día ${m.fecha}`);
+    if (!html.includes('name="robots" content="noindex"') && html.includes('Platos de ejemplo')) errors.push(`${page}: los platos de ejemplo no pueden salir en la web definitiva`);
+  }
 
   // Enlaces y archivos internos
   const refs = new Set<string>();

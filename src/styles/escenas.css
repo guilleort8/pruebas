@@ -55,11 +55,11 @@
 .burger svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .capa { --t: clamp(0, (var(--p) - var(--s)) * 3.1, 1); --u: calc(1 - var(--t)); transform-origin: 50% 60%; transform: translateY(calc(var(--u) * var(--u) * var(--h, -50%))) rotate(calc(var(--u) * var(--u) * var(--g, 0) * 1deg)); opacity: min(1, var(--t) * 4); }
 .capa-patatas { transform: translateY(calc(var(--u) * var(--u) * 14%)) scale(calc(1 - var(--u) * 0.25)); }
-.palabra { --t: clamp(0, (var(--p) - var(--s) - 0.1) * 6, 1); opacity: calc(0.85 + var(--t) * 0.15); background: linear-gradient(#8fae6b, #8fae6b) no-repeat 0 100% / calc(var(--t) * 100%) 3px; }
+.palabra { --t: clamp(0, (var(--p) - var(--s) - 0.1) * 6, 1); opacity: calc(0.85 + var(--t) * 0.15); background: linear-gradient(#c9dda6, #c9dda6) no-repeat 0 88% / calc(var(--t) * 100%) 45%; }
 .burger { transform: translateY(calc((1 - var(--p)) * -14svh)) scale(calc(1 + var(--k) * (1 - var(--k)) * 0.07), calc(1 - var(--k) * (1 - var(--k)) * 0.14)); }
 @media (max-width: 767.98px) {
-  .burger-caja { gap: 1rem; padding-block: 0.75rem 1.25rem; min-height: calc(100svh - var(--tapa) - var(--barra)); }
-  .burger { width: auto; max-width: 100%; height: clamp(11rem, 100svh - var(--tapa) - var(--barra) - 23rem, 25rem); }
+  .burger-caja { gap: 1rem; padding-block: 0.75rem 1.25rem; min-height: calc(100svh - var(--tapa) - 3.75rem); } /* medida fija: en el iPhone la de la barra cambia al deslizar */
+  .burger { width: auto; max-width: 100%; height: clamp(11rem, 100svh - var(--tapa) - 3.75rem - 23rem, 25rem); }
 }
 @media (min-width: 768px) {
   .burger-caja { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; }
@@ -68,9 +68,9 @@
 
 /* ---- Reseñas ---- */
 .resenas { display: grid; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; }
-.resenas > * { grid-area: 1 / 1; min-height: 11rem; visibility: hidden; opacity: 0; translate: calc(var(--dir, 1) * 40%); transition: translate 0.2s ease-in, opacity 0.15s, visibility 0.2s; }
-.resenas > [data-sale] { translate: calc(var(--dir, 1) * -40%); }
-.resenas > [data-ve] { transition: translate 0.45s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s 0.15s, visibility 0s 0.15s; visibility: visible; opacity: 1; translate: 0; }
+.resenas > * { grid-area: 1 / 1; min-height: 11rem; visibility: hidden; opacity: 0; translate: calc(var(--dir, 1) * 110%); transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, visibility 0.28s; }
+.resenas > [data-sale] { translate: calc(var(--dir, 1) * -110%); }
+.resenas > [data-ve] { transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, visibility 0s; visibility: visible; opacity: 1; translate: 0; }
 html:not(.js) .resenas { gap: 2.5rem; }
 html:not(.js) .resenas > * { grid-area: auto; min-height: 0; visibility: visible; opacity: 1; translate: 0; }
 .estrellas { font-size: min(2.75rem, 11vw); line-height: 1; letter-spacing: 0.08em; color: #d79a1e; }
@@ -99,8 +99,11 @@ html:not(.js) .resenas > * { grid-area: auto; min-height: 0; visibility: visible
 /* ---- Móviles pequeños: todo cabe sin pisarse ---- */
 @media (max-width: 767.98px) and (max-height: 38rem) {
   .rueda-caja .nombre { font-size: 1.8rem; }
+}
+/* También dentro de Instagram, que deja menos alto: texto más junto para que la hamburguesa se vea grande */
+@media (max-width: 767.98px) and (max-height: 46rem) {
   .escena-burger .title-xl { font-size: 1.9rem; }
   .escena-burger .burger-texto > p { font-size: 1.05rem; margin-top: 0.4rem; }
   .burger-caja { gap: 0.6rem; }
-  .burger { height: 13rem; }
+  .burger { height: clamp(13rem, 100svh - var(--tapa) - 3.75rem - 15.5rem, 25rem); }
 }

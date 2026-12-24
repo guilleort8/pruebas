@@ -21,7 +21,6 @@ const path = `/${c.slug}`;
 const crumbs = [{ name: 'Inicio', path: '/' }, { name: 'Carta', path: '/carta' }, { name: c.name, path }];
 ---
 <BaseLayout title={c.seoTitle} description={c.seoDescription} path={path} section="carta" schema={[breadcrumbSchema(crumbs), menuSectionSchema(c)]}>
-  {[prev, next].map((x) => x && <link slot="head" rel="prefetch" href={url(`/${x.slug}`)} />)}
   <div class="wrap lg:pt-6">
     <nav aria-label="Migas de pan" class="hidden text-[0.9375rem] text-gris lg:block">
       <ol class="flex">{crumbs.map((x, i) => <li class="flex items-center">{i > 0 && <span aria-hidden="true" class="px-2">›</span>}{i < 2 ? <a href={url(x.path)} class="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4">{x.name}</a> : <span aria-current="page" class="inline-flex min-h-11 items-center text-ink">{x.name}</span>}</li>)}</ol>
@@ -31,7 +30,7 @@ const crumbs = [{ name: 'Inicio', path: '/' }, { name: 'Carta', path: '/carta' }
       <article class="panel min-h-[70vh] min-w-0 touch-pan-y touch-pinch-zoom pt-6 lg:pt-0" data-pager={index} data-prev={prev && url(`/${prev.slug}`)} data-prev-name={prev?.cardName} data-next-name={next?.cardName} data-next={next && url(`/${next.slug}`)}>
         <header class="flex items-center gap-4 border-b-2 border-ink pb-4">
           <div class="min-w-0 flex-1">
-            <p class="num mb-1 text-sm text-gris md:hidden">{index + 1} de {categories.length}<span class="solo-js"> · desliza para cambiar</span></p>
+            <p class="num mb-1 text-sm text-gris md:hidden"><span class="sr-only">Categoría </span>{index + 1} de {categories.length}<span class="solo-js" aria-hidden="true"> · desliza para cambiar</span></p>
             <h1 class="font-serif text-[min(2.2rem,8.6vw)] leading-[1.05] sm:text-5xl">{c.name}</h1>
             <p class="mt-1.5 leading-snug text-gris">{c.intro}</p>
           </div>

@@ -33,11 +33,14 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - **Los alérgenos no se cambian sin confirmación expresa del usuario.** Los actuales suman los del encargo inicial y los iconos de la web anterior (barracu.es); ante la duda, nunca quitar uno.
 - **No pasar la web al dominio barracu.es sin que el usuario lo pida** (pasos en el README).
 
+- En el móvil el precio va a la derecha del nombre del plato (`.linea` en `global.css`): al tocarlo, comprobar nombres largos a 360, 375, 390 y 412 px.
 - Todo lo que se hace deslizando debe poder hacerse también con botones y con teclado.
 - **En la portada la página nunca se queda fija mientras se desliza** (nada de `position: sticky` con alturas extra): las escenas avanzan a la vez que pasa la sección, y la hamburguesa queda montada justo al verse el final de la suya. Las categorías se pasan de lado.
 - Las escenas de la portada (`src/styles/escenas.css`) solo se mueven si `<html>` tiene la clase `mueve`; sin JavaScript o con "reducir movimiento" la portada debe verse completa y quieta.
 - La hamburguesa que se monta sola (`BurgerScene.astro`) sale de la descripción del plato en `menu.ts`: si cambian sus ingredientes, revisar también el dibujo.
 - El QR de la carta física ya está hecho y apunta a `https://barracu.es/carta`: esa ruta no puede cambiar nunca y su primera pantalla debe entenderse de un vistazo.
+- Si de una parte de un plato no hay datos de alérgenos, se apunta en `noData` (`menu.ts`): la web lo avisa y el filtro lo trata como «sin datos».
+- En la carta, el primer botón de la barra inferior del móvil es «Categorías» (abre el panel con el buscador); en el resto de páginas es «Carta».
 - El filtro de alérgenos es orientativo: los platos sin dato nunca se presentan como seguros.
 - Los encargos (sin precio) no se apuntan en "Mi lista": se piden por teléfono.
 - En el menú del día, si solo algunos platos traen alérgenos, los demás salen con «Sin datos de alérgenos».

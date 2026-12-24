@@ -44,7 +44,7 @@
   .hojas-b { background-image: url('../assets/hojas/ti.webp'), url('../assets/hojas/bd.webp'); background-position: left top, right bottom; background-size: min(32%, 14rem) auto, min(48%, 21rem) auto; }
   /* Cartel de papel sobre las hojas */
   .cartel { @apply relative rounded-xl border border-olive/25 bg-white/90 shadow-sm px-6 py-6 text-center sm:px-10; }
-  main:has(> .hojas:last-child) + footer { margin-top: 0; }
+  main:has(> .hojas:last-child) + footer { margin-top: 0 !important; }
   .hojas.con-mapa { height: 26rem; }
   .plato { filter: drop-shadow(0 6px 9px rgb(52 66 40 / 0.24)); }
 
@@ -80,11 +80,20 @@
   .lista { container-type: inline-size; }
   /* Plato de un solo precio: foto y texto, con el precio debajo; al lado cuando hay sitio de sobra */
   .linea .pick { width: fit-content; margin: 0.6rem 0 0 calc(4.5rem + 0.5rem); }
+  /* En el móvil, el precio va a la derecha del nombre, como en la carta de papel: caben más platos */
+  @container (min-width: 22rem) and (max-width: 36.9rem) {
+    .linea { position: relative; padding-block: 0.85rem; }
+    .linea .pick { position: absolute; top: 0.85rem; right: 0; margin: 0; min-width: 7rem; }
+    .linea .pick [data-add] { gap: 0.3rem; }
+    .linea:has(.pick) :is(h2, h3) { display: flex; align-items: center; min-height: 2.75rem; padding-right: 9.7rem; text-wrap: wrap; }
+    .linea img { margin-bottom: 0; }
+  }
   @media (min-width: 640px) and (max-width: 1279.98px) { .linea { display: flex; align-items: flex-start; gap: 1.5rem; } .linea .pick { margin: 0; } }
   [data-find-list] .pick-solo { min-width: 6.75rem; }
   .pick button { @apply min-h-11; }
   .pick button:focus-visible { outline-offset: -4px; }
-  .pick [data-add] { @apply flex flex-1 items-center justify-between gap-2 py-1 pr-2 pl-3; }
+  .pick [data-add] { @apply flex flex-1 items-center justify-between gap-2 py-1 pr-2 pl-3; min-width: 0; }
+  .pick [data-add] > span:first-child { min-width: 0; white-space: normal; }
   .pick [data-sub] { @apply w-11 shrink-0 text-xl hover:bg-olive-dark; }
   .pick .mas { @apply inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-olive px-1 text-[0.9375rem] leading-none text-white; }
   .pick.puesto { @apply border-olive bg-olive text-white; }
@@ -103,7 +112,8 @@
 
   /* Con un filtro puesto, los platos sin dato de alérgenos se señalan uno a uno */
   .sin-datos .sin-dato { color: #b93a24; font-weight: 700; }
-  .sin-datos .sin-dato::before { content: 'Sin datos. '; }
+  .lista :not(.sin-datos) > * .aviso-dato { display: none; }
+  .sin-datos .aviso-dato { display: inline !important; }
 
   /* Aviso flotante. Dentro de un panel va en su propio sitio y no tapa nada */
   .aviso { visibility: hidden; opacity: 0; transform: translateY(0.75rem); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
@@ -113,7 +123,7 @@
 
   /* Paneles: desde abajo en el móvil, a un lado en el ordenador */
   .hoja {
-    position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 88dvh;
+    position: fixed; z-index: 60; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 88dvh;
     background: #fdfefb; color: #1a1a1a; border-radius: 1.25rem 1.25rem 0 0; padding: 0; overflow: hidden; flex-direction: column;
     --fuera: translateY(100%); transform: var(--fuera);
     transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), display 0.24s allow-discrete, overlay 0.24s allow-discrete;

@@ -15,7 +15,7 @@ import { business, dayLabels, dayOrder, openingHours } from '../data/business';
 import daily from '../data/menu-del-dia.json';
 import { dishPlate, gallery } from '../data/images';
 import FilterSheet from '../components/FilterSheet.astro';
-import { allergenLabels, categories, dishOptions, formatPrice, minPrice, slugify, type Dish } from '../data/menu';
+import { allergenText, categories, dishOptions, formatPrice, minPrice, slugify, type Dish } from '../data/menu';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { websiteSchema } from '../lib/schema';
 import { url } from '../lib/url';
@@ -26,11 +26,10 @@ const [star, ...others] = [...house].sort((a, b) => Number(b.slug === 'hamburgue
 const key = (slug: string, dish: Dish) => `${slug}/${slugify(dish.name)}`;
 const plates = Object.fromEntries(await Promise.all(categories.flatMap((c) => c.dishes.filter((d) => d.price || d.prices).map(async (d) => [key(c.slug, d), await dishPlate(key(c.slug, d), 480)] as const))));
 const names = Object.fromEntries(categories.map((c) => [c.slug, c.cardName]));
-const allergens = (d: Dish) => (d.allergens.length ? `Alérgenos: ${d.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal');
 const byPhone = categories.find((c) => c.byPhone);
 /** Fondos de cada categoría al deslizar (todos claros, para leer bien en negro). */
 const tones = ['#FDFEFB', '#E3EBD8', '#F1F6E9', '#D8E6C6', '#EEF3E6', '#E0EBD6'];
-const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La casa'], ['resenas', 'Reseñas'], ['donde', 'Horario'], ['encargos-inicio', 'Encargos'], ['que-pido', '¿Qué pido?']];
+const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La casa'], ['que-pido', '¿Qué pido?'], ['encargos-inicio', 'Encargos'], ['resenas', 'Reseñas'], ['donde', 'Horario']];
 const { address } = business;
 /** "los martes": días de cierre, sacados del horario. */
 const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].toLowerCase()).map((d) => `los ${d.endsWith('s') ? d : `${d}s`}`).join(' y ');
@@ -58,10 +57,10 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
     </div>
     <div class="hojas relative !bg-sage-light h-72 sm:h-96 lg:h-auto" aria-hidden="true">
      <div class="relative h-72 sm:h-96 lg:absolute lg:inset-0 lg:h-auto lg:max-w-[46rem]">
-      <Plate style="--dx:-18vw;--dy:1rem;--dr:-22deg" slug="huevos-rotos" size={300} eager priority class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
-      <Plate style="--dx:26vw;--dy:4rem;--dr:30deg" slug="productos-del-mar" size={320} eager priority class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
-      <Plate style="--dx:-22vw;--dy:0rem;--dr:-26deg" slug="raciones" size={240} eager class="absolute bottom-[4%] left-[3%] w-[36%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
-      <Plate style="--dx:14vw;--dy:0.5rem;--dr:20deg" slug="ensaladas" size={240} eager class="absolute top-[-24%] right-[-10%] w-[38%] max-w-[260px] lg:top-[-6%] lg:right-[-4%]" />
+      <Plate style="--dx:-18vw;--dy:1rem;--dr:-22deg" slug="huevos-rotos" size={300} sizes="(min-width: 1024px) 340px, 46vw" eager priority class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
+      <Plate style="--dx:26vw;--dy:4rem;--dr:30deg" slug="productos-del-mar" size={320} sizes="(min-width: 1024px) 360px, 50vw" eager priority class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
+      <Plate style="--dx:-22vw;--dy:0rem;--dr:-26deg" slug="raciones" size={240} sizes="(min-width: 640px) 260px, 36vw" eager class="absolute bottom-[4%] left-[3%] w-[36%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
+      <Plate style="--dx:14vw;--dy:0.5rem;--dr:20deg" slug="ensaladas" size={240} sizes="(min-width: 640px) 260px, 38vw" eager class="absolute top-[-24%] right-[-10%] w-[38%] max-w-[260px] lg:top-[-6%] lg:right-[-4%]" />
      </div>
     </div>
    </div>
@@ -111,11 +110,11 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
     <ul class="rail mt-5 max-md:-mx-4 max-md:gap-4 max-md:px-4 md:grid md:grid-cols-3 md:gap-x-10 md:overflow-visible">
       {others.map(({ slug, dish, option }) => (
         <li class="flex w-[80vw] max-w-sm flex-col md:w-auto">
-          <img src={plates[key(slug, dish)]} alt="" width="260" height="260" loading="lazy" decoding="async" draggable="false" class="plato mx-auto w-[min(62vw,15rem)]" />
+          <img src={plates[key(slug, dish)]} alt="" width="260" height="260" loading="lazy" decoding="async" draggable="false" class="plato mx-auto w-[min(62vw,15rem)] md:mx-0" />
           <div class="mt-3 flex flex-1 flex-col">
             <h3 class="text-xl leading-snug font-bold">{dish.name}</h3>
             <p class="leading-snug text-gris">{dish.description}</p>
-            <p class="mt-1.5 text-sm text-gris">{allergens(dish)}</p>
+            <p class="mt-1.5 text-sm text-gris">{allergenText(dish)}</p>
             <p data-ojo={option.key} hidden class="text-sm font-bold text-tomate"></p>
             <div class="mt-auto pt-3"><AddButton option={option} name={dish.name} class="w-fit min-w-38" /></div>
           </div>
@@ -125,34 +124,16 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
     <p class="mt-6"><PdfButton /></p>
   </section>
 
-  <div class="mt-14 sm:mt-16"><Reviews /></div>
 
-  <section id="donde" class="wrap grid items-center gap-10 pt-14 sm:pt-16 md:grid-cols-2 md:gap-16" aria-labelledby="t-ven">
-    <div class="hojas -mx-4 flex min-h-72 items-center justify-center px-4 py-10 sm:mx-0 sm:rounded-xl">
-      <div class="cartel">
-        <h2 id="t-ven" class="title">Ven a vernos</h2>
-        <address class="mt-3 text-lg leading-snug">{address.street}<br />{address.postalCode} {address.locality}, {address.region}</address>
-        <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-olive mt-5"><Icon name="pin" />Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
-        <p class="mt-4 leading-snug">Para reservar, también para grupos, llámanos y dinos día, hora y cuántos sois.<br /><a href={business.phoneHref} class="link num inline-flex min-h-11 items-center">{business.phoneDisplay}</a></p>
-      </div>
-    </div>
-    <div><h3 class="text-lg font-bold">Horario</h3><HoursList class="mt-1 text-lg" /></div>
-  </section>
-  {byPhone && (
-    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap pb-14 sm:pb-16" aria-labelledby="t-enc">
-      <Plate slug="encargos" size={220} class="gira shrink-0 max-md:mx-auto max-md:w-[70vw] md:w-[220px]" />
-      <div class="min-w-0 flex-1 basis-full md:basis-40"><h2 id="t-enc" class="title-s">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p></div>
-      <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
-    </section>
-  )}
-  <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js hojas hojas-b overflow-hidden" aria-labelledby="t-mazo">
+
+  <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js hojas hojas-b mt-14 overflow-hidden sm:mt-16" aria-labelledby="t-mazo">
     <div class="wrap grid items-center gap-6 pt-10 pb-5 md:grid-cols-[3fr_2fr]">
       <div>
-        <h2 id="t-mazo" class="title-xl max-sm:text-[min(2.25rem,9.4vw)] md:text-7xl">¿No sabes qué pedir?</h2>
+        <h2 id="t-mazo" class="title-xl max-sm:text-[min(2.25rem,9.4vw)]">¿No sabes qué pedir?</h2>
         <p class="mt-3 max-w-md text-lg leading-snug md:text-xl">A la derecha, me apetece y se apunta en tu lista. A la izquierda, paso.</p>
         <p class="mt-2 flex flex-wrap items-center gap-x-3 text-[0.9375rem]">
           <span data-filter-on hidden>Sin platos que declaren <strong data-filter-names></strong>. Confírmalo antes de pedir.</span>
-          <button type="button" data-open-sheet="hoja-filtro" class="boton-filtro min-h-11 font-bold underline underline-offset-4"><span>Ocultar alérgenos</span><span>Cambiar filtro</span></button>
+          <button type="button" data-open-sheet="hoja-filtro" class="boton-filtro link min-h-11"><span>Ocultar alérgenos</span><span>Cambiar filtro</span></button>
         </p>
       </div>
       <div class="mx-auto w-full max-w-[20rem]">
@@ -162,9 +143,31 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
           <button type="button" data-deck-no class="btn btn-line bg-white">Paso</button>
           <button type="button" data-deck-yes class="btn btn-olive">Me apetece</button>
         </div>
-        <div class="mt-2 min-h-20 text-center leading-snug"><div data-deck-done hidden><span class="num"></span><br /><button type="button" data-deck-undo class="min-h-11 px-2 font-bold underline underline-offset-4">Deshacer</button><button type="button" data-deck-list data-open-sheet="hoja-lista" class="min-h-11 px-2 font-bold underline underline-offset-4">Ver lista</button></div></div>
+        <div class="mt-2 min-h-20 text-center leading-snug"><div data-deck-done hidden><span class="num"></span><br /><button type="button" data-deck-undo class="link mx-2 min-h-11">Deshacer</button><button type="button" data-deck-list data-open-sheet="hoja-lista" class="link mx-2 min-h-11">Ver lista</button></div></div>
       </div>
     </div>
+  </section>
+
+  {byPhone && (
+    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap pb-14 sm:pb-16" aria-labelledby="t-enc">
+      <Plate slug="encargos" size={220} class="gira shrink-0 max-md:mx-auto max-md:w-[70vw] md:w-[220px]" />
+      <div class="min-w-0 flex-1 basis-full md:basis-40"><h2 id="t-enc" class="title">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p></div>
+      <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
+    </section>
+  )}
+
+  <Reviews />
+
+  <section id="donde" class="wrap grid items-center gap-10 pt-14 sm:pt-16 md:grid-cols-2 md:gap-16" aria-labelledby="t-ven">
+    <div class="hojas -mx-4 flex min-h-72 items-center justify-center px-4 py-10 sm:mx-0 sm:rounded-xl sm:px-10">
+      <div class="cartel">
+        <h2 id="t-ven" class="title">Ven a vernos</h2>
+        <address class="mt-3 text-lg leading-snug">{address.street}<br />{address.postalCode} {address.locality}, {address.region}</address>
+        <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-olive mt-5"><Icon name="pin" />Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+        <p class="mt-4 leading-snug">Para reservar, también para grupos, llámanos y dinos día, hora y cuántos sois.<br /><a href={business.phoneHref} class="link num inline-flex min-h-11 items-center">{business.phoneDisplay}</a></p>
+      </div>
+    </div>
+    <div><h3 class="text-lg font-bold">Horario</h3><HoursList class="mt-1 text-lg" /></div>
   </section>
 
   {gallery.length > 0 && (
