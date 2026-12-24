@@ -15,6 +15,9 @@ export function initMenu() {
   const one = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const plates = (x: number) => (x === 1 ? '1 plato' : `${x} platos`);
 
+  /** "3 platos y 2 sin datos" */
+  const tally = (n: number, unknown: number) => (!unknown ? plates(n) : n > unknown ? `${plates(n - unknown)} y ${unknown} sin datos` : `${plates(unknown)} sin datos`);
+
   // Buscando, primero lo que se llama justo así o empieza igual; al borrar, todo vuelve al orden de la carta
   const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const title = new Map(dishes.map((d) => [d, plain(d.querySelector('h2, h3')!.textContent!)]));
@@ -58,19 +61,19 @@ export function initMenu() {
     document.documentElement.classList.toggle('buscando', !!q);
     one('[data-filter-masked]').textContent = masked && n ? `${masked === 1 ? 'Hay 1 plato más' : `Hay ${masked} platos más`} con «${q}», oculto${masked === 1 ? '' : 's'} por tu filtro.` : '';
     one('[data-filter-unknown]').hidden = unknown === 0;
-    one('[data-filter-result]').textContent = unknown ? `Ver ${n - unknown} que no lo declaran y ${unknown} sin datos` : `Ver ${plates(n)}`;
+    one('[data-filter-result]').textContent = `Ver ${tally(n, unknown)}`;
     all('[data-portadilla]').forEach((c) => (c.hidden = !!q));
     all('[data-search-clear]').forEach((c) => (c.hidden = !q));
     all('[data-hint-menu]').forEach((c) => (c.hidden = !asksDailyMenu(q)));
     all('[data-hint-allergens]').forEach((c) => (c.hidden = !asksAllergens(q)));
     all('[data-con-platos]').forEach((c) => (c.hidden = n === 0));
-    one('[data-empty]').hidden = n > 0;
+    one('[data-empty]').hidden = n > 0 || asksDailyMenu(q) || asksAllergens(q);
     one('[data-empty] [data-filter-clear]').hidden = !(off.length && (!q || masked));
     one('[data-empty-text]').textContent = q ? (masked ? `Lo que hay con «${q}» declara ${allergenNames(off, ' o ')}: está oculto por tu filtro.` : `No tenemos «${q}» en la carta de la web.`) : `Con ese filtro no queda ningún plato a la vista: todos declaran ${allergenNames(off, ' o ')}.`;
     const live = document.querySelector('[data-search-count]');
     if (live) live.textContent = q ? plates(n) : '';
     mark();
-    return unknown ? `${n - unknown} platos que no lo declaran y ${unknown} sin datos` : plates(n);
+    return tally(n, unknown);
   }
   let starting = true;
   addEventListener('barracu:filtro', () => { const text = apply(); if (!starting && document.querySelector('#hoja-filtro[open]')) announce(text); starting = false; });
@@ -105,7 +108,7 @@ export function initMenu() {
   const first = document.querySelector('[data-portadilla]');
   function mark() {
     if (!sections.length) return;
-    const visible = sections.filter((s) => !s.hidden);
+    const visible = (sorted ? [...document.querySelectorAll<HTMLElement>('[data-section]')] : sections).filter((s) => !s.hidden);
     const atEnd = innerHeight + scrollY >= document.body.scrollHeight - 4;
     const active = (atEnd ? visible.at(-1) : visible.filter((s) => s.getBoundingClientRect().top < 140).at(-1)) ?? (first?.getClientRects().length ? undefined : visible[0]); // viendo el índice con fotos aún no se está en ninguna
     if ((active?.id ?? '') === current) return;

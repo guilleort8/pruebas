@@ -18,10 +18,10 @@ export function matcher(query: string, texts: string[]): (text: string) => boole
   const words = normalize(query).split(/\s+/).filter((w) => w && !EMPTY.has(w));
   const exact = (t: string) => words.every((w) => t.includes(w));
   if (!words.length || texts.some(exact)) return exact;
-  const spanish = words.map((w) => ENGLISH[w] ?? w), translated = (t: string) => spanish.every((w) => t.includes(w));
+  const spanish = words.map((w) => ENGLISH[w] ?? ENGLISH[w.replace(/s$/, '')] ?? w), translated = (t: string) => spanish.every((w) => t.includes(w));
   if (texts.some(translated)) return translated;
   return (t) => { const list = t.match(/[a-z]+/g) ?? []; return words.every((w) => list.some((x) => x.startsWith(w) || close(w, x) || close(w, x.replace(/s$/, '')))); };
 }
 /** Cosas que se buscan y no son platos. */
 export const asksDailyMenu = (q: string) => /\bmenu/.test(normalize(q));
-export const asksAllergens = (q: string) => /\b(sin (g|h|l|m|p|s)|celiac|alerg|intoler|lactosa|gluten)/.test(normalize(q));
+export const asksAllergens = (q: string) => /\b(sin (altramu|apio|cacahuet|crustac|frutos|gluten|huevo|lact|leche|marisco|molusco|mostaza|pescado|sesamo|soja|sulfito|trigo)|celiac|alerg|intoler|lactosa|gluten)/.test(normalize(q));

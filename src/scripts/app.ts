@@ -4,7 +4,7 @@ import { initDaily } from './daily';
 import { initDeck } from './deck';
 import { initFilter } from './filter';
 import { initFinder } from './finder';
-import { initList } from './list';
+import { initList, releaseToast } from './list';
 import { initLive, smooth } from './live';
 import { initMenu } from './menu';
 import { initReviews } from './reviews';
@@ -36,9 +36,18 @@ setInterval(updateStatus, 60_000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) updateStatus(); });
 
 // ---- Paneles ----
+// Al abrir o cerrar un panel cambia lo que hay bajo el dedo: el segundo toque de un doble toque no cuenta
+let changedAt = -1e4, tap = { x: -100, y: -100, at: -1e4 };
+document.addEventListener('click', (e) => {
+  if (!e.detail) return; // teclado
+  if (e.timeStamp - tap.at < 30) return; // el mismo toque: una etiqueta también "pulsa" su casilla
+  if (e.timeStamp - changedAt < 600 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 48) { e.preventDefault(); e.stopPropagation(); return; }
+  tap = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+}, true);
 function openSheet(id: string) {
   document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
   document.querySelector<HTMLDialogElement>(`#${id}`)?.showModal();
+  changedAt = performance.now();
   if (inSheet()) return;
   openedAt = scrollY;
   history.scrollRestoration = 'manual'; // al cerrar no debe moverse la página de debajo
@@ -46,24 +55,24 @@ function openSheet(id: string) {
 }
 // El botón "atrás" del móvil cierra el panel, no la página
 const inSheet = () => !!history.state?.hoja, isOpen = () => !!document.querySelector('dialog[open]');
-let openedAt = 0, skipped = false, leaving = false, closedAt = -1e4;
+let openedAt = 0, skipped = false, leaving = false;
 addEventListener('popstate', () => {
+  if (isOpen()) tap.x = -100; // cerrado con "atrás", no con un toque
   if (inSheet()) { if (!isOpen()) { skipped = true; openedAt = history.state.y ?? openedAt; history.back(); } return; } // paso de un panel ya cerrado: se salta
   document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
   if (history.scrollRestoration === 'manual') { history.scrollRestoration = 'auto'; if (skipped) scrollTo({ top: openedAt, behavior: 'instant' }); }
   skipped = false;
 });
-addEventListener('pageshow', () => { leaving = false; if (inSheet() && !isOpen()) history.back(); });
+addEventListener('pageshow', () => { leaving = false; if (inSheet() && !isOpen()) { skipped = true; openedAt = history.state.y ?? 0; history.back(); } });
 document.addEventListener('click', (e) => {
   const t = e.target as Element;
   const opener = t.closest<HTMLElement>('[data-open-sheet]');
-  if (opener && e.detail && e.timeStamp - closedAt < 400) return e.preventDefault(); // segundo toque de un doble toque al cerrar
   if (opener) { e.preventDefault(); return openSheet(opener.dataset.openSheet!); }
   if (t.closest('[aria-disabled="true"]')) return e.preventDefault();
-  if (t.closest('[data-close-sheet]')) { closedAt = e.timeStamp; leaving = !!t.closest('a[data-close-sheet]'); return t.closest<HTMLDialogElement>('dialog')?.close(); }
+  if (t.closest('[data-close-sheet]')) { leaving = !!t.closest('a[data-close-sheet]'); return t.closest<HTMLDialogElement>('dialog')?.close(); }
   if (t.matches('dialog.hoja')) { // toque en el fondo: solo si cae de verdad fuera del panel
     const r = t.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { closedAt = e.timeStamp; (t as HTMLDialogElement).close(); }
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) (t as HTMLDialogElement).close();
   }
 });
 document.querySelectorAll<HTMLDialogElement>('dialog.hoja').forEach((d) => {
@@ -73,7 +82,7 @@ document.querySelectorAll<HTMLDialogElement>('dialog.hoja').forEach((d) => {
     move: (y) => { d.style.transition = 'none'; d.style.transform = `translateY(${Math.max(0, y)}px)`; },
     end: (y, v) => { d.style.transition = ''; void d.offsetWidth; d.style.transform = ''; if (y > 110 || (y > 30 && v > 0.5)) d.close(); },
   });
-  d.addEventListener('close', () => { const t = d.querySelector<HTMLElement>('[data-toast]'); if (t) { t.dataset.toast = ''; document.body.append(t); } if (inSheet() && !isOpen() && !leaving) history.back(); leaving = false; });
+  d.addEventListener('close', () => { changedAt = performance.now(); releaseToast(d); if (inSheet() && !isOpen() && !leaving) history.back(); leaving = false; });
 });
 
 // ---- Flechas de las listas deslizables ----
@@ -105,3 +114,4 @@ initDaily();
 initDeck();
 initReviews();
 initScenes();
+document.documentElement.dataset.listo = ''; // si no llega aquí, BaseLayout quita los botones que no harían nada

@@ -57,6 +57,8 @@ for (const page of pages) {
 
   if (!/<html lang="es"/.test(html)) errors.push(`${page}: falta lang="es"`);
 
+  if (!html.includes('<link rel="modulepreload"')) errors.push(`${page}: no se adelanta el programa principal (astro.config.mjs)`);
+
   // JSON-LD: debe poder leerse y usar siempre el dominio definitivo
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   const types: string[] = [];
@@ -109,6 +111,8 @@ for (const page of pages) {
 const sitemap = existsSync(join(DIST, 'sitemap-0.xml')) ? readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8') : '';
 if (!existsSync(join(DIST, 'sitemap-index.xml'))) errors.push('Falta sitemap-index.xml');
 if (process.env.NOINDEX !== 'true' && !base && !sitemap.includes(`<loc>${business.siteUrl}`)) errors.push('El sitemap no usa el dominio definitivo');
+if (sitemap.includes(`<loc>${business.siteUrl}`) && readFileSync(join(DIST, 'index.html'), 'utf8').includes('name="robots" content="noindex"')) errors.push('La web definitiva saldría oculta para Google: quitar NOINDEX');
+if (!existsSync(join(DIST, 'frituras.html'))) errors.push('Falta la redirección de /frituras (dirección de la web anterior)');
 if (/404/.test(sitemap)) errors.push('El sitemap incluye la 404');
 const sitemapUrls = sitemap.match(/<loc>/g)?.length ?? 0;
 if (sitemapUrls !== pages.length - 1) errors.push(`El sitemap tiene ${sitemapUrls} URLs (deberían ser ${pages.length - 1})`);

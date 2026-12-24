@@ -1,7 +1,7 @@
 /** "Mi lista": se guarda solo en el dispositivo de cada persona. */
-import { allergenText, categories, dishOptions, formatPrice, lacksData, priceText, type Dish, type Option } from '../data/menu';
+import { allergenText, categories, dishOptions, formatPrice, lacksData, optionName, priceText, type Dish, type Option } from '../data/menu';
 import { allergenNames, hiddenAllergens } from './filter';
-import { announce } from './live';
+import { announce, calm } from './live';
 import { onSwipe } from './swipe';
 
 export type Entry = Option & { name: string; slug: string; dish: Dish };
@@ -13,14 +13,13 @@ let items = new Map<string, number>();
 const read = () => {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '[]') as [string, number][];
-    items = new Map(raw.filter(([k, q]) => typeof catalog.get(k)?.price === 'number' && q > 0));
+    items = new Map(raw.filter(([k, q]) => typeof catalog.get(k)?.price === 'number' && Number.isInteger(q) && q > 0 && q < 100));
   } catch { /* sin almacenamiento: la lista vive solo en esta página */ }
 };
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
 const total = () => [...items].reduce((s, [k, q]) => s + (catalog.get(k)!.price ?? 0) * q, 0);
 const count = () => [...items.values()].reduce((a, b) => a + b, 0);
-/** Un montadito no se puede leer como bocadillo: "Montadito de calamares". */
-const fullName = (e: Entry) => (e.label !== 'Montadito' ? e.name : /^Bocadillo\b/.test(e.name) ? e.name.replace('Bocadillo', 'Montadito') : `${e.name} (montadito)`);
+const fullName = (e: Entry) => optionName(e.name, e.label);
 /** "3 platos, 35,00 €" */
 export const summary = () => `${count() === 1 ? '1 plato' : `${count()} platos`}, ${formatPrice(total())}`;
 
@@ -29,7 +28,7 @@ function save() {
   render();
 }
 export function setQty(key: string, qty: number) {
-  if (qty > 0) items.set(key, qty); else items.delete(key);
+  if (qty > 0) items.set(key, Math.min(qty, 99)); else items.delete(key);
   save();
 }
 export const getQty = (key: string) => items.get(key) ?? 0;
@@ -62,10 +61,20 @@ export function toast(text: string, action?: string, run?: () => void, { focus: 
   box.dataset.toast = 'on';
   document.documentElement.style.setProperty('--aviso', '5rem'); // que no tape lo que se enfoca con el teclado
   clearTimeout(timer);
+  if (ms === Infinity) { announce(spoken); if (focusAction) btn.focus(); return; } // se queda hasta que se cierre el panel
   const wait = () => { timer = window.setTimeout(() => (document.activeElement === btn ? wait() : hideToast()), ms); }; // no se va mientras tenga el foco
   wait();
   announce(spoken);
   if (focusAction) btn.focus();
+}
+
+/** Al cerrar un panel, "Deshacer" sigue un rato en la página; los demás avisos se van. */
+export function releaseToast(sheet: HTMLElement) {
+  const box = sheet.querySelector<HTMLElement>('[data-toast]');
+  if (!box) return;
+  document.body.append(box);
+  if (box.dataset.toast !== 'on' || $('[data-toast-action]')!.textContent !== 'Deshacer') return hideToast();
+  clearTimeout(timer); timer = window.setTimeout(hideToast, 10_000);
 }
 
 let removed = 0;
@@ -73,14 +82,14 @@ function remove(key: string) {
   removed = performance.now();
   const before = getQty(key), index = [...items.keys()].indexOf(key);
   setQty(key, 0);
-  toast(`${fullName(catalog.get(key)!)}: quitado`, 'Deshacer', () => {
+  toast(`Quitado: ${fullName(catalog.get(key)!)}`, 'Deshacer', () => {
     // Vuelve a su sitio sin tocar lo que se haya cambiado después
     const rest = [...items].filter(([k]) => k !== key);
     rest.splice(index, 0, [key, before + getQty(key)]);
     items = new Map(rest); save(); focus(key, '[data-less]'); recovered();
   }, { focus: true, say: gone(key) });
 }
-const gone = (key: string) => `${fullName(catalog.get(key)!)}: ${getQty(key) || 'quitado'}. Total, ${formatPrice(total())}`;
+const gone = (key: string) => `${getQty(key) ? `${getQty(key)} de` : 'Quitado:'} ${fullName(catalog.get(key)!)}. Total, ${formatPrice(total())}`;
 const say = (key: string) => announce(gone(key));
 const recovered = () => announce(`Recuperado. Total, ${formatPrice(total())}`);
 
@@ -89,8 +98,8 @@ function row(key: string, qty: number) {
   const li = document.createElement('li');
   li.className = 'relative overflow-hidden border-b border-ink/12';
   li.innerHTML = `<span data-bye aria-hidden="true" class="absolute inset-0 flex items-center justify-end bg-tomate pr-5 font-bold text-white opacity-0">Quitar</span>
-    <div class="relative flex touch-pan-y items-center justify-between gap-3 bg-cream py-2">
-      <p class="min-w-0 leading-snug"><strong data-n translate="no"></strong><span class="num block" data-p></span><span class="block text-sm font-bold" data-c></span><span class="block text-sm text-gris" data-a></span><span class="block text-sm font-bold text-tomate" data-w></span></p>
+    <div class="relative flex touch-pan-y flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-cream py-2">
+      <p class="min-w-0 flex-1 basis-32 leading-snug"><strong data-n translate="no"></strong><span class="num block" data-p></span><span class="block text-sm font-bold" data-c></span><span class="block text-sm text-gris" data-a></span><span class="block text-sm font-bold text-tomate" data-w></span></p>
       <div class="flex shrink-0 items-center rounded-lg border-2 border-ink/15 bg-white">
         <button type="button" data-less class="h-11 w-11 text-xl font-bold"></button><span class="num w-6 text-center font-bold" data-q></span><button type="button" data-more class="h-11 w-11 text-xl font-bold">+</button>
       </div>
@@ -150,33 +159,36 @@ export function initList(openSheet: (id: string) => void) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('dialog[open]')) again(); });
   addEventListener('barracu:filtro', render);
 
-  let added = { key: '', at: 0 }, back: HTMLElement | undefined;
+  let added = { key: '', at: -1e4 }, dropped = { key: '', at: -1e4 }, back: HTMLElement | undefined;
   document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; if (document.activeElement === $('[data-toast-action]')) back?.focus({ preventScroll: true }); hideToast(); });
   document.addEventListener('click', (e) => {
     const less = (e.target as Element).closest<HTMLElement>('[data-sub]');
     if (less) {
       const key = less.dataset.sub!;
       // El "−" acaba de aparecer bajo el dedo: un doble toque no debe sumar y restar
-      if (added.key === key && e.timeStamp - added.at < 1000) return;
+      if (added.key === key && e.timeStamp - added.at < 1200) return;
       setQty(key, getQty(key) - 1);
       hideToast();
       if (getQty(key)) say(key);
       else {
+        dropped = { key, at: e.timeStamp };
         const add = less.nextElementSibling as HTMLElement;
         add.focus({ preventScroll: true });
         back = add;
-        toast(`${fullName(catalog.get(key)!)}: quitado`, 'Deshacer', () => { setQty(key, getQty(key) + 1); add.focus({ preventScroll: true }); recovered(); }, { say: gone(key) });
+        toast(`Quitado: ${fullName(catalog.get(key)!)}`, 'Deshacer', () => { setQty(key, getQty(key) + 1); add.focus({ preventScroll: true }); recovered(); }, { say: gone(key) });
       }
       return;
     }
     const b = (e.target as Element).closest<HTMLElement>('[data-add]');
     if (!b) return;
     const entry = catalog.get(b.dataset.add!)!;
+    if (e.detail && dropped.key === entry.key && e.timeStamp - dropped.at < 600) return; // doble toque al quitarlo
     if (!getQty(entry.key)) added = { key: entry.key, at: e.timeStamp };
     setQty(entry.key, getQty(entry.key) + 1);
+    if (!calm()) b.querySelector('[data-mas]')!.animate({ transform: ['scale(1.5)', 'none'] }, { duration: 250, easing: 'ease-out' });
     const warn = warning(entry.dish);
     back = b;
-    toast(`${fullName(entry)}, apuntado${warn ? `. ${warn}` : ` · ${summary()}`}`, 'Ver lista', () => { b.focus({ preventScroll: true }); openSheet('hoja-lista'); }, { ms: warn ? 6000 : 4000 });
+    toast(`Apuntado: ${fullName(entry)}${warn ? `. ${warn}` : ` · ${summary()}`}`, 'Ver lista', () => { b.focus({ preventScroll: true }); openSheet('hoja-lista'); }, { ms: warn ? 6000 : 4000 });
   });
   $('[data-list-clear]')!.onclick = () => {
     const before = [...items];
@@ -186,6 +198,6 @@ export function initList(openSheet: (id: string) => void) {
       items = new Map(before);
       now.forEach((q, k) => items.set(k, (items.get(k) ?? 0) + q)); // conserva lo apuntado mientras tanto
       save(); $('[data-list-clear]')!.focus(); recovered();
-    }, { focus: true });
+    }, { focus: true, ms: Infinity });
   };
 }

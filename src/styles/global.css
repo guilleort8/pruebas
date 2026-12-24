@@ -81,14 +81,18 @@
   /* Plato de un solo precio: foto y texto, con el precio debajo; al lado cuando hay sitio de sobra */
   .linea .pick { width: fit-content; margin: 0.6rem 0 0 calc(4.5rem + 0.5rem); }
   /* En el móvil, el precio va a la derecha del nombre, como en la carta de papel: caben más platos */
-  @container (min-width: 22rem) and (max-width: 36.9rem) {
+  @container (min-width: 21.3rem) and (max-width: 36.9rem) {
     .linea { position: relative; padding-block: 0.85rem; }
     .linea .pick { position: absolute; top: 0.85rem; right: 0; margin: 0; min-width: 7rem; }
+    .linea .pick.puesto { min-width: 9.95rem; } /* crece hacia la izquierda lo que mide el −: el precio no se mueve */
     .linea .pick [data-add] { gap: 0.3rem; }
-    .linea:has(.pick) :is(h2, h3) { display: flex; align-items: center; min-height: 2.75rem; padding-right: 9.7rem; text-wrap: wrap; }
+    .linea:has(.pick) :is(h2, h3) { display: flex; align-items: center; min-height: 2.75rem; padding-right: 10.1rem; text-wrap: wrap; }
     .linea img { margin-bottom: 0; }
   }
-  @media (min-width: 640px) and (max-width: 1279.98px) { .linea { display: flex; align-items: flex-start; gap: 1.5rem; } .linea .pick { margin: 0; } }
+  @container (min-width: 21.3rem) and (max-width: 21.99rem) { .linea img { width: 3.5rem !important; height: 3.5rem !important; margin-left: 0; } .linea img + div { margin-left: -0.25rem; } .linea .pick [data-sub] { width: 2.5rem; } .linea .pick.puesto [data-add] { gap: 0.2rem; padding-right: 0.35rem; } }
+  /* Letra muy ampliada: el precio ocupa su propia línea, entero */
+  @container (max-width: 16rem) { .linea .pick { margin-left: 0; min-width: 0; max-width: 100%; } }
+  @media (min-width: 640px) and (max-width: 1279.98px) { .linea { display: flex; align-items: flex-start; gap: 1.5rem; } .linea .pick { margin: 0; } .linea img { margin-bottom: 0; } }
   [data-find-list] .pick-solo { min-width: 6.75rem; }
   .pick button { @apply min-h-11; }
   .pick button:focus-visible { outline-offset: -4px; }
@@ -101,7 +105,8 @@
   .pick.puesto .mas { @apply bg-brote text-ink; }
   .pick.puesto button:focus-visible { outline-color: #fff; }
   html:not(.js) .pick .mas, html:not(.js) .solo-js { display: none !important; }
-  .pick.puesto .mas { animation: latido 0.25s ease-out; }
+  /* Móviles muy estrechos: montadito y bocadillo, uno al lado del otro */
+  @media (max-width: 21.2rem) { .pick:not(.pick-solo) [data-sub] { width: 2.25rem; } .pick.puesto:not(.pick-solo) [data-add] { gap: 0.25rem; padding-right: 0.375rem; } .pick:not(.pick-solo) [data-add] > span:first-child { white-space: nowrap; } }
   [data-dish]:target { background: rgb(210 227 182 / 0.6); box-shadow: 0 0 0 0.5rem rgb(210 227 182 / 0.6); }
 
   /* Buscando en la carta: cabeceras mínimas, para que los platos salgan arriba */
@@ -144,7 +149,6 @@
   }
 }
 
-@keyframes latido { from { transform: scale(1.5); } }
 
 .cabecera { view-transition-name: cabecera; }
 .barra-movil { view-transition-name: barra; }
@@ -185,7 +189,7 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
 
 @media (forced-colors: active) {
   .btn, .pick, .aviso, .hoja, .cartel, .pick .mas { border: 2px solid ButtonText; }
-  .tab[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
+  .tab[aria-current], [aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -205,7 +209,7 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   [data-section], .panel > ul { break-inside: auto; }
   main:has([data-section]) .carta-cuerpo { columns: 2; column-gap: 10mm; }
   [data-section] { padding-top: 0 !important; margin-bottom: 6mm; }
-  [data-section] > div:first-child { break-after: avoid; }
+  [data-section] > div:first-child { break-after: avoid; break-inside: avoid; }
   [data-dish] { break-inside: avoid; padding: 2mm 0 !important; }
   .lista { container-type: normal; }
   li[data-dish] { gap: 3mm !important; }

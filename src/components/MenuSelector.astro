@@ -4,6 +4,7 @@
  * índice visual, buscador y filtro de alérgenos.
  * En /carta las pestañas saltan a la sección; en una categoría, cambian de página.
  */
+import { business } from '../data/business';
 import { dishPlate } from '../data/images';
 import { categories, dishCountLabel, slugify, totalDishes } from '../data/menu';
 import { url } from '../lib/url';
@@ -32,6 +33,12 @@ const plates = Object.fromEntries(await Promise.all(categories.flatMap((c) => c.
       <Icon name="filter" size={20} />Alérgenos
       <span data-filter-count hidden class="num absolute top-0.5 right-1.5 min-w-5 rounded-md bg-tomate px-1 text-center text-xs leading-5 text-white lg:static"></span>
     </button>
+    {/* En tableta y ordenador, la lista y el teléfono siguen a mano al bajar por la carta (en el móvil están en la barra de abajo) */}
+    <button type="button" data-open-sheet="hoja-lista" class="solo-js max-md:hidden relative inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-l border-ink/10 px-4 text-[0.8125rem] font-bold lg:mt-2 lg:min-h-12 lg:w-full lg:flex-row lg:gap-2 lg:rounded-lg lg:border-2 lg:border-ink/20 lg:text-base">
+      <Icon name="list" size={20} />Mi lista
+      <span data-list-count hidden class="num absolute top-0.5 right-2 min-w-5 rounded-md bg-brote px-1 text-center text-xs leading-5 lg:static"></span>
+    </button>
+    <a href={business.phoneHref} class="num max-lg:hidden mt-2 flex min-h-12 items-center justify-center gap-2 rounded-lg font-bold hover:bg-sage-light"><Icon name="phone" size={18} />{business.phoneDisplay}</a>
   </div>
 </div>
 <script is:inline>
@@ -50,7 +57,7 @@ const plates = Object.fromEntries(await Promise.all(categories.flatMap((c) => c.
     <button type="button" data-find-clear hidden aria-label="Borrar búsqueda" class="absolute top-1 right-1 inline-flex h-11 w-11 items-center justify-center"><Icon name="close" /></button>
   </form>
   <div class="hoja-cuerpo flex-1">
-    <p data-find-menu hidden class="mb-3 rounded-lg bg-sage-light p-4">El menú del día cambia a diario. <a href={`${url('/')}#menu-del-dia`} class="link inline-flex min-h-11 items-center">Ver el menú de hoy</a></p>
+    <p data-find-menu hidden class="mb-3 rounded-lg bg-sage-light p-4">El menú del día cambia a diario. <a href={`${url('/')}#menu-del-dia`} class="link inline-flex min-h-11 items-center">Ver el menú del día</a></p>
     <p data-find-allergens hidden class="mb-3 rounded-lg bg-sage-light p-4">¿Buscas platos sin algún alérgeno? <button type="button" data-open-sheet="hoja-filtro" class="link min-h-11">Ocultar alérgenos</button></p>
     <p data-filter-on hidden class="mb-3 border-l-4 border-tomate pl-3 text-[0.9375rem]">Ocultos los platos que declaran <strong data-filter-names></strong>. No es una garantía: confírmalo. <button type="button" data-open-sheet="hoja-filtro" class="link min-h-11">Cambiar</button></p>
     <p data-find-info class="num text-sm text-gris"></p>

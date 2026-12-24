@@ -1,10 +1,11 @@
 /** Alérgenos que la persona ha pedido ocultar. Se recuerdan en su dispositivo y siempre se ven en pantalla. */
 import { allergenLabels, type Allergen } from '../data/menu';
+import { toast } from './list';
 
 const KEY = 'barracu:alergenos';
 let memory: Allergen[] = [];
 export const hiddenAllergens = (): Allergen[] => {
-  try { return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Allergen[]).filter((a) => a in allergenLabels); } catch { return memory; }
+  try { return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Allergen[]).filter((a) => Object.hasOwn(allergenLabels, a)); } catch { return memory; }
 };
 const changed = () => dispatchEvent(new Event('barracu:filtro'));
 const save = (list: Allergen[]) => {
@@ -34,8 +35,11 @@ export function initFilter() {
     save(b.checked ? [...rest, b.value as Allergen] : rest);
   }));
   all('[data-filter-clear]').forEach((b) => b.addEventListener('click', () => {
+    const before = hiddenAllergens();
+    if (!before.length) return;
     save([]);
     if (!b.closest('dialog')) document.querySelector<HTMLElement>('[data-open-sheet="hoja-filtro"]')?.focus();
+    toast('Filtro de alérgenos quitado', 'Deshacer', () => save(before)); // por si ha sido un toque sin querer
   }));
   // Si al filtrar desaparece lo que estabas mirando, te llevamos al aviso que lo explica
   const sheet = document.getElementById('hoja-filtro'), note = document.querySelector<HTMLElement>('[data-filter-note]');

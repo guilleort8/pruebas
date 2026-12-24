@@ -10,6 +10,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
   - `menu-del-dia.json`: **menú del día** (precio, lo que incluye y menús por fecha).
   - `reviews.ts`: reseñas de la portada (solo texto literal y autor real; sin texto se ve solo el nombre).
   - `images.ts`: imágenes. La foto de un plato es `src/assets/fotos/categoria--plato.webp`; si no existe, sale su dibujo (`src/assets/platos/`). `cover` elige el plato que representa a cada categoría.
+- `src/data/menu.test.ts`: tests de los avisos de alérgenos y del buscador.
 - `src/lib/openingHours.ts`: lógica pura de "Abierto ahora" (tests en `openingHours.test.ts`).
 - `src/lib/schema.ts`: JSON-LD (Restaurant, Menu, MenuSection, BreadcrumbList) generado desde los datos.
 - `src/lib/url.ts`: `url()` para enlaces internos (respeta `base`) y `canonicalUrl()` (siempre `https://barracu.es`).
@@ -25,6 +26,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 
 ## Reglas del proyecto
 
+- Si el programa principal no carga, `BaseLayout.astro` quita la clase `js`: todo lo que no funcione sin él lleva `solo-js`.
 - URLs sin barra final (`/combos`, no `/combos/`). No cambiar las rutas existentes.
 - Enlaces internos siempre con `url('/ruta')`; nada de rutas absolutas `/` escritas a mano.
 - Canonical, JSON-LD y `robots.txt` usan siempre `https://barracu.es`.
@@ -33,7 +35,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - **Los alérgenos no se cambian sin confirmación expresa del usuario.** Los actuales suman los del encargo inicial y los iconos de la web anterior (barracu.es); ante la duda, nunca quitar uno.
 - **No pasar la web al dominio barracu.es sin que el usuario lo pida** (pasos en el README).
 
-- En el móvil el precio va a la derecha del nombre del plato (`.linea` en `global.css`): al tocarlo, comprobar nombres largos a 360, 375, 390 y 412 px.
+- En el móvil el precio va a la derecha del nombre del plato (`.linea` en `global.css`): con menos de 375 px de ancho va debajo. Al tocarlo, comprobar nombres largos a 360, 375, 390 y 412 px.
 - Todo lo que se hace deslizando debe poder hacerse también con botones y con teclado.
 - **En la portada la página nunca se queda fija mientras se desliza** (nada de `position: sticky` con alturas extra): las escenas avanzan a la vez que pasa la sección, y la hamburguesa queda montada justo al verse el final de la suya. Las categorías se pasan de lado.
 - Las escenas de la portada (`src/styles/escenas.css`) solo se mueven si `<html>` tiene la clase `mueve`; sin JavaScript o con "reducir movimiento" la portada debe verse completa y quieta.

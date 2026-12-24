@@ -78,6 +78,8 @@ const schemaImageUrl = canonicalAssetUrl(ogImage.src);
     <script is:inline>
       document.documentElement.classList.add('js');
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('mueve');
+      // Si el programa principal falla, la página se queda como sin JavaScript: completa y sin botones muertos
+      addEventListener('load', function () { var h = document.documentElement; if (!('listo' in h.dataset)) h.classList.remove('js', 'mueve'); });
       // Alérgenos ocultos: se aplican antes de pintar, aunque el resto tarde en cargar
       try {
         var off = JSON.parse(localStorage.getItem('barracu:alergenos') || '[]').filter(function (a) { return /^[a-z-]+$/.test(a); });

@@ -28,6 +28,7 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'never',
+  redirects: { '/frituras': `${base.replace(/\/$/, '')}/productos-del-mar` }, // dirección de la web anterior
   build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [
     adelantaScript,

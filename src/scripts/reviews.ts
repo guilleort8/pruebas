@@ -9,18 +9,20 @@ export function initReviews() {
   if (slides.length < 2) return;
   const stage = box.querySelector<HTMLElement>('[data-pista]')!, pause = box.querySelector<HTMLButtonElement>('[data-pausa]')!;
   let at = 0, playing = !calm(), visible = false, held = false;
-  function show(i: number, by: 'reloj' | 'mano') {
+  /** Quita lo que haya puesto el dedo: la reseña va sola a su sitio. */
+  const free = (s: HTMLElement) => { s.style.transition = s.style.translate = s.style.visibility = s.style.opacity = ''; };
+  function show(i: number, by: 'reloj' | 'mano', dragged = false) {
     const next = (i + slides.length) % slides.length, dir = i < at ? -1 : 1;
     if (next === at) return;
     // La que entra se coloca antes en el lado por el que toca
     const enter = slides[next]!;
-    enter.style.transition = 'none'; enter.removeAttribute('data-sale'); enter.style.setProperty('--dir', String(dir)); void enter.offsetWidth; enter.style.transition = '';
-    slides.forEach((s, k) => { s.inert = k !== next; s.toggleAttribute('data-ve', k === next); s.toggleAttribute('data-sale', k === at); s.style.setProperty('--dir', String(dir)); s.style.translate = ''; });
+    if (!dragged) { enter.style.transition = 'none'; enter.removeAttribute('data-sale'); enter.style.setProperty('--dir', String(dir)); void enter.offsetWidth; }
+    slides.forEach((s, k) => { s.inert = k !== next; s.toggleAttribute('data-ve', k === next); s.toggleAttribute('data-sale', k === at); s.style.setProperty('--dir', String(dir)); free(s); });
     dots.forEach((d, k) => (k === next ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
     at = next;
     if (by === 'mano') { stop(); announce([...slides[at]!.querySelectorAll('blockquote, figcaption')].map((x) => x.textContent!.trim()).join('. ')); }
   }
-  function label() { pause.setAttribute('aria-label', playing ? 'Parar las reseñas' : 'Pasar las reseñas solas'); box!.toggleAttribute('data-pasa', playing && visible && !held); }
+  function label() { pause.setAttribute('aria-label', playing ? 'Parar las reseñas' : 'Pasar las reseñas solas'); box!.toggleAttribute('data-pasa', playing && visible); box!.toggleAttribute('data-espera', held); }
   function stop() { playing = false; label(); }
   pause.hidden = false;
   slides.forEach((s, k) => (s.inert = k !== 0));
@@ -29,8 +31,19 @@ export function initReviews() {
   dots.forEach((d, i) => d.addEventListener('click', () => show(i, 'mano')));
   onSwipe(stage, {
     axis: 'x', mouse: true,
-    move: (d) => { slides[at]!.style.transition = 'none'; slides[at]!.style.translate = `${d}px`; },
-    end: (d, v) => { slides[at]!.style.transition = ''; slides[at]!.style.translate = ''; if (Math.abs(d) > 70 || (Math.abs(d) > 30 && v > 0.4)) show(at - Math.sign(d), 'mano'); },
+    move: (d) => {
+      const side = d < 0 ? 1 : -1, near = slides[(at + side + slides.length) % slides.length]!;
+      slides.forEach((s) => { if (s !== near && s !== slides[at]) free(s); });
+      slides[at]!.style.transition = near.style.transition = 'none';
+      slides[at]!.style.translate = `${d}px`;
+      // La de al lado viene pegada al dedo
+      near.removeAttribute('data-sale'); near.style.setProperty('--dir', String(side));
+      near.style.visibility = 'visible'; near.style.opacity = '1'; near.style.translate = `calc(${side * 110}% + ${d}px)`;
+    },
+    end: (d, v) => {
+      void stage.offsetWidth; // la animación sale de donde lo ha dejado el dedo
+      if (Math.abs(d) > 80 || (Math.abs(d) > 30 && v > 0.4)) show(at - Math.sign(d), 'mano', true); else slides.forEach(free);
+    },
   });
   const hold = (on: boolean) => () => { held = on; label(); };
   stage.addEventListener('pointerenter', hold(true)); stage.addEventListener('pointerleave', hold(false));

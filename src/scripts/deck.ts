@@ -1,5 +1,5 @@
 /** "¿No sabes qué pedir?": platos de uno en uno. A la derecha se apunta, a la izquierda se pasa. */
-import { allergenText, lacksData, priceText } from '../data/menu';
+import { allergenText, lacksData, optionName, priceText } from '../data/menu';
 import { hiddenAllergens } from './filter';
 import { catalog, getQty, setQty, summary, type Entry } from './list';
 import { announce, calm } from './live';
@@ -68,7 +68,7 @@ export function initDeck() {
         no.style.opacity = String(Math.max(0, Math.min(1, -d / 90)));
       },
       end: (d, v) => {
-        if (Math.abs(d) > 100 || (Math.abs(d) > 40 && v > 0.5)) return choose(d > 0);
+        if (Math.abs(d) > 80 || (Math.abs(d) > 40 && v > 0.5)) return choose(d > 0);
         top.style.transition = 'transform .2s'; top.style.transform = ''; si.style.opacity = no.style.opacity = '0';
       },
     });
@@ -91,11 +91,13 @@ export function initDeck() {
     top.classList.add('sale');
     draw();
     if (!calm()) {
+      const now = stack.querySelector<HTMLElement>('[data-top]');
+      now?.animate({ transform: ['rotate(3deg)', 'none'] }, { duration: 180, easing: 'ease-out' }); // las de detrás avanzan un puesto
+      now?.previousElementSibling?.animate({ transform: ['rotate(-4deg)', 'rotate(3deg)'] }, { duration: 180, easing: 'ease-out' });
       stack.append(...leaving);
       top.animate({ transform: [top.style.transform || 'none', `translateX(${yes ? 130 : -130}%) rotate(${yes ? 20 : -20}deg)`] }, { duration: 220, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'forwards' }).onfinish = () => top.remove();
-      stack.querySelector('[data-top]')?.animate({ transform: ['rotate(3deg)', 'none'] }, { duration: 180, easing: 'ease-out' }); // la siguiente se endereza
     }
-    tell(yes ? `${e.name}, apuntado. Llevas ${summary()}.` : `Has pasado ${e.name}.`);
+    tell(yes ? `Apuntado: ${optionName(e.name, e.label)}. Llevas ${summary()}.` : `Descartado: ${e.name}.`);
     $('[data-deck-list]').hidden = !yes;
   }
   $('[data-deck-yes]').addEventListener('click', () => choose(true));

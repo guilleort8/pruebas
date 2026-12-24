@@ -41,6 +41,8 @@ export type Dish = {
   allergens: Allergen[];
   /** Parte del plato de la que no tenemos datos de alérgenos, p. ej. "de las bravas". */
   noData?: string;
+  /** Otras palabras por las que se busca, p. ej. "niños". */
+  keywords?: string;
 };
 
 type CategoryData = {
@@ -270,12 +272,14 @@ const categoryData: CategoryData[] = [
       },
       {
         name: 'Fingers de pollo',
+        keywords: 'niños infantil',
         description: 'Tiras de pollo empanado con salsas.',
         price: 11,
         allergens: ['gluten', 'huevo'],
       },
       {
         name: 'Nuggets de pollo',
+        keywords: 'niños infantil',
         description: 'Bocados de pollo empanado.',
         price: 11,
         allergens: ['gluten', 'huevo'],
@@ -453,6 +457,7 @@ const categoryData: CategoryData[] = [
       },
       {
         name: 'Hamburguesa Junior',
+        keywords: 'niños infantil',
         description: 'Hamburguesa sencilla de carne y queso (patatas fritas incluidas).',
         price: 6,
         allergens: ['gluten', 'lacteos'],
@@ -524,6 +529,9 @@ export type Option = { key: string; label: string; /** `null` = precio a consult
 
 export const priceText = (price: number | null) => (price === null ? 'A consultar' : formatPrice(price));
 
+/** Un montadito no se puede leer como bocadillo: "Montadito de calamares". */
+export const optionName = (name: string, label: string) => (label !== 'Montadito' ? name : /^Bocadillo\b/.test(name) ? name.replace('Bocadillo', 'Montadito') : `${name} (montadito)`);
+
 /** Formatos disponibles de un plato (uno, o montadito/bocadillo). */
 export function dishOptions(slug: string, dish: Dish): Option[] {
   const id = `${slug}/${slugify(dish.name)}`;
@@ -544,7 +552,7 @@ export const allergenText = (dish: Dish) => (dish.allergens.length
 
 /** Texto por el que se encuentra un plato: nombre, descripción, categoría y formatos. */
 export function searchText(category: CategoryData, dish: Dish): string {
-  return normalize([dish.name, dish.description, category.name, category.cardName, category.keywords, ...dishOptions(category.slug, dish).map((o) => o.label)].filter(Boolean).join(' '));
+  return normalize([dish.name, dish.description, dish.keywords, category.name, category.cardName, category.keywords, ...dishOptions(category.slug, dish).map((o) => o.label)].filter(Boolean).join(' '));
 }
 
 /** Todos los precios (numéricos) de un plato. */

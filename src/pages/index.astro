@@ -68,13 +68,13 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
 
 
   <section id="menu-del-dia" class="hojas hojas-b !bg-sage-light" aria-labelledby="t-menu">
-    <div class="wrap grid md:grid-cols-[2fr_1fr]">
+    <div class="wrap grid grid-cols-1 md:grid-cols-[2fr_1fr]">
       <div class="pt-7 pb-6 md:py-14 md:pr-12">
         <DailyMenu />
       </div>
       <div class="flex items-center gap-5 border-t border-olive/20 py-6 md:-mt-10 md:flex-col md:items-start md:justify-end md:border-t-0 md:py-0 md:pb-12">
         <Plate slug="postre" size={200} class="w-[110px] shrink-0 md:w-[200px]" />
-        <div><h3 class="font-serif text-[1.75rem] leading-tight">Flan casero</h3><p class="mt-1">Con nata y caramelo. Según disponibilidad.</p></div>
+        <div><h3 class="font-serif text-[1.75rem] leading-tight">Flan casero</h3><p class="mt-1">Con nata y caramelo. Según disponibilidad.</p><p class="mt-1 text-sm text-gris">Consulta alérgenos con el personal.</p></div>
       </div>
     </div>
   </section>
@@ -127,10 +127,10 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
 
 
   <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js hojas hojas-b mt-14 overflow-hidden sm:mt-16" aria-labelledby="t-mazo">
-    <div class="wrap grid items-center gap-6 pt-10 pb-5 md:grid-cols-[3fr_2fr]">
+    <div class="wrap grid grid-cols-1 items-center gap-6 pt-10 pb-5 md:grid-cols-[3fr_2fr]">
       <div>
         <h2 id="t-mazo" class="title-xl max-sm:text-[min(2.25rem,9.4vw)]">¿No sabes qué pedir?</h2>
-        <p class="mt-3 max-w-md text-lg leading-snug md:text-xl">A la derecha, me apetece y se apunta en tu lista. A la izquierda, paso.</p>
+        <p class="mt-3 max-w-md text-lg leading-snug md:text-xl">Desliza a la derecha si te apetece y se apunta en tu lista. A la izquierda, si no.</p>
         <p class="mt-2 flex flex-wrap items-center gap-x-3 text-[0.9375rem]">
           <span data-filter-on hidden>Sin platos que declaren <strong data-filter-names></strong>. Confírmalo antes de pedir.</span>
           <button type="button" data-open-sheet="hoja-filtro" class="boton-filtro link min-h-11"><span>Ocultar alérgenos</span><span>Cambiar filtro</span></button>
@@ -151,8 +151,8 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
   {byPhone && (
     <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap pb-14 sm:pb-16" aria-labelledby="t-enc">
       <Plate slug="encargos" size={220} class="gira shrink-0 max-md:mx-auto max-md:w-[70vw] md:w-[220px]" />
-      <div class="min-w-0 flex-1 basis-full md:basis-40"><h2 id="t-enc" class="title">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p></div>
-      <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
+      <div class="min-w-0 flex-1 basis-full md:basis-40"><h2 id="t-enc" class="title">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p><p class="mt-2 text-sm text-gris">Alérgenos: consúltalos al hacer el encargo.</p></div>
+      <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" /><span>Llamar para encargar<span class="num hidden md:inline"> · {business.phoneDisplay}</span></span></a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
     </section>
   )}
 
@@ -164,7 +164,7 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
         <h2 id="t-ven" class="title">Ven a vernos</h2>
         <address class="mt-3 text-lg leading-snug">{address.street}<br />{address.postalCode} {address.locality}, {address.region}</address>
         <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-olive mt-5"><Icon name="pin" />Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
-        <p class="mt-4 leading-snug">Para reservar, también para grupos, llámanos y dinos día, hora y cuántos sois.<br /><a href={business.phoneHref} class="link num inline-flex min-h-11 items-center">{business.phoneDisplay}</a></p>
+        <p class="mt-4 leading-snug">¿Quieres reservar? Llámanos y dinos día, hora y cuántos sois.<br /><a href={business.phoneHref} class="link num inline-flex min-h-11 items-center">{business.phoneDisplay}</a></p>
       </div>
     </div>
     <div><h3 class="text-lg font-bold">Horario</h3><HoursList class="mt-1 text-lg" /></div>

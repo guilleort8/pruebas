@@ -44,7 +44,7 @@
   @keyframes asoma { 40% { transform: translateX(-4.5rem); } }
 }
 @media (min-width: 768px) { .pie-rueda { display: none; } }
-@media (scripting: none) { .avance { display: none; } .rueda-caja [data-item] { opacity: 1; scale: 1; } }
+html:not(.js) .avance { display: none; } html:not(.js) .rueda-caja [data-item] { opacity: 1; scale: 1; }
 
 @media (max-width: 24.3rem) { #t-cat { font-size: 1.6rem; } }
 
@@ -67,6 +67,7 @@
 }
 
 /* ---- Reseñas ---- */
+@supports not (overflow: clip) { #resenas { overflow: hidden; } }
 .resenas { display: grid; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; }
 .resenas > * { grid-area: 1 / 1; min-height: 11rem; visibility: hidden; opacity: 0; translate: calc(var(--dir, 1) * 110%); transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, visibility 0.28s; }
 .resenas > [data-sale] { translate: calc(var(--dir, 1) * -110%); }
@@ -77,11 +78,12 @@ html:not(.js) .resenas > * { grid-area: auto; min-height: 0; visibility: visible
 .estrellas span { display: inline-block; }
 [data-ve] .estrellas span { animation: estrella 0.5s calc(0.12s + var(--k) * 0.08s) cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
 @keyframes estrella { from { transform: scale(0) rotate(-90deg); } }
-.punto { display: inline-flex; min-width: 24px; height: 48px; padding: 0 5px; align-items: center; }
+.punto { display: inline-flex; min-width: 34px; height: 48px; justify-content: center; padding: 0 5px; align-items: center; }
 .punto span { display: block; width: 14px; height: 14px; border: 2px solid #3f5235; border-radius: 9px; overflow: hidden; transition: width 0.3s; }
 .punto[aria-current] span { width: 44px; background: linear-gradient(#3f5235, #3f5235) no-repeat left / 100% 100%; }
 [data-pasa] .punto[aria-current] span { animation: llena var(--lee, 6s) linear forwards; }
-@media (prefers-reduced-motion: reduce) { [data-pasa] .punto[aria-current] span { animation-duration: var(--lee, 6s) !important; } }
+[data-espera] .punto[aria-current] span { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .estrellas span { animation: none !important; } [data-pasa] .punto[aria-current] span { animation-duration: var(--lee, 6s) !important; } }
 @keyframes llena { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 .pausa span { width: 14px; height: 16px; border-inline: 5px solid currentColor; }
 .pausa[aria-label^='Pasar'] span { width: 0; height: 0; border-block: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; }

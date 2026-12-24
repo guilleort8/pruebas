@@ -16,7 +16,7 @@ export function initScenes() {
     burger: (el) => {
       const view = innerHeight - (bar?.offsetHeight ?? 0), r = el.getBoundingClientRect(), art = el.querySelector<HTMLElement>('.burger')!;
       const left = r.bottom + Math.max(0, view - 64 - r.height) * 0.9 - view; // si la sección es más baja que la pantalla, termina ya centrada
-      return 1 - (left - 60) / Math.max(view * 0.4, r.height - art.offsetTop - art.offsetHeight + view * 0.14);
+      return 1 - (left - 80) / Math.max(view * 0.4, r.height - art.offsetTop - art.offsetHeight + view * 0.14);
     },
   };
   const scenes = [...document.querySelectorAll<HTMLElement>('[data-escena]')].map((el) => ({ el, parts: [...el.querySelectorAll<HTMLElement>('.plato, .burger, .capa, .palabra')], to: progress[el.dataset.escena!]!, last: -1, x: -1, v: 0 }));
