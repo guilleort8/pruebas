@@ -36,7 +36,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - Todo lo que se hace deslizando debe poder hacerse también con botones y con teclado.
 - Las escenas de la portada (`src/styles/escenas.css`) solo se mueven si `<html>` tiene la clase `mueve`; sin JavaScript o con "reducir movimiento" la portada debe verse completa y quieta.
 - La hamburguesa que se monta sola (`BurgerScene.astro`) sale de la descripción del plato en `menu.ts`: si cambian sus ingredientes, revisar también el dibujo.
-- El QR de las mesas apunta a `/carta`: esa ruta no puede cambiar y su primera pantalla debe entenderse de un vistazo.
+- El QR de la carta física ya está hecho y apunta a `https://barracu.es/carta`: esa ruta no puede cambiar nunca y su primera pantalla debe entenderse de un vistazo.
 - El filtro de alérgenos es orientativo: los platos sin dato nunca se presentan como seguros.
 - "Mi lista" no es un pedido: se guarda solo en el dispositivo del cliente.
 - Diseño: líneas de carta, no tarjetas; sin fotos de stock, sin "foto pendiente", sin adornos genéricos.
