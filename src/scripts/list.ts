@@ -1,5 +1,4 @@
 /** "Mi lista": se guarda solo en el dispositivo de cada persona. */
-import { business } from '../data/business';
 import { allergenLabels, categories, dishOptions, formatPrice, priceText, type Dish, type Option } from '../data/menu';
 import { allergenNames, hiddenAllergens } from './filter';
 import { announce } from './live';
@@ -128,34 +127,9 @@ export function render() {
   });
   $('[data-list-items]')!.replaceChildren(...[...items].map(([k, q]) => row(k, q)));
   $('[data-list-empty]')!.hidden = n > 0;
-  $('[data-list-foot]')!.hidden = $('[data-list-clear]')!.hidden = n === 0;
+  $('[data-list-foot]')!.hidden = n === 0;
   $('[data-list-total]')!.textContent = formatPrice(total());
   $('[data-list-ask]')!.hidden = !someAsk();
-  $('[data-list-text]')!.hidden = true;
-}
-
-/** El texto que se manda al compartir. */
-function shareText() {
-  const { address, phoneDisplay } = business;
-  return [
-    `¿Vamos a ${business.name}? Esto es lo que he apuntado:`, '',
-    ...[...items].map(([k, q]) => { const e = catalog.get(k)!; return `${q} × ${e.name}${e.label ? ` (${e.label.toLowerCase()})` : ''}: ${e.price === null ? 'a consultar' : formatPrice(e.price * q)}`; }), '',
-    `Total: ${formatPrice(total())}, IVA incluido${someAsk() ? ' (sin lo que está por consultar)' : ''}`,
-    'Es una idea, no un pedido. Si alguien tiene alergia, que lo consulte antes.', '',
-    `${address.street}, ${address.locality}`, `Tel. ${phoneDisplay}`,
-    `Carta: ${new URL($<HTMLAnchorElement>('[data-carta-url]')!.getAttribute('href')!, location.href).href}`,
-  ].join('\n');
-}
-
-/** Hoja limpia para imprimir la lista (el panel no sirve: se repetiría en cada página). */
-function fillPrint() {
-  const rows = [...items].map(([k, q]) => {
-    const e = catalog.get(k)!, tr = document.createElement('tr');
-    for (const t of [String(q), `${e.name}${e.label ? ` (${e.label.toLowerCase()})` : ''}`, priceText(e.price), e.price === null ? '' : formatPrice(e.price * q)]) tr.append(Object.assign(document.createElement('td'), { textContent: t }));
-    return tr;
-  });
-  $('[data-print-rows]')!.replaceChildren(...rows);
-  $('[data-print-total]')!.textContent = `Total: ${formatPrice(total())}, IVA incluido${someAsk() ? ' (sin lo que está por consultar)' : ''}`;
 }
 
 export function initList(openSheet: (id: string) => void) {
@@ -190,32 +164,11 @@ export function initList(openSheet: (id: string) => void) {
   $('[data-list-clear]')!.onclick = () => {
     const before = [...items];
     items.clear(); save();
-    toast('Lista vacía', 'Deshacer', () => {
+    toast('Lista borrada', 'Deshacer', () => {
       const now = items;
       items = new Map(before);
       now.forEach((q, k) => items.set(k, (items.get(k) ?? 0) + q)); // conserva lo apuntado mientras tanto
       save(); $('[data-list-clear]')!.focus();
     }, true);
   };
-  $('[data-list-share]')!.onclick = async () => {
-    const text = shareText();
-    try {
-      if (navigator.share) return await navigator.share({ text });
-      await navigator.clipboard.writeText(text);
-      toast('Lista copiada. Ya puedes pegarla en un mensaje');
-    } catch (err) {
-      if ((err as Error).name === 'AbortError') return; // la persona ha cancelado
-      const box = $<HTMLTextAreaElement>('[data-list-text]')!; // sin permiso para copiar: que lo copie a mano
-      box.hidden = false; box.value = text; box.focus(); box.select();
-      toast('Copia el texto de la lista');
-    }
-  };
-  // Imprimir: con Mi lista abierta sale la lista; si no, la carta
-  addEventListener('beforeprint', () => {
-    const on = !!$<HTMLDialogElement>('#hoja-lista')?.open && count() > 0;
-    if (on) fillPrint();
-    document.documentElement.classList.toggle('imprime-lista', on);
-  });
-  addEventListener('afterprint', () => document.documentElement.classList.remove('imprime-lista'));
-  $('[data-list-print]')!.onclick = () => print();
 }

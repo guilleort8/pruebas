@@ -183,7 +183,7 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   @page { margin: 14mm; }
   body { display: block; background: #fff; color: #000; font-size: 10pt; padding: 0; min-height: 0; }
   header.cabecera, footer, .barra-movil, .selector, .aviso, dialog, form, .btn, [data-sort], [data-filter-note] button, .panel nav, nav, .pick .mas, .pick [data-sub], [data-deck], .panel .plato, section .plato { display: none !important; }
-  .solo-papel:not([data-print-list]) { display: block; margin-bottom: 6mm; }
+  .solo-papel { display: block; margin-bottom: 6mm; }
   .wrap { max-width: none; padding: 0; }
   .lg\:grid { display: block !important; }
   [data-section], .panel > ul { break-inside: auto; }
@@ -200,10 +200,10 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   .pick, .pick.puesto { overflow: visible; border: 0; background: none; color: #000; min-width: 0; min-height: 0; }
   .pick button { min-height: 0; padding: 0 !important; }
   .text-gris { color: #333 !important; }
-  .imprime-lista body > *:not([data-print-list]) { display: none !important; }
-  .imprime-lista [data-print-list] { display: block; font-size: 11pt; }
-  [data-print-list] table { width: 100%; border-collapse: collapse; margin: 5mm 0; }
-  [data-print-list] :is(td, th) { border-bottom: 1px solid #999; padding: 1.2mm 1mm; text-align: left; }
-  [data-print-list] :is(td, th):nth-child(n + 3) { text-align: right; white-space: nowrap; }
-  [data-print-list] tr { break-inside: avoid; }
+}
+
+/* Menú del día en móviles bajitos: más junto, para verlo entero */
+@media (max-width: 767.98px) and (max-height: 45rem) {
+  :is([data-daily], [data-daily-example]) li { padding-block: 0.15rem; }
+  :is([data-daily], [data-daily-example]) .grid { margin-top: 0.4rem; row-gap: 0.6rem; }
 }
