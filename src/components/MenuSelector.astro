@@ -4,7 +4,7 @@
  * índice visual, buscador y filtro de alérgenos.
  * En /carta las pestañas saltan a la sección; en una categoría, cambian de página.
  */
-import { dishPlateUrl } from '../data/images';
+import { dishPlate } from '../data/images';
 import { categories, dishCountLabel, slugify, totalDishes } from '../data/menu';
 import { url } from '../lib/url';
 import FilterSheet from './FilterSheet.astro';
@@ -15,7 +15,7 @@ interface Props { current?: string }
 const { current } = Astro.props;
 const href = (slug: string) => (current ? url(`/${slug}`) : `#${slug}`);
 const base = url('/').replace(/\/$/, '');
-const plates = Object.fromEntries(categories.flatMap((c) => c.dishes.map((d) => { const key = `${c.slug}/${slugify(d.name)}`; return [key, dishPlateUrl(key)]; })));
+const plates = Object.fromEntries(await Promise.all(categories.flatMap((c) => c.dishes.map(async (d) => { const key = `${c.slug}/${slugify(d.name)}`; return [key, await dishPlate(key, 160)] as const; }))));
 ---
 <div class="selector sticky top-0 z-20 -mx-4 border-b border-ink/10 bg-cream sm:-mx-6 lg:top-4 lg:mx-0 lg:border-0 lg:self-start">
   <div class="flex items-center lg:block">

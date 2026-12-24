@@ -19,10 +19,10 @@ const longDate = (d: string) => new Intl.DateTimeFormat('es-ES', { weekday: 'lon
   })}
 </dl>
 {specialDays.length > 0 && (
-  <ul class="num mt-3 border-l-4 border-yema pl-3 text-[0.9375rem]">
+  <ul class="num mt-3 border-l-4 border-sage pl-3 text-[0.9375rem]">
     {specialDays.map((d) => <li data-special={d.date}><strong>{longDate(d.date)}</strong>{d.note && ` (${d.note})`}: {text(d.hours).toLowerCase()}</li>)}
   </ul>
 )}
 <style>
-  dl :global([data-today]) { font-weight: 700; box-shadow: inset 4px 0 0 #f2b233; padding-left: 0.85rem; }
+  dl :global([data-today]) { font-weight: 700; box-shadow: inset 4px 0 0 #a3b88c; padding-left: 0.85rem; }
 </style>

@@ -28,7 +28,7 @@ const crumbs = [{ name: 'Inicio', path: '/' }, { name: 'Carta', path: '/carta' }
     </nav>
     <div class="lg:mt-3 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-14">
       <MenuSelector current={c.slug} />
-      <article class="panel min-h-[70vh] min-w-0 touch-pan-y touch-pinch-zoom bg-cream pt-6 lg:pt-0" data-pager={index} data-prev={prev && url(`/${prev.slug}`)} data-prev-name={prev?.cardName} data-next-name={next?.cardName} data-next={next && url(`/${next.slug}`)}>
+      <article class="panel min-h-[70vh] min-w-0 touch-pan-y touch-pinch-zoom pt-6 lg:pt-0" data-pager={index} data-prev={prev && url(`/${prev.slug}`)} data-prev-name={prev?.cardName} data-next-name={next?.cardName} data-next={next && url(`/${next.slug}`)}>
         <header class="flex items-center gap-4 border-b-2 border-ink pb-4">
           <div class="min-w-0 flex-1">
             <p class="num mb-1 text-sm text-gris md:hidden">{index + 1} de {categories.length}<span class="solo-js"> · desliza para cambiar</span></p>

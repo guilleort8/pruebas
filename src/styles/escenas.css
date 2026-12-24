@@ -3,7 +3,7 @@
 :root { --tapa: 4rem; }
 @media (max-width: 767.98px) { :root { --tapa: 3rem; } html { scroll-padding-top: 3rem; } }
 
-.indice { position: sticky; top: 0; z-index: 25; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #faf8f2; border-bottom: 1px solid rgb(26 26 26 / 0.1); padding-inline: 0.25rem; }
+.indice { position: sticky; top: 0; z-index: 25; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #fdfefb; border-bottom: 1px solid rgb(26 26 26 / 0.1); padding-inline: 0.25rem; }
 .indice a { scroll-margin-top: -3.1rem; }
 .indice::-webkit-scrollbar { display: none; }
 @media (min-width: 768px) { .indice { display: none; } }
@@ -14,7 +14,7 @@
 @media (min-width: 768px) { .mueve .escena > .fijo-rueda { position: relative; top: 0; height: auto; } }
 @media (min-width: 1024px) { .mueve .escena > .fijo-portada { position: relative; top: 0; height: auto; } }
 
-/* ---- 1. Bienvenida: el mantel sube, los platos se apartan y uno crece hasta ser el menú del día ---- */
+/* ---- 1. Bienvenida: las hojas suben, los platos se apartan y uno crece hasta ser el menú del día ---- */
 .fijo-portada { --p: 0; }
 .disco, .disco-borde { display: none; }
 @media (max-width: 1023.98px) {
@@ -23,11 +23,11 @@
   .mueve .fijo-portada > :first-child { opacity: calc(1 - var(--a) * 1.7); transform: translateY(calc(var(--a) * -5rem)); }
   .mueve .fijo-portada:has(> :first-child :focus-visible) { --a: 0; --b: 0; }
   .mueve .fijo-portada > :first-child:has(:focus-visible) { position: relative; z-index: 1; }
-  .mueve .fijo-portada .mantel { height: 100lvh; transform: translateY(calc(var(--a) * var(--sube, -24rem))); }
-  .mueve .fijo-portada .mantel .plato { transform: translate(calc(var(--b) * var(--dx)), calc(var(--a) * var(--dy) + var(--b) * var(--ey, 0svh))) rotate(calc(var(--p) * 200deg)) scale(calc(1 + var(--b) * 0.7)); }
-  .mueve .disco, .mueve .disco-borde { display: block; position: absolute; inset: 0; background: #3f5235; clip-path: circle(var(--r) at 50% var(--y)); }
-  .mueve .disco-borde { background: #fffdf7; clip-path: circle(calc(var(--r) + min(var(--b) * 9, 1) * 14px) at 50% var(--y)); }
-  .mueve .disco { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: calc(42svh - 7rem); color: #fff; text-align: center; }
+  .mueve .fijo-portada .hojas { height: 100lvh; transform: translateY(calc(var(--a) * var(--sube, -24rem))); }
+  .mueve .fijo-portada .hojas .plato { transform: translate(calc(var(--b) * var(--dx)), calc(var(--a) * var(--dy) + var(--b) * var(--ey, 0svh))) rotate(calc(var(--p) * 24deg)) scale(calc(1 + var(--b) * 0.7)); }
+  .mueve .disco, .mueve .disco-borde { display: block; position: absolute; inset: 0; background-color: #e3ebd8; clip-path: circle(var(--r) at 50% var(--y)); }
+  .mueve .disco-borde { background: #fff; clip-path: circle(calc(var(--r) + min(var(--b) * 9, 1) * 14px) at 50% var(--y)); }
+  .mueve .disco { background: #e3ebd8 url('../assets/hojas/ti.webp') left top / 34vw auto no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: calc(42svh - 7rem); color: #1a1a1a; text-align: center; }
   .mueve .disco > * { opacity: var(--c); transform: scale(calc(0.42 + var(--b) * 0.58)); }
   .mueve #menu-del-dia { margin-top: calc(-1 * (100lvh - var(--tapa) - 42svh - 2.75rem)); scroll-margin-top: calc(42svh + 2.75rem); position: relative; z-index: 2; text-align: center; }
   .mueve #menu-del-dia > div > :first-child { padding-top: 0; }
@@ -41,11 +41,11 @@
 /* ---- 2. Categorías: el dedo baja y los platos ruedan de lado ---- */
 @media (max-width: 767.98px) {
   .mueve .escena-rueda { height: calc(100lvh - var(--tapa) + var(--n) * 50vw); }
-  .mueve .fijo-rueda { --p: 0; display: flex; flex-direction: column; background: var(--fondo, #faf8f2); transition: background-color 0.45s; padding-bottom: calc(var(--barra) + 100lvh - 100svh); touch-action: pan-y pinch-zoom; }
+  .mueve .fijo-rueda { --p: 0; display: flex; flex-direction: column; background: var(--fondo, #fdfefb); transition: background-color 0.45s; padding-bottom: calc(var(--barra) + 100lvh - 100svh); touch-action: pan-y pinch-zoom; }
   .mueve .fijo-rueda [data-rueda] { flex: 1; min-height: 0; margin: 0; gap: 0; overflow: visible; padding: 0 11vw; align-items: center; transform: translateX(calc(var(--q, 0) * var(--n) * -78vw)); }
   .mueve .fijo-rueda [data-item] { width: 78vw; text-align: center; opacity: 0.45; scale: 0.8; transition: opacity 0.3s, scale 0.3s; }
   .mueve .fijo-rueda [data-activo] { opacity: 1; scale: 1; }
-  .mueve .fijo-rueda [data-item] img { width: min(66vw, 40svh); margin-inline: auto; transform: rotate(calc(var(--q, 0) * var(--n) * 90deg)); }
+  .mueve .fijo-rueda [data-item] img { width: min(66vw, 40svh); margin-inline: auto; }
   .mueve .fijo-rueda [data-item] .nombre { font: 2.5rem/1.02 'DM Serif Display', serif; margin-top: 1rem; padding: 0; }
   .mueve .fijo-rueda [data-item] .desde { font-size: 1.15rem; color: #1a1a1a; padding: 0; margin-top: 0.35rem; }
   .avance { display: none; }
@@ -59,7 +59,7 @@
 .burger-caja { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; padding-block: 2.5rem; }
 .burger { display: block; width: min(76vw, 20rem); margin-inline: auto; overflow: visible; }
 .capa { --t: clamp(0, (var(--p) - var(--s)) * 11, 1); transform: translateY(calc((1 - var(--t)) * (1 - var(--t)) * -70vh)); opacity: min(1, var(--t) * 5); }
-.palabra { --t: clamp(0, (var(--p) - var(--s)) * 11, 1); opacity: calc(0.85 + var(--t) * 0.15); background: linear-gradient(#f2b233, #f2b233) no-repeat 0 100% / calc(var(--t) * 100%) 3px; }
+.palabra { --t: clamp(0, (var(--p) - var(--s)) * 11, 1); opacity: calc(0.85 + var(--t) * 0.15); background: linear-gradient(#8fae6b, #8fae6b) no-repeat 0 100% / calc(var(--t) * 100%) 3px; }
 .mueve .escena-burger { height: calc(100lvh - var(--tapa) + 95svh); }
 .mueve .burger-caja { transform: translateY(calc((1 - var(--p)) * -13svh)); height: 100%; padding-block: 0.75rem calc(var(--barra) + 100lvh - 100svh + 1rem); }
 .mueve .burger { flex: 0 1 auto; min-height: 0; width: auto; height: 46svh; max-width: 100%; }
@@ -75,13 +75,13 @@
 .resenas > * { grid-area: 1 / 1; min-height: 11rem; visibility: hidden; opacity: 0; translate: calc(var(--dir, 1) * 40%); transition: translate 0.2s ease-in, opacity 0.15s, visibility 0.2s; }
 .resenas > [data-sale] { translate: calc(var(--dir, 1) * -40%); }
 .resenas > [data-ve] { transition: translate 0.45s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s 0.15s, visibility 0s 0.15s; visibility: visible; opacity: 1; translate: 0; }
-.estrellas { font-size: 2.75rem; line-height: 1; letter-spacing: 0.08em; color: #f2b233; }
+.estrellas { font-size: 2.75rem; line-height: 1; letter-spacing: 0.08em; color: #d79a1e; }
 .estrellas span { display: inline-block; }
 [data-ve] .estrellas span { animation: estrella 0.5s calc(0.12s + var(--k) * 0.08s) cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
 @keyframes estrella { from { transform: scale(0) rotate(-90deg); } }
 .punto { display: inline-flex; min-width: 24px; height: 48px; padding: 0 5px; align-items: center; }
-.punto span { display: block; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 9px; overflow: hidden; transition: width 0.3s; }
-.punto[aria-current] span { width: 44px; background: linear-gradient(#fff, #fff) no-repeat left / 100% 100%; }
+.punto span { display: block; width: 14px; height: 14px; border: 2px solid #3f5235; border-radius: 9px; overflow: hidden; transition: width 0.3s; }
+.punto[aria-current] span { width: 44px; background: linear-gradient(#3f5235, #3f5235) no-repeat left / 100% 100%; }
 [data-pasa] .punto[aria-current] span { animation: llena var(--lee, 6s) linear forwards; }
 @media (prefers-reduced-motion: reduce) { [data-pasa] .punto[aria-current] span { animation-duration: var(--lee, 6s) !important; } }
 @keyframes llena { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
@@ -94,7 +94,7 @@
     #menu-del-dia [data-daily] li { animation: entra linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     .gira { animation: gira linear both; animation-timeline: view(); }
     @keyframes entra { from { translate: -2.5rem 0; opacity: 0.2; } }
-    @keyframes gira { from { rotate: -120deg; } to { rotate: 60deg; } }
+    @keyframes gira { from { rotate: -14deg; } to { rotate: 10deg; } }
   }
 }
 

@@ -18,7 +18,7 @@ const map = `https://www.google.com/maps?q=${encodeURIComponent(`${business.name
     <div class="mt-8 grid gap-10 md:grid-cols-2 md:gap-16">
       <div>
         <h2 class="text-lg font-bold">Reservas y encargos</h2>
-        <a href={business.phoneHref} class="num inline-flex min-h-14 items-center gap-3 font-serif text-4xl underline decoration-tomate decoration-[3px] underline-offset-8">{business.phoneDisplay}</a>
+        <a href={business.phoneHref} class="num inline-flex min-h-14 items-center gap-3 font-serif text-4xl underline decoration-sage decoration-[3px] underline-offset-8">{business.phoneDisplay}</a>
         <p class="mt-2 max-w-sm">Para grupos y encargos, llámanos y dinos día, hora y cuántos sois.</p>
         <p class="mt-2"><a href={`mailto:${business.email}`} class="link inline-flex min-h-11 items-center [overflow-wrap:anywhere]">{business.email}</a></p>
         {business.whatsapp && <p><a href={`https://wa.me/${business.whatsapp}`} target="_blank" rel="noopener noreferrer" class="link inline-flex min-h-11 items-center">WhatsApp</a></p>}
@@ -30,7 +30,7 @@ const map = `https://www.google.com/maps?q=${encodeURIComponent(`${business.name
       <div><h2 class="text-lg font-bold">Horario</h2><HoursList class="mt-1 text-lg" /></div>
     </div>
   </div>
-  <section class="mantel relative mt-12 flex min-h-64 items-center justify-center overflow-hidden px-4 py-10 sm:min-h-80" data-map={map} aria-labelledby="t-mapa">
+  <section class="hojas relative mt-12 flex min-h-64 items-center justify-center overflow-hidden px-4 py-10 sm:min-h-80" data-map={map} aria-labelledby="t-mapa">
     <div class="cartel">
       <h2 id="t-mapa" class="font-serif text-[1.75rem] leading-tight sm:text-[2.5rem]">Esquina Vivero<br />con Pensamientos</h2>
       <div class="mt-5 flex flex-wrap justify-center gap-3">

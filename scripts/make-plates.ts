@@ -256,17 +256,27 @@ const text = (f: any, str: string, x: number, y: number, size: number, fill: str
 };
 
 // Icono de la pestaña del navegador
-const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#FAF8F2"/>${text(serif, 'B', 32, 48, 47, C.oliva)}</svg>`;
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#EEF3E6"/>${text(serif, 'B', 32, 48, 47, C.oliva)}</svg>`;
 writeFileSync('public/favicon.svg', icon);
 await sharp(Buffer.from(icon), { density: 288 }).resize(48, 48).png().toFile('public/favicon-48.png');
 await sharp(Buffer.from(icon.replace(' rx="14"', '')), { density: 600 }).resize(180, 180).png().toFile('public/apple-touch-icon.png');
 
-// Imagen para compartir (1200×630): mantel, platos a los lados y el nombre en el centro (aguanta un recorte cuadrado)
+// Imagen para compartir (1200×630): hojas de la carta, platos a los lados y el nombre en el centro (aguanta un recorte cuadrado)
 const put = (slug: string, x: number, y: number, s: number, rot = 0) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(${rot} 200 200)">${bodies[slug]}</g>`;
-const checks = Array.from({ length: 11 }, (_, i) => `<rect x="${i * 112}" width="56" height="630" fill="${C.oliva}" opacity=".42"/>`).join('') + Array.from({ length: 6 }, (_, i) => `<rect y="${i * 112}" width="1200" height="56" fill="${C.oliva}" opacity=".42"/>`).join('');
-const og = svg(`<rect width="1200" height="630" fill="#FBFAF4"/>${checks}` + put('productos-del-mar', -90, -70, 1) + put('huevos-rotos', -40, 300, 0.95) + put('ensaladas', 900, -90, 0.95) + put('hamburguesas/hamburguesa-barracu', 850, 270, 1) +
-  `<rect x="305" y="180" width="590" height="270" rx="22" fill="#FAF8F2" stroke="#1A1A1A" stroke-width="4"/>` + text(serif, 'Barracu', 600, 335, 150, C.oliva) + text(sans, 'Cocina casera en Fuenlabrada', 600, 402, 37, '#1A1A1A'), 1200, 630);
-await sharp(Buffer.from(og)).png({ palette: true }).toFile('src/assets/img/og.png');
+/** Pega una imagen aunque se salga por los bordes. */
+const layer = async (file: string, w: number, x: number, y: number) => {
+  const { data, info } = await sharp(file).resize(w).toBuffer({ resolveWithObject: true });
+  const left = Math.max(0, -x), top = Math.max(0, -y);
+  const input = await sharp(data).extract({ left, top, width: Math.min(info.width - left, 1200 - Math.max(0, x)), height: Math.min(info.height - top, 630 - Math.max(0, y)) }).toBuffer();
+  return { input, left: Math.max(0, x), top: Math.max(0, y) };
+};
+const leaf_ = (name: string, w: number, x: number, y: number) => layer(`src/assets/hojas/${name}.webp`, w, x, y);
+const dish_ = (name: string, w: number, x: number, y: number) => layer(`src/assets/fotos/${name}.webp`, w, x, y);
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#EEF3E6' } }).composite(await Promise.all([
+  leaf_('td', 420, 560, 0), leaf_('ti', 230, 250, 0), leaf_('bi', 260, 270, 210), leaf_('bd', 330, 600, 105),
+  dish_('productos-del-mar--fritura-de-pescado', 400, -90, -70), dish_('huevos-rotos--huevos-rotos', 380, -40, 300), dish_('ensaladas--ensalada-barracu', 380, 900, -90), dish_('hamburguesas--hamburguesa-barracu', 400, 850, 270),
+  { input: Buffer.from(svg(text(serif, 'Barracu', 600, 335, 150, C.oliva) + text(sans, 'Cocina casera en Fuenlabrada', 600, 402, 37, '#1A1A1A'), 1200, 630)), left: 0, top: 0 },
+])).png({ palette: true }).toFile('src/assets/img/og.png');
 
 if (process.argv[2]) {
   const names = Object.keys(bodies), cols = 10, rows = Math.ceil(names.length / cols);

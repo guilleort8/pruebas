@@ -23,11 +23,11 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
 
 - **Menú del día**: di «menú de mañana: de primero…, de segundo…». Se guarda en `src/data/menu-del-dia.json` y aparece solo el día que toca.
 - **Festivos y vacaciones**: di qué días cerráis o cambiáis el horario y la web lo avisará sola (se guardan en `specialDays`, en `src/data/business.ts`).
-- **Platos nuevos**: cada plato lleva su propio dibujo; al añadir uno hay que dibujarlo también (`npm run platos`).
+- **Platos nuevos**: cada plato lleva su foto en el plato blanco común; si no hay foto, se dibuja (`npm run platos`).
 
 ## 3. Cómo cambiar las fotos y el PDF de la carta
 
-- **Fotos:** deja las fotos nuevas en la carpeta `src/assets/img/` (da igual el nombre) y dile a Claude Code, por ejemplo: «He dejado fotos nuevas en la carpeta de imágenes: usa `calamares.jpg` para Productos del mar y `flan.jpg` para el postre».
+- **Fotos:** envía a Claude Code la foto del plato, hecha desde arriba y con luz, y dile de qué plato es. Se recorta, se pone en el mismo plato blanco que las demás y sustituye a la anterior.
 - **Logo:** igual: deja el archivo del logo en esa carpeta y pide «pon este logo en la cabecera».
 - **PDF de la carta:** deja el archivo con el nombre `carta-barracu.pdf` en la carpeta `public/` y dile «he subido el PDF de la carta, publícalo». El botón «Descargar la carta (PDF)» aparece solo cuando el archivo existe.
 
@@ -47,7 +47,7 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
 - Festivos y vacaciones del restaurante.
 - Confirmar los alérgenos de morcilla, bravas, oreja, lacón, chopitos y cazón: no coinciden entre platos parecidos.
 
-- [ ] **Fotos reales**: portada, una por categoría (11), flan y 6 de la galería. Mientras tanto se ven dibujos propios; cada foto sustituye a su dibujo y la galería aparece sola.
+- [ ] **Fotos que faltan** (ahora se ve su dibujo): sepia, boquerones fritos, gambón, patatas alioli, morcilla, nuggets, revuelto de morcilla, queso curado, bocadillo de beicon, tostajo matrimonio y hamburguesa Junior.
 - [ ] **Logo** en imagen (ahora el nombre va en texto).
 - [x] **PDF de la carta** (`public/carta-barracu.pdf`): es la carta de mayo. Si cambian los precios hay que sustituirlo.
 - [ ] **Validar los alérgenos** de todos los platos con el restaurante.

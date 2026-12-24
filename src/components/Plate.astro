@@ -1,13 +1,7 @@
 ---
-/** Plato visto desde arriba: la foto real si existe; si no, el dibujo. Decorativo salvo que lleve alt. */
-import { Image } from 'astro:assets';
-import { photos, plateUrl } from '../data/images';
+/** Plato visto desde arriba: la foto real si existe; si no, el dibujo. Es decorativo: el nombre va siempre al lado. */
+import { categoryPlate } from '../data/images';
 interface Props { slug: string; size: number; class?: string; eager?: boolean; style?: string }
 const { slug, size, class: cls = '', eager = false, style } = Astro.props;
-const photo = photos[slug];
 ---
-{photo ? (
-  <Image src={photo.src} alt={photo.alt} style={style} width={size * 2} height={size * 2} loading={eager ? 'eager' : 'lazy'} class:list={['plato aspect-square rounded-full object-cover', cls]} />
-) : (
-  <img src={plateUrl(slug)} alt="" style={style} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable="false" class:list={['plato', cls]} />
-)}
+<img src={await categoryPlate(slug, size * 2)} alt="" style={style} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable="false" class:list={['plato', cls]} />

@@ -7,7 +7,7 @@ const five = reviews.filter((r) => r.rating === 5);
 const withText = five.filter((r) => r.text);
 const list = withText.length ? withText : five;
 ---
-<section id="resenas" class="on-dark overflow-clip bg-olive py-14 text-white sm:py-20" aria-labelledby="t-res">
+<section id="resenas" class="hojas overflow-clip py-14 sm:py-20" aria-labelledby="t-res">
   <div data-resenas style={`--lee:${withText.length ? 11 : 6}s`} class="wrap text-center" role="group" aria-roledescription="carrusel" aria-labelledby="t-res">
     <h2 id="t-res" class="title">Nos han puesto cinco estrellas</h2>
     <div data-pista class="resenas mt-6">

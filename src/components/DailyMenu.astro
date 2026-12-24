@@ -14,26 +14,26 @@ const menus = parseDailyMenus(file).filter((m) => m.fecha >= today);
 {showTitle && <h2 id="t-menu" class="title-xl">Menú del día</h2>}
 {menus.map((m) => (
   <div data-daily={m.fecha} data-price={formatPrice(m.precio)} hidden>
-    <p class="mt-2 flex flex-wrap items-baseline gap-x-5 text-xl"><span><span data-daily-next hidden>Próximo menú · </span>{longDate(m.fecha)}</span><strong class="precio-dia num font-serif text-[2.25rem] leading-tight font-normal text-yema">{formatPrice(m.precio)}</strong></p>
+    <p class="mt-2 flex flex-wrap items-baseline gap-x-5 text-xl"><span><span data-daily-next hidden>Próximo menú · </span>{longDate(m.fecha)}</span><strong class="precio-dia num font-serif text-[2.25rem] leading-tight font-normal text-olive">{formatPrice(m.precio)}</strong></p>
     <div class="mt-5 grid gap-x-10 gap-y-7 sm:grid-cols-2">
       {([['Primeros', m.primeros], ['Segundos', m.segundos]] as const).map(([title, dishes]) => (
         <div>
-          <h3 class="border-b-2 border-white/70 pb-1.5 font-serif text-[1.75rem] leading-tight">{title}</h3>
+          <h3 class="border-b-2 border-olive/60 pb-1.5 font-serif text-[1.75rem] leading-tight">{title}</h3>
           <ul>
             {dishes.map((d) => (
-              <li class="border-b border-white/20 py-2.5 text-lg leading-snug">{d.nombre}{d.alergenos.length > 0 && <span class="block text-sm text-white/85">Alérgenos: {d.alergenos.map((a) => allergenLabels[a].toLowerCase()).join(', ')}</span>}</li>
+              <li class="border-b border-olive/20 py-2.5 text-lg leading-snug">{d.nombre}{d.alergenos.length > 0 && <span class="block text-sm text-gris">Alérgenos: {d.alergenos.map((a) => allergenLabels[a].toLowerCase()).join(', ')}</span>}</li>
             ))}
           </ul>
         </div>
       ))}
     </div>
     <p class="mt-6 text-xl font-bold">{m.incluye}</p>
-    <p class="mt-1 text-sm text-white/85">Si tienes alguna alergia o intolerancia, consúltanos antes de pedir.</p>
+    <p class="mt-1 text-sm text-gris">Si tienes alguna alergia o intolerancia, consúltanos antes de pedir.</p>
   </div>
 ))}
 <div data-daily-none>
-  <p class="precio-dia mt-2 num font-serif text-[2.25rem] leading-tight text-yema">{formatPrice(file.precio)}</p>
+  <p class="precio-dia mt-2 num font-serif text-[2.25rem] leading-tight text-olive">{formatPrice(file.precio)}</p>
   <p class="mt-1 text-xl font-bold">{file.incluye}</p>
   <p class="mt-3 max-w-md text-lg leading-snug">Los platos de hoy, en nuestro Instagram.</p>
-  <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="btn btn-white mt-5 min-h-14 px-7 text-lg"><Icon name="instagram" />Ver el menú de hoy<span class="sr-only"> en Instagram (se abre en una pestaña nueva)</span></a>
+  <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="btn btn-olive mt-5 min-h-14 px-7 text-lg"><Icon name="instagram" />Ver el menú de hoy<span class="sr-only"> en Instagram (se abre en una pestaña nueva)</span></a>
 </div>

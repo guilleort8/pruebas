@@ -10,7 +10,7 @@ const unused = keys.filter((a) => !used.includes(a)).map((a) => allergenLabels[a
   <SheetHead title="Ocultar alérgenos" id="hoja-fil-t" />
   <div class="hoja-cuerpo">
     <p class="text-gris">Marca lo que no puedes comer y quitamos de la vista los platos que lo declaran.</p>
-    <p class="mt-3 border-l-4 border-yema pl-3 text-[0.9375rem]"><strong>Es una orientación, no una garantía.</strong> Que un plato siga a la vista no quiere decir que sea apto: puede haber trazas o faltar datos. Si tienes alergia, dínoslo siempre antes de pedir.</p>
+    <p class="mt-3 border-l-4 border-sage pl-3 text-[0.9375rem]"><strong>Es una orientación, no una garantía.</strong> Que un plato siga a la vista no quiere decir que sea apto: puede haber trazas o faltar datos. Si tienes alergia, dínoslo siempre antes de pedir.</p>
     <ul class="mt-4 grid grid-cols-2 gap-2">
       {used.map((a) => (
         <li><label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 border-ink/15 bg-white px-3 leading-tight font-bold has-checked:border-tomate has-checked:bg-tomate has-checked:text-white has-focus-visible:outline-3">

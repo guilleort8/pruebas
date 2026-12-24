@@ -13,7 +13,7 @@ import Reviews from '../components/Reviews.astro';
 import daily from '../data/menu-del-dia.json';
 import '../styles/escenas.css';
 import { business } from '../data/business';
-import { dishPlateUrl, gallery } from '../data/images';
+import { dishPlate, gallery } from '../data/images';
 import FilterSheet from '../components/FilterSheet.astro';
 import { allergenLabels, categories, dishOptions, formatPrice, minPrice, slugify, type Dish } from '../data/menu';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -24,12 +24,12 @@ import { url } from '../lib/url';
 const house = categories.flatMap((c) => c.dishes.filter((d) => /Barracu/.test(d.name)).map((dish) => ({ dish, slug: c.slug, option: dishOptions(c.slug, dish)[0]! })));
 const [star, ...others] = [...house].sort((a, b) => Number(b.slug === 'hamburguesas') - Number(a.slug === 'hamburguesas'));
 const key = (slug: string, dish: Dish) => `${slug}/${slugify(dish.name)}`;
-const plates = Object.fromEntries(categories.flatMap((c) => c.dishes.filter((d) => d.price || d.prices).map((d) => [key(c.slug, d), dishPlateUrl(key(c.slug, d))])));
+const plates = Object.fromEntries(await Promise.all(categories.flatMap((c) => c.dishes.filter((d) => d.price || d.prices).map(async (d) => [key(c.slug, d), await dishPlate(key(c.slug, d), 480)] as const))));
 const names = Object.fromEntries(categories.map((c) => [c.slug, c.cardName]));
 const allergens = (d: Dish) => (d.allergens.length ? `Alérgenos: ${d.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal');
 const byPhone = categories.find((c) => c.byPhone);
 /** Fondos de cada categoría al deslizar (todos claros, para leer bien en negro). */
-const tones = ['#FAF8F2', '#CFE0EA', '#DCE8CC', '#F9DFA0', '#F6C9B4', '#E4EADD'];
+const tones = ['#FDFEFB', '#E3EBD8', '#F1F6E9', '#D8E6C6', '#EEF3E6', '#E0EBD6'];
 const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La casa'], ['resenas', 'Reseñas'], ['donde', 'Horario'], ['que-pido', '¿Qué pido?'], ['encargos-inicio', 'Encargos']];
 const { address } = business;
 ---
@@ -53,7 +53,7 @@ const { address } = business;
         <span class="hidden md:inline"><OpenNowBadge /></span>
       </p>
     </div>
-    <div data-mantel class="mantel relative h-72 sm:h-96 lg:h-auto" aria-hidden="true">
+    <div data-mantel class="hojas relative h-72 sm:h-96 lg:h-auto" aria-hidden="true">
      <div class="relative h-72 sm:h-96 lg:absolute lg:inset-0 lg:h-auto">
       <Plate style="--dx:-60vw;--dy:4svh;--ey:-20svh" slug="huevos-rotos" size={300} eager class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
       <Plate style="--dx:55vw;--dy:22svh;--ey:30svh" slug="productos-del-mar" size={320} eager class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
@@ -62,17 +62,17 @@ const { address } = business;
      </div>
     </div>
     <div class="disco-borde" aria-hidden="true"></div>
-    <div class="disco" aria-hidden="true"><div><p class="font-serif text-[2.4rem] leading-none">Menú del día</p><p data-daily-price class="num mt-2 font-serif text-[min(6rem,24vw)] leading-none text-yema">{formatPrice(daily.precio)}</p></div></div>
+    <div class="disco" aria-hidden="true"><div><p class="font-serif text-[2.4rem] leading-none">Menú del día</p><p data-daily-price class="num mt-2 font-serif text-[min(6rem,24vw)] leading-none text-olive">{formatPrice(daily.precio)}</p></div></div>
    </div>
   </section>
 
 
-  <section id="menu-del-dia" class="on-dark bg-olive text-white" aria-labelledby="t-menu">
+  <section id="menu-del-dia" class="hojas hojas-b !bg-sage-light" aria-labelledby="t-menu">
     <div class="wrap grid md:grid-cols-[2fr_1fr]">
       <div class="py-10 md:py-14 md:pr-12">
         <DailyMenu />
       </div>
-      <div class="flex items-center gap-5 border-t border-white/20 py-6 md:-mt-10 md:flex-col md:items-start md:justify-end md:border-t-0 md:py-0 md:pb-12">
+      <div class="flex items-center gap-5 border-t border-olive/20 py-6 md:-mt-10 md:flex-col md:items-start md:justify-end md:border-t-0 md:py-0 md:pb-12">
         <Plate slug="postre" size={200} class="w-[110px] shrink-0 md:w-[200px]" />
         <div><h3 class="font-serif text-[1.75rem] leading-tight">Flan casero</h3><p class="mt-1">Con nata y caramelo. Según disponibilidad.</p></div>
       </div>
@@ -91,7 +91,7 @@ const { address } = business;
         return (
           <li data-item data-fondo={tones[i % tones.length]} class="w-36 sm:w-44">
             <a href={url(`/${c.slug}`)} class="group block">
-              <Plate slug={c.slug} size={176} class="w-full transition-transform duration-300 group-hover:rotate-12" />
+              <Plate slug={c.slug} size={176} class="w-full transition-transform duration-300 group-hover:scale-105" />
               <span class="nombre mt-2 block pl-1 text-lg leading-tight font-bold group-hover:underline">{c.cardName}</span>
               <span class="desde num block pl-1 text-[0.9375rem] text-gris">{from === null ? 'Por teléfono' : `Desde ${formatPrice(from)}`}</span>
             </a>
@@ -126,7 +126,7 @@ const { address } = business;
   <div class="mt-14 sm:mt-16"><Reviews /></div>
 
   <section id="donde" class="wrap grid items-center gap-10 pt-14 sm:pt-16 md:grid-cols-2 md:gap-16" aria-labelledby="t-ven">
-    <div class="mantel -mx-4 flex min-h-72 items-center justify-center px-4 py-10 sm:mx-0 sm:rounded-xl">
+    <div class="hojas -mx-4 flex min-h-72 items-center justify-center px-4 py-10 sm:mx-0 sm:rounded-xl">
       <div class="cartel">
         <h2 id="t-ven" class="title">Ven a vernos</h2>
         <address class="mt-3 text-lg leading-snug">{address.street}<br />{address.postalCode} {address.locality}, {address.region}</address>
@@ -135,7 +135,7 @@ const { address } = business;
     </div>
     <div><h3 class="text-lg font-bold">Horario</h3><HoursList class="mt-1 text-lg" /></div>
   </section>
-  <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js mt-14 overflow-hidden bg-yema sm:mt-24" aria-labelledby="t-mazo">
+  <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js mt-14 hojas hojas-b overflow-hidden sm:mt-24" aria-labelledby="t-mazo">
     <div class="wrap grid items-center gap-6 pt-10 pb-5 md:grid-cols-[3fr_2fr]">
       <div>
         <h2 id="t-mazo" class="title-xl max-sm:text-[min(2.25rem,9.4vw)] md:text-7xl">¿No sabes qué pedir?</h2>
@@ -149,7 +149,7 @@ const { address } = business;
         <div data-deck-stack class="mazo"></div>
         <div data-deck-none hidden class="cartel"><p class="font-serif text-2xl leading-tight">No queda ningún plato que proponerte con esos alérgenos.</p><p class="mt-3">Pregúntanos y vemos qué puedes comer.</p></div>
         <div data-deck-buttons class="mt-5 grid grid-cols-2 gap-3">
-          <button type="button" data-deck-no class="btn btn-white">Paso</button>
+          <button type="button" data-deck-no class="btn btn-line bg-white">Paso</button>
           <button type="button" data-deck-yes class="btn btn-olive">Me apetece</button>
         </div>
         <div class="mt-2 min-h-20 text-center leading-snug"><div data-deck-done hidden><span class="num"></span><br /><button type="button" data-deck-undo class="min-h-11 px-2 font-bold underline underline-offset-4">Deshacer</button><button type="button" data-deck-list data-open-sheet="hoja-lista" class="min-h-11 px-2 font-bold underline underline-offset-4">Ver lista</button></div></div>
@@ -181,20 +181,19 @@ const { address } = business;
 <style is:global>
   .mazo { display: grid; }
   [data-filter-on][hidden] + .boton-filtro span:last-child, [data-filter-on]:not([hidden]) + .boton-filtro span:first-child { display: none; }
-  .carta-mazo { grid-area: 1 / 1; min-height: 24rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; text-align: center; background: #fffdf7; border: 2px solid #1a1a1a; border-radius: 1rem; touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
+  .carta-mazo { grid-area: 1 / 1; min-height: 24rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; text-align: center; background: #fff; border: 1px solid rgb(63 82 53 / 0.3); box-shadow: 0 6px 18px rgb(52 66 40 / 0.14); border-radius: 1rem; touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
   .carta-mazo:has(+ [data-top]) { transform: rotate(3deg); }
   .carta-mazo:has(+ * + [data-top]) { transform: rotate(-4deg); }
   .carta-mazo img { margin: -0.5rem 0; }
-  .carta-mazo img.tabla { width: 230px; height: 230px; max-width: none; margin: -2.6rem 0; }
-  .carta-mazo [data-c] { margin-top: 0.6rem; font-size: 0.9375rem; color: #5c5a52; }
-  .carta-mazo [data-a] { font-size: 0.875rem; line-height: 1.3; color: #5c5a52; margin-top: 0.4rem; }
+  .carta-mazo [data-c] { margin-top: 0.6rem; font-size: 0.9375rem; color: #52584b; }
+  .carta-mazo [data-a] { font-size: 0.875rem; line-height: 1.3; color: #52584b; margin-top: 0.4rem; }
   .carta-mazo p:empty { display: none; }
   .carta-mazo [data-n] { font: 1.65rem/1.08 'DM Serif Display', serif; margin-top: 0.3rem; text-wrap: balance; }
-  .carta-mazo [data-d] { color: #5c5a52; line-height: 1.35; margin-top: 0.25rem; font-size: 1rem; }
+  .carta-mazo [data-d] { color: #52584b; line-height: 1.35; margin-top: 0.25rem; font-size: 1rem; }
   .carta-mazo [data-p] { font-weight: 700; margin-top: 0.4rem; font-size: 1.15rem; }
   .carta-mazo b { position: absolute; top: 1rem; padding: 0.2rem 0.7rem; border-radius: 0.4rem; color: #fff; opacity: 0; }
   .carta-mazo [data-si] { left: 1rem; background: #3f5235; transform: rotate(-8deg); }
   .carta-mazo [data-no] { right: 1rem; background: #b93a24; transform: rotate(8deg); }
   .carta-mazo { position: relative; }
-  @media (max-height: 44rem) { .carta-mazo { min-height: 21.5rem; padding: 0.75rem 1rem; } .carta-mazo img { width: 112px; height: 112px; } .carta-mazo img.tabla { width: 165px; height: 165px; margin: -1.8rem 0; } .carta-mazo [data-n] { font-size: 1.4rem; } }
+  @media (max-height: 44rem) { .carta-mazo { min-height: 21.5rem; padding: 0.75rem 1rem; } .carta-mazo img { width: 150px; height: 150px; } .carta-mazo [data-n] { font-size: 1.4rem; } }
 </style>

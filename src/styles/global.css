@@ -12,7 +12,12 @@
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-padding-block: 4.75rem calc(var(--barra) + 1rem + var(--aviso, 0px)); }
   html:has(dialog[open]) { overflow: hidden; }
-  body { @apply bg-cream font-sans text-[1.0625rem] leading-normal text-ink antialiased; display: flex; flex-direction: column; min-height: 100dvh; padding: 0 env(safe-area-inset-right, 0px) var(--barra) env(safe-area-inset-left, 0px); }
+  body { @apply font-sans text-[1.0625rem] leading-normal text-ink antialiased; display: flex; flex-direction: column; min-height: 100dvh; padding: 0 env(safe-area-inset-right, 0px) var(--barra) env(safe-area-inset-left, 0px); }
+  /* Esquinas de la pantalla con las hojas de la carta, difuminadas detrás del contenido */
+  body::before { content: ''; position: fixed; z-index: -1; inset: 0 0 var(--barra); pointer-events: none; opacity: 0.6; background: url('../assets/hojas/td.webp') right top / min(38vw, 18rem) auto no-repeat, url('../assets/hojas/ti.webp') left top / min(27vw, 13rem) auto no-repeat, url('../assets/hojas/bd.webp') right bottom / min(42vw, 20rem) auto no-repeat, url('../assets/hojas/bi.webp') left bottom / min(30vw, 14rem) auto no-repeat; }
+  @media (min-width: 1280px) { body::before { opacity: 0.95; } }
+  @media print { body::before { display: none; } }
+  html { background: #fdfefb; }
   main { flex: 1; overflow-x: clip; }
   h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
   button, summary { cursor: pointer; }
@@ -35,21 +40,14 @@
   .link { @apply font-bold underline decoration-2 underline-offset-4 decoration-sage hover:decoration-ink; }
   .num { font-variant-numeric: tabular-nums; }
 
-  /* Mantel de cuadros */
-  .mantel {
-    background-color: #fbfaf4;
-    background-image:
-      linear-gradient(90deg, rgb(63 82 53 / 0.42) 50%, transparent 50%),
-      linear-gradient(rgb(63 82 53 / 0.42) 50%, transparent 50%);
-    background-size: 56px 56px;
-  }
-  .mantel-fino { background-size: 28px 28px; height: 28px; }
-  /* Cartel de papel sobre el mantel */
-  .cartel { @apply relative rounded-xl border-2 border-ink bg-cream px-6 py-6 text-center sm:px-10; }
-  main:has(> .mantel:last-child) + .mantel-fino { display: none; } /* en contacto, el mantel ya llega al pie */
-  main:has(> .mantel:last-child) ~ footer { border-top: 2px solid #1a1a1a; }
-  .mantel.con-mapa { height: 26rem; }
-  .plato { filter: drop-shadow(0 10px 8px rgb(26 26 26 / 0.22)); }
+  /* Hojas de acuarela, las mismas de la carta impresa, asomando por las esquinas */
+  .hojas { background-color: #eef3e6; background-repeat: no-repeat; background-image: url('../assets/hojas/td.webp'), url('../assets/hojas/bi.webp'); background-position: right top, left bottom; background-size: min(44%, 19rem) auto, min(36%, 15rem) auto; }
+  .hojas-b { background-image: url('../assets/hojas/ti.webp'), url('../assets/hojas/bd.webp'); background-position: left top, right bottom; background-size: min(32%, 14rem) auto, min(48%, 21rem) auto; }
+  /* Cartel de papel sobre las hojas */
+  .cartel { @apply relative rounded-xl border border-olive/25 bg-white/90 shadow-sm px-6 py-6 text-center sm:px-10; }
+  main:has(> .hojas:last-child) + footer { margin-top: 0; }
+  .hojas.con-mapa { height: 26rem; }
+  .plato { filter: drop-shadow(0 6px 9px rgb(52 66 40 / 0.24)); }
 
   /* Listas que se deslizan con el dedo */
   .rail {
@@ -69,10 +67,10 @@
   .tab:hover { color: #1a1a1a; }
   .tab[aria-disabled] { opacity: 0.45; text-decoration: line-through; }
   .tab[aria-current] { color: #1a1a1a; }
-  .tab[aria-current]::after { content: ''; position: absolute; inset: auto 0.75rem 0; height: 4px; background: #b93a24; border-radius: 4px 4px 0 0; }
+  .tab[aria-current]::after { content: ''; position: absolute; inset: auto 0.75rem 0; height: 4px; background: #3f5235; border-radius: 4px 4px 0 0; }
   @media (min-width: 1024px) {
     .tab { width: 100%; min-height: 2.75rem; justify-content: space-between; border-radius: 0.5rem; }
-    .tab:hover { background: #f1ecdf; }
+    .tab:hover { background: #eef3e6; }
     .tab[aria-current] { background: #3f5235; color: #fff; }
     .tab[aria-current]::after { content: none; }
   }
@@ -81,6 +79,9 @@
   .pick { font-variant-numeric: tabular-nums; @apply flex min-h-11 items-stretch overflow-hidden rounded-lg border-2 border-olive/35 bg-white font-bold whitespace-nowrap text-ink transition-colors duration-150 hover:border-olive; }
   .pick-solo { min-width: 9.5rem; }
   .lista { container-type: inline-size; }
+  /* Plato de un solo precio: foto y texto, con el precio debajo; al lado cuando hay sitio de sobra */
+  .linea .pick { width: fit-content; margin: 0.6rem 0 0 calc(4.5rem + 0.5rem); }
+  @media (min-width: 640px) and (max-width: 1279.98px) { .linea { display: flex; align-items: flex-start; gap: 1.5rem; } .linea .pick { margin: 0; } }
   [data-find-list] .pick-solo { min-width: 6.75rem; }
   .pick button { @apply min-h-11; }
   .pick button:focus-visible { outline-offset: -4px; }
@@ -89,11 +90,11 @@
   .pick .mas { @apply inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-olive px-1 text-[0.9375rem] leading-none text-white; }
   .pick.puesto { @apply border-olive bg-olive text-white; }
   .pick.puesto [data-add] { @apply pl-1; }
-  .pick.puesto .mas { @apply bg-yema text-ink; }
+  .pick.puesto .mas { @apply bg-brote text-ink; }
   .pick.puesto button:focus-visible { outline-color: #fff; }
   html:not(.js) .pick .mas, html:not(.js) .solo-js { display: none !important; }
   .pick.puesto .mas { animation: latido 0.25s ease-out; }
-  [data-dish]:target { background: rgb(242 178 51 / 0.28); box-shadow: 0 0 0 0.5rem rgb(242 178 51 / 0.28); }
+  [data-dish]:target { background: rgb(210 227 182 / 0.6); box-shadow: 0 0 0 0.5rem rgb(210 227 182 / 0.6); }
 
   /* Con un filtro puesto, los platos sin dato de alérgenos se señalan uno a uno */
   .sin-datos .sin-dato { color: #b93a24; font-weight: 700; }
@@ -108,7 +109,7 @@
   /* Paneles: desde abajo en el móvil, a un lado en el ordenador */
   .hoja {
     position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 88dvh;
-    background: #faf8f2; color: #1a1a1a; border-radius: 1.25rem 1.25rem 0 0; padding: 0; overflow: hidden; flex-direction: column;
+    background: #fdfefb; color: #1a1a1a; border-radius: 1.25rem 1.25rem 0 0; padding: 0; overflow: hidden; flex-direction: column;
     --fuera: translateY(100%); transform: var(--fuera);
     transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), display 0.24s allow-discrete, overlay 0.24s allow-discrete;
   }
@@ -121,7 +122,7 @@
   }
   .hoja-alta { height: 88dvh; }
   .hoja-cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem 1.25rem; }
-  .hoja-pie { border-top: 1px solid #ddd5c3; padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
+  .hoja-pie { border-top: 1px solid #d5dec9; padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
   @media (min-width: 768px) {
     .hoja { inset: 0 0 0 auto; width: 26rem; height: 100dvh; max-height: none; border-radius: 0; --fuera: translateX(100%); }
     .hoja-cuerpo { flex: 1; }
@@ -176,20 +177,12 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   @view-transition { navigation: none; }
 }
 
-/* En columnas estrechas: nombre y precio en la primera línea, y el resto del texto a todo el ancho */
-@container (min-width: 17.5rem) and (max-width: 30rem) {
-  .linea:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0.15rem; }
-  .linea > div:first-child { display: contents; }
-  .linea > .pick { grid-area: 1 / 2; }
-  .linea > div:first-child > p { grid-column: 1 / -1; margin-top: 0.15rem; }
-}
-
 /* Papel: la carta a dos columnas sin menús ni botones; con Mi lista abierta, solo la lista */
 .solo-papel { display: none; }
 @media print {
   @page { margin: 14mm; }
   body { display: block; background: #fff; color: #000; font-size: 10pt; padding: 0; min-height: 0; }
-  header.cabecera, footer, .barra-movil, .selector, .aviso, dialog, form, .btn, [data-sort], [data-filter-note] button, .panel nav, nav, .pick .mas, .pick [data-sub], .mantel, [data-deck], .panel .plato, section .plato { display: none !important; }
+  header.cabecera, footer, .barra-movil, .selector, .aviso, dialog, form, .btn, [data-sort], [data-filter-note] button, .panel nav, nav, .pick .mas, .pick [data-sub], [data-deck], .panel .plato, section .plato { display: none !important; }
   .solo-papel:not([data-print-list]) { display: block; margin-bottom: 6mm; }
   .wrap { max-width: none; padding: 0; }
   .lg\:grid { display: block !important; }

@@ -9,7 +9,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
   - `menu.ts`: **carta completa** (11 categorías, platos, precios, alérgenos), `formatPrice()`.
   - `menu-del-dia.json`: **menú del día** (precio, lo que incluye y menús por fecha).
   - `reviews.ts`: reseñas de la portada (solo texto literal y autor real; sin texto se ve solo el nombre).
-  - `images.ts`: imágenes. Sin fotos reales se usan platos ilustrados (`src/assets/platos/`); al añadir una foto en `photos` o `gallery`, sustituye sola al dibujo.
+  - `images.ts`: imágenes. La foto de un plato es `src/assets/fotos/categoria--plato.webp`; si no existe, sale su dibujo (`src/assets/platos/`). `cover` elige el plato que representa a cada categoría.
 - `src/lib/openingHours.ts`: lógica pura de "Abierto ahora" (tests en `openingHours.test.ts`).
 - `src/lib/schema.ts`: JSON-LD (Restaurant, Menu, MenuSection, BreadcrumbList) generado desde los datos.
 - `src/lib/url.ts`: `url()` para enlaces internos (respeta `base`) y `canonicalUrl()` (siempre `https://barracu.es`).
@@ -39,6 +39,8 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - El QR de la carta física ya está hecho y apunta a `https://barracu.es/carta`: esa ruta no puede cambiar nunca y su primera pantalla debe entenderse de un vistazo.
 - El filtro de alérgenos es orientativo: los platos sin dato nunca se presentan como seguros.
 - "Mi lista" no es un pedido: se guarda solo en el dispositivo del cliente.
+- Temática de la carta impresa: blanco, verdes claros y hojas de acuarela en las esquinas (`src/assets/hojas/`, clases `.hojas` y `.hojas-b`). Nada de fondos fuertes ni cuadros de mantel; el verde oscuro es solo para botones y textos.
+- Fotos de platos: siempre las reales del restaurante, recortadas y puestas en el mismo plato blanco con `scripts/fotos/` (nunca retocar la comida para que parezca otra cosa).
 - Diseño: líneas de carta, no tarjetas; sin fotos de stock, sin "foto pendiente", sin adornos genéricos.
 - Las descripciones de los platos que las llevan en la carta impresa (PDF) son literales de ella. Los dibujos y la hamburguesa por capas siguen las fotos reales del restaurante.
 - Al añadir un plato a la carta hay que dibujarlo en `dishArt` (`scripts/make-plates.ts`) y ejecutar `npm run platos`: el dibujo debe corresponder al plato.

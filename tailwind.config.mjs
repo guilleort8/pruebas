@@ -3,14 +3,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: '#FAF8F2',
-        crema2: '#F1ECDF',
+        cream: '#FDFEFB',
+        crema2: '#EEF3E6',
         olive: { DEFAULT: '#3F5235', dark: '#2B3924' },
-        sage: { DEFAULT: '#A9B89A', light: '#E4EADD' },
+        sage: { DEFAULT: '#A3B88C', light: '#E3EBD8' },
         ink: '#1A1A1A',
-        gris: '#5C5A52',
+        gris: '#52584B',
         tomate: '#B93A24',
-        yema: '#F2B233',
+        brote: '#D2E3B6',
       },
       fontFamily: {
         serif: ['"DM Serif Display"', 'Georgia', 'serif'],
