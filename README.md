@@ -53,9 +53,18 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
 - [ ] **Fotos que faltan** (ahora se ve su dibujo): sepia, boquerones fritos, gambón, patatas alioli, morcilla, nuggets, revuelto de morcilla, queso curado, bocadillo de beicon, tostajo matrimonio y hamburguesa Junior.
 - [ ] **Logo** en imagen (ahora el nombre va en texto).
 - [x] **PDF de la carta** (`public/carta-barracu.pdf`): es la carta de mayo. Si cambian los precios hay que sustituirlo.
-- [ ] **Validar los alérgenos** de todos los platos con el restaurante.
+- [ ] **Validar los alérgenos antes de pasar a barracu.es:** el usuario revisa a mano los de la web actual de barracu.es, plato por plato, y los pasa; entonces se cambian en `src/data/menu.ts`. No darlos por buenos hasta entonces.
 - [ ] **Número de WhatsApp** (si se quiere mostrar el botón).
 - [ ] Cuando esté aprobada, **pasar la web a barracu.es** (punto 4).
+
+### Más adelante: automatización (sin empezar)
+
+- [ ] **Coordinador:** recibe los avisos del dueño y se encarga de los horarios, de publicar y cambiar el menú del día en la web y de los cambios de la carta.
+- [ ] **Google Maps:** cada cambio de horario de la web (también festivos y días sueltos) hay que ponerlo igual en la ficha de Google Maps.
+- [ ] **Reseñas:** el coordinador coordina también la tarea mensual de reseñas e informe que ya existe en la cuenta de Claude del usuario. No crear otra igual.
+- [ ] **Bot de Telegram:** recibe el menú del día (texto o audio) y permite cambiar precios, ocultar platos y crear platos nuevos con foto, categoría y precio. Se lo pasa al coordinador.
+- [ ] **Instagram:** historia con el menú del día a una hora programada, con la plantilla de Canva que pasará el usuario.
+- [ ] **Panel de edición** para el usuario y el dueño: decidir si sigue haciendo falta con el bot.
 
 ---
 
