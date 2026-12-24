@@ -7,6 +7,8 @@ import { initFinder } from './finder';
 import { initList } from './list';
 import { initLive, smooth } from './live';
 import { initMenu } from './menu';
+import { initReviews } from './reviews';
+import { initScenes } from './scenes';
 import { onSwipe } from './swipe';
 
 // ---- Abierto ahora y día de hoy ----
@@ -38,7 +40,7 @@ function openSheet(id: string) {
 document.addEventListener('click', (e) => {
   const t = e.target as Element;
   const opener = t.closest<HTMLElement>('[data-open-sheet]');
-  if (opener) return openSheet(opener.dataset.openSheet!);
+  if (opener) { e.preventDefault(); return openSheet(opener.dataset.openSheet!); }
   if (t.closest('[aria-disabled="true"]')) return e.preventDefault();
   if (t.closest('[data-close-sheet]')) return t.closest<HTMLDialogElement>('dialog')?.close();
   if (t.matches('dialog.hoja')) { // toque en el fondo: solo si cae de verdad fuera del panel
@@ -83,3 +85,5 @@ initFinder();
 initMenu();
 initDaily();
 initDeck();
+initReviews();
+initScenes();

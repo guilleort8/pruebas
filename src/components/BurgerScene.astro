@@ -1,0 +1,52 @@
+---
+/** La hamburguesa de la casa se monta sola al deslizar. Los ingredientes salen de su descripción en la carta. */
+import { allergenLabels, type Dish, type Option } from '../data/menu';
+import AddButton from './AddButton.astro';
+interface Props { dish: Dish; option: Option }
+const { dish, option } = Astro.props;
+const parts = (dish.description ?? '').replace(/\.$/, '').split(', ');
+const wave = (w: number, h: number, n: number) => { const s = (w * 2) / n; let d = `M${-w} 0`; for (let i = 0; i < n; i++) d += `q${s / 4} ${i % 2 ? h : h * 1.7} ${s / 2} ${h * 0.7}t${s / 2} ${-h * 0.7}`; return d; };
+const meat = '<rect x="-142" y="-34" width="284" height="38" rx="19" fill="#4A2418"/><rect x="-142" y="-36" width="284" height="34" rx="17" fill="#7A3F28"/><path d="M-118 -24h70M-20 -20h54M66 -25h48M-90 -12h44M10 -10h70" stroke="#9A5A3E" stroke-width="5" stroke-linecap="round"/>';
+const cheese = '<path d="M-150 -12H150L118 -2L92 24L58 0H-20L-52 30L-92 0H-126Z" fill="#E0A62A"/><path d="M-150 -14H150L118 -5L92 19L58 -4H-20L-52 25L-92 -4H-126Z" fill="#F7CB52"/>';
+/** De abajo arriba: palabra de la descripción que la hace aparecer, altura que ocupa y dibujo. */
+const layers: [string, number, string][] = [
+  ['lechuga', 15, `<path d="${wave(156, 15, 9)}V-14H-156Z" fill="#6E8B4E"/><path d="${wave(150, 9, 11)}V-16H-150Z" fill="#9DB56F"/>`],
+  ['tomate', 17, [-92, 0, 92].map((x) => `<rect x="${x - 52}" y="-18" width="104" height="20" rx="10" fill="#9E2C18"/><rect x="${x - 52}" y="-19" width="104" height="16" rx="8" fill="#E0694A"/><path d="M${x - 30} -11h16m12 0h16m12 0h8" stroke="#F8D98B" stroke-width="4" stroke-linecap="round"/>`).join('')],
+  ['cebolla', 10, [-104, -36, 34, 102].map((x) => `<rect x="${x - 40}" y="-11" width="80" height="12" rx="6" fill="#F0DDE8" stroke="#B98AA2" stroke-width="3"/>`).join('')],
+  ['huevo', 19, '<path d="M-150 -8Q-120 -26 -60 -20Q0 -30 70 -20Q130 -26 152 -6Q158 16 132 12Q112 30 92 10Q30 6 -20 10Q-62 34 -84 10Q-150 20 -150 -8Z" fill="#fff"/><path d="M-26 -18Q8 -52 46 -18Z" fill="#F2A922"/><path d="M-6 -28q14 -9 26 0" stroke="#FCD98A" stroke-width="6" fill="none" stroke-linecap="round"/>'],
+  ['carne', 34, meat], ['queso', 9, cheese], ['carne', 34, meat], ['queso', 9, cheese],
+  ['jamón', 11, `<path d="${wave(148, 9, 7)}V-12H-148Z" fill="#D98B86"/><path d="${wave(144, 4, 7)}V-13H-144Z" fill="#F2B7AE"/>`],
+  ['serrano', 13, `<path d="${wave(140, 12, 6)}V-14H-140Z" fill="#7E1F17"/><path d="${wave(136, 6, 6)}V-15H-136Z" fill="#B8433A"/><path d="M-120 -8q30 -8 60 0t60 0t60 0t56 0" stroke="#EDB3A2" stroke-width="4" fill="none"/>`],
+];
+const step = 0.74 / Math.max(1, parts.length);
+let y = 392;
+const seen = new Map<number, number>();
+const drawn = layers.flatMap(([word, h, body]) => {
+  const k = parts.findIndex((p) => p.toLowerCase().includes(word));
+  if (k < 0) return [];
+  const nth = seen.get(k) ?? 0; seen.set(k, nth + 1);
+  const top = y; y -= h;
+  return [{ body, y: top, s: 0.04 + k * step + nth * step * 0.4 }];
+});
+const seeds = [[-84, -44, -20], [-46, -66, 10], [-6, -76, -8], [36, -70, 24], [78, -50, 40], [-62, -30, 30], [-22, -46, -30], [20, -44, 12], [58, -30, -16], [104, -28, 30], [-108, -24, -40]];
+---
+<section data-escena id="la-de-la-casa" class="escena escena-burger" aria-labelledby="t-burger">
+  <div data-fijo class="fijo on-dark bg-tomate text-white">
+    <div class="wrap burger-caja">
+      <svg viewBox="40 0 320 450" class="burger" aria-hidden="true">
+        <ellipse cx="200" cy="436" rx="150" ry="12" fill="#000" opacity=".22" />
+        <g transform="translate(200 436)"><path d="M-146 -44H146V-26Q146 0 112 0H-112Q-146 0 -146 -26Z" fill="#B97430" /><path d="M-146 -46H146V-32Q146 -10 112 -10H-112Q-146 -10 -146 -32Z" fill="#D9964A" /><path d="M-146 -46H146V-38H-146Z" fill="#F6DFB0" /></g>
+        {drawn.map((l) => <g transform={`translate(200 ${l.y})`}><g class="capa" style={`--s:${l.s.toFixed(3)}`} set:html={l.body} /></g>)}
+        <g transform={`translate(200 ${y})`}><g class="capa" style="--s:.82"><path d="M-148 0Q-156 -100 0 -106Q156 -100 148 0Q146 6 130 6H-130Q-146 6 -148 0Z" fill="#B97430" /><path d="M-148 -6Q-152 -100 0 -106Q152 -100 148 -6Q80 -14 0 -14T-148 -6Z" fill="#D9964A" /><path d="M-112 -52Q-84 -88 -30 -92" stroke="#EDBB78" stroke-width="11" fill="none" stroke-linecap="round" />{seeds.map(([a, b, c]) => <ellipse cx={a} cy={b} rx="7" ry="4.2" fill="#F6DFB0" transform={`rotate(${c} ${a} ${b})`} />)}</g></g>
+      </svg>
+      <div class="burger-texto">
+        <h2 id="t-burger" class="title-xl">{dish.name}</h2>
+        <p class="mt-3 text-[1.3rem] leading-snug font-bold sm:text-3xl">{parts.map((p, i) => <><span class="palabra" style={`--s:${(0.04 + i * step).toFixed(3)}`}>{p}{i < parts.length - 1 ? ',' : '.'}</span>{' '}</>)}</p>
+        <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <AddButton option={option} name={dish.name} class="w-fit" />
+          <p class="text-sm">{dish.allergens.length ? `Alérgenos: ${dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal'}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

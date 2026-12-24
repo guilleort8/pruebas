@@ -40,6 +40,7 @@ export function initMenu() {
     }
     one('[data-filter-unknown]').hidden = unknown === 0;
     one('[data-filter-result]').textContent = unknown ? `Ver ${n - unknown} que no lo declaran y ${unknown} sin datos` : `Ver ${plates(n)}`;
+    all('[data-portadilla]').forEach((c) => (c.hidden = !!q));
     all('[data-search-clear]').forEach((c) => (c.hidden = !q));
     all('[data-hint-menu]').forEach((c) => (c.hidden = !asksDailyMenu(q)));
     all('[data-hint-allergens]').forEach((c) => (c.hidden = !asksAllergens(q)));

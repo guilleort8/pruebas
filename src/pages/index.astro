@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import AddButton from '../components/AddButton.astro';
+import BurgerScene from '../components/BurgerScene.astro';
 import DailyMenu from '../components/DailyMenu.astro';
 import HoursList from '../components/HoursList.astro';
 import Icon from '../components/Icon.astro';
@@ -8,11 +9,13 @@ import OpenNowBadge from '../components/OpenNowBadge.astro';
 import PdfButton from '../components/PdfButton.astro';
 import Plate from '../components/Plate.astro';
 import RailArrows from '../components/RailArrows.astro';
+import Reviews from '../components/Reviews.astro';
+import daily from '../data/menu-del-dia.json';
+import '../styles/escenas.css';
 import { business } from '../data/business';
 import { dishPlateUrl, gallery } from '../data/images';
 import FilterSheet from '../components/FilterSheet.astro';
 import { allergenLabels, categories, dishOptions, formatPrice, minPrice, slugify, type Dish } from '../data/menu';
-import { reviews } from '../data/reviews';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { websiteSchema } from '../lib/schema';
 import { url } from '../lib/url';
@@ -25,11 +28,18 @@ const plates = Object.fromEntries(categories.flatMap((c) => c.dishes.filter((d) 
 const names = Object.fromEntries(categories.map((c) => [c.slug, c.cardName]));
 const allergens = (d: Dish) => (d.allergens.length ? `Alérgenos: ${d.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal');
 const byPhone = categories.find((c) => c.byPhone);
-const withText = reviews.filter((r) => r.text);
+/** Fondos de cada categoría al deslizar (todos claros, para leer bien en negro). */
+const tones = ['#FAF8F2', '#CFE0EA', '#DCE8CC', '#F9DFA0', '#F6C9B4', '#E4EADD'];
+const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La de la casa'], ['que-pido', '¿Qué pido?'], ['encargos-inicio', 'Encargos'], ['resenas', 'Reseñas'], ['donde', 'Horario y sitio']];
 const { address } = business;
 ---
 <BaseLayout title="Barracu | Restaurante en Fuenlabrada · Raciones, bocadillos y cocina casera" description={business.description} path="/" section="inicio" schema={[websiteSchema()]}>
-  <section class="overflow-hidden lg:grid lg:min-h-[36rem] lg:grid-cols-2">
+  <nav class="indice" data-indice aria-label="En esta página">
+    {index.map(([id, label]) => <a href={`#${id}`} class="tab shrink-0">{label}</a>)}
+  </nav>
+
+  <section data-escena class="escena escena-portada">
+   <div data-fijo class="fijo fijo-portada lg:grid lg:min-h-[36rem] lg:grid-cols-2">
     <div class="px-4 pt-8 pb-9 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:py-16 lg:pr-12 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
       <h1 class="font-serif text-[2.9rem] leading-[1] sm:text-6xl xl:text-7xl">Bienvenido a Barracu</h1>
       <p class="mt-4 max-w-md text-xl leading-snug">Cocina tradicional y casera en Fuenlabrada. Raciones para compartir, bocadillos, hamburguesas y pescado.</p>
@@ -43,36 +53,21 @@ const { address } = business;
         <span class="hidden md:inline"><OpenNowBadge /></span>
       </p>
     </div>
-    <div class="mantel relative h-72 sm:h-96 lg:h-auto" aria-hidden="true">
-      <Plate slug="huevos-rotos" size={300} eager class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
-      <Plate slug="productos-del-mar" size={320} eager class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
-      <Plate slug="raciones" size={240} eager class="absolute bottom-[-22%] left-[4%] w-[40%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
-      <Plate slug="ensaladas" size={240} eager class="absolute top-[-24%] right-[-10%] w-[38%] max-w-[260px] lg:top-[-6%] lg:right-[-4%]" />
+    <div data-mantel class="mantel relative h-72 sm:h-96 lg:h-auto" aria-hidden="true">
+     <div class="relative h-72 sm:h-96 lg:absolute lg:inset-0 lg:h-auto">
+      <Plate style="--dx:-60vw;--dy:4svh;--ey:-20svh" slug="huevos-rotos" size={300} eager class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
+      <Plate style="--dx:55vw;--dy:22svh;--ey:30svh" slug="productos-del-mar" size={320} eager class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
+      <Plate style="--dx:-60vw;--dy:34svh;--ey:20svh" slug="raciones" size={240} eager class="absolute bottom-[-22%] left-[4%] w-[40%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
+      <Plate style="--dx:50vw;--dy:8svh;--ey:-25svh" slug="ensaladas" size={240} eager class="absolute top-[-24%] right-[-10%] w-[38%] max-w-[260px] lg:top-[-6%] lg:right-[-4%]" />
+     </div>
     </div>
+    <div class="disco-borde" aria-hidden="true"></div>
+    <div class="disco" aria-hidden="true"><p class="font-serif text-[2.4rem] leading-none">Menú del día</p><p class="num mt-2 font-serif text-[min(6rem,24vw)] leading-none text-yema">{formatPrice(daily.precio)}</p></div>
+   </div>
   </section>
 
-  <section class="pt-12 sm:pt-16" aria-labelledby="t-cat">
-    <div class="wrap flex items-end justify-between gap-4">
-      <h2 id="t-cat" class="title">¿Qué te apetece?</h2>
-      <RailArrows rail="rail-cat" name="Categorías" />
-    </div>
-    <ul id="rail-cat" class="rail rail-bleed mt-5 gap-3 pb-3 sm:gap-5">
-      {categories.map((c) => {
-        const from = minPrice(c);
-        return (
-          <li class="w-36 sm:w-44">
-            <a href={url(`/${c.slug}`)} class="group block">
-              <Plate slug={c.slug} size={176} class="w-full transition-transform duration-300 group-hover:rotate-12" />
-              <span class="mt-2 block pl-1 text-lg leading-tight font-bold group-hover:underline">{c.cardName}</span>
-              <span class="num block pl-1 text-[0.9375rem] text-gris">{from === null ? 'Por teléfono' : `Desde ${formatPrice(from)}`}</span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  </section>
 
-  <section id="menu-del-dia" class="on-dark mt-14 bg-olive text-white sm:mt-24" aria-labelledby="t-menu">
+  <section id="menu-del-dia" class="on-dark bg-olive text-white" aria-labelledby="t-menu">
     <div class="wrap grid md:grid-cols-[2fr_1fr]">
       <div class="py-10 md:py-14 md:pr-12">
         <DailyMenu />
@@ -84,33 +79,51 @@ const { address } = business;
     </div>
   </section>
 
-  <section class="wrap overflow-x-clip pt-14 sm:pt-24" aria-labelledby="t-casa">
-    <h2 id="t-casa" class="title">Los que llevan nuestro nombre</h2>
-    <div class="mt-6 grid gap-x-14 gap-y-4 md:grid-cols-[5fr_7fr] md:items-center">
-      <div class="relative">
-        <img src={plates[key(star!.slug, star!.dish)]} alt="" width="380" height="380" loading="lazy" decoding="async" draggable="false" class="plato -mr-4 ml-auto w-[260px] md:mx-auto md:w-full md:max-w-[380px]" />
-        <h3 class="mt-3 font-serif text-[2.1rem] leading-[1.05] md:mt-4 md:max-w-none md:text-[2.5rem]">{star!.dish.name}</h3>
-        <p class="mt-2 max-w-md leading-snug text-gris">{star!.dish.description}</p>
-        <p class="mt-1.5 text-sm text-gris">{allergens(star!.dish)}</p>
-        <AddButton option={star!.option} name={star!.dish.name} class="mt-3 w-fit" />
-      </div>
-      <ul class="lista border-t-2 border-ink">
-        {others.map(({ dish, option }) => (
-          <li class="linea flex flex-wrap items-start justify-between gap-x-5 gap-y-3 border-b border-ink/12 py-5">
-            <div class="min-w-0 flex-1 basis-40">
-              <h3 class="text-xl leading-snug font-bold">{dish.name}</h3>
-              <p class="leading-snug text-gris">{dish.description}</p>
-              <p class="mt-1.5 text-sm text-gris">{allergens(dish)}</p>
-            </div>
-            <AddButton option={option} name={dish.name} class="min-w-38 shrink-0" />
-          </li>
-        ))}
-        <li class="flex flex-wrap gap-3 pt-6"><a href={url('/carta')} class="btn btn-olive">Ver toda la carta</a><PdfButton /></li>
-      </ul>
+  <section data-escena id="categorias" class="escena escena-rueda" style={`--n:${categories.length - 1}`} aria-labelledby="t-cat">
+   <div data-fijo class="fijo fijo-rueda pt-12 max-md:pb-10 sm:pt-16">
+    <div class="wrap flex items-end justify-between gap-4">
+      <h2 id="t-cat" class="title">¿Qué te apetece?</h2>
+      <RailArrows rail="rail-cat" name="Categorías" />
     </div>
+    <ul id="rail-cat" data-rueda class="rail rail-bleed mt-5 gap-3 pb-3 sm:gap-5">
+      {categories.map((c, i) => {
+        const from = minPrice(c);
+        return (
+          <li data-item data-fondo={tones[i % tones.length]} class="w-36 sm:w-44">
+            <a href={url(`/${c.slug}`)} class="group block">
+              <Plate slug={c.slug} size={176} class="w-full transition-transform duration-300 group-hover:rotate-12" />
+              <span class="nombre mt-2 block pl-1 text-lg leading-tight font-bold group-hover:underline">{c.cardName}</span>
+              <span class="desde num block pl-1 text-[0.9375rem] text-gris">{from === null ? 'Por teléfono' : `Desde ${formatPrice(from)}`}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <div class="pie-rueda wrap mt-4 pb-4"><div class="avance mb-4" aria-hidden="true"><span></span></div><a href={url('/carta')} class="btn btn-olive w-full">Ver toda la carta</a></div>
+   </div>
   </section>
 
-  <section data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js mt-14 overflow-hidden bg-yema sm:mt-24" aria-labelledby="t-mazo">
+  <BurgerScene dish={star!.dish} option={star!.option} />
+
+  <section class="wrap pt-12 sm:pt-20" aria-labelledby="t-casa">
+    <h2 id="t-casa" class="title">También llevan nuestro nombre</h2>
+    <ul class="mt-4 border-t-2 border-ink md:grid md:grid-cols-3 md:gap-x-10">
+      {others.map(({ slug, dish, option }) => (
+        <li class="entra flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-ink/12 py-5 md:content-start">
+          <img src={plates[key(slug, dish)]} alt="" width="110" height="110" loading="lazy" decoding="async" draggable="false" class="plato w-[92px] shrink-0 sm:w-[110px]" />
+          <div class="min-w-0 flex-1 basis-44">
+            <h3 class="text-xl leading-snug font-bold">{dish.name}</h3>
+            <p class="leading-snug text-gris">{dish.description}</p>
+            <p class="mt-1.5 text-sm text-gris">{allergens(dish)}</p>
+            <AddButton option={option} name={dish.name} class="mt-3 w-fit min-w-38" />
+          </div>
+        </li>
+      ))}
+    </ul>
+    <PdfButton />
+  </section>
+
+  <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js mt-14 overflow-hidden bg-yema sm:mt-24" aria-labelledby="t-mazo">
     <div class="wrap grid items-center gap-6 pt-10 pb-5 md:grid-cols-[3fr_2fr]">
       <div>
         <h2 id="t-mazo" class="title-xl max-sm:text-[min(2.25rem,9.4vw)] md:text-7xl">¿No sabes qué pedir?</h2>
@@ -142,28 +155,16 @@ const { address } = business;
   )}
 
   {byPhone && (
-    <section class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap" aria-labelledby="t-enc">
-      <Plate slug="encargos" size={220} class="w-[130px] shrink-0 md:w-[220px]" />
+    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap" aria-labelledby="t-enc">
+      <Plate slug="encargos" size={220} class="gira w-[130px] shrink-0 md:w-[220px]" />
       <div class="min-w-0 flex-1 basis-40"><h2 id="t-enc" class="title-s">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p></div>
       <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
     </section>
   )}
 
-  <section class="wrap mt-14 sm:mt-16" aria-labelledby="t-res">
-    <div class="border-y-2 border-ink py-8 text-center">
-      <p role="img" aria-label="5 de 5 estrellas" class="text-[2.5rem] leading-none tracking-widest text-tomate">★★★★★</p>
-      <h2 id="t-res" class="title mt-3">Nos han puesto cinco estrellas</h2>
-      {/* Mientras no haya textos (ver src/data/reviews.ts) se muestran solo los nombres */}
-      {withText.length ? (
-        <ul class="mt-5 grid gap-6 text-left md:grid-cols-3">{withText.map((r) => <li><blockquote class="text-lg leading-snug">«{r.text}»</blockquote><p class="mt-2 font-bold">{r.author}</p></li>)}</ul>
-      ) : (
-        <ul class="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-1 text-lg">{reviews.map((r) => <li>{r.author}</li>)}</ul>
-      )}
-      <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="link mt-2 inline-flex min-h-11 items-center">Leer reseñas en Google<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
-    </div>
-  </section>
+  <div class="mt-14 sm:mt-16"><Reviews /></div>
 
-  <section class="wrap grid items-center gap-10 pt-14 sm:pt-16 md:grid-cols-2 md:gap-16" aria-labelledby="t-ven">
+  <section id="donde" class="wrap grid items-center gap-10 pt-14 sm:pt-16 md:grid-cols-2 md:gap-16" aria-labelledby="t-ven">
     <div class="mantel -mx-4 flex min-h-72 items-center justify-center px-4 py-10 sm:mx-0 sm:rounded-xl">
       <div class="cartel">
         <h2 id="t-ven" class="title">Ven a vernos</h2>

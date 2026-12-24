@@ -6,10 +6,12 @@ import { allergenLabels, formatPrice } from '../data/menu';
 import { longDate, parseDailyMenus } from '../lib/dailyMenu';
 import { isoDate } from '../lib/openingHours';
 import Icon from './Icon.astro';
+interface Props { title?: boolean }
+const { title: showTitle = true } = Astro.props;
 const today = isoDate(new Date());
 const menus = parseDailyMenus(file).filter((m) => m.fecha >= today);
 ---
-<h2 id="t-menu" class="title-xl">Menú del día</h2>
+{showTitle && <h2 id="t-menu" class="title-xl">Menú del día</h2>}
 {menus.map((m) => (
   <div data-daily={m.fecha} hidden>
     <p class="mt-2 flex flex-wrap items-baseline gap-x-5 text-xl"><span><span data-daily-next hidden>Próximo menú · </span>{longDate(m.fecha)}</span><strong class="num font-serif text-[2.25rem] leading-tight font-normal text-yema">{formatPrice(m.precio)}</strong></p>

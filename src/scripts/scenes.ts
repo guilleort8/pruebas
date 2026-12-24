@@ -1,0 +1,81 @@
+/** Portada: escenas que avanzan con el scroll. Cada escena recibe `--p` (0 a 1) y el CSS hace el resto. */
+import { calm } from './live';
+import { onSwipe } from './swipe';
+
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+export function initScenes() {
+  const scenes = [...document.querySelectorAll<HTMLElement>('[data-escena]')].map((el) => ({ el, stage: el.querySelector<HTMLElement>('[data-fijo]')!, last: -1 }));
+  const index = document.querySelector<HTMLElement>('[data-indice]');
+  if (!scenes.length && !index) return;
+  const root = document.documentElement, moves = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 30rem)');
+
+  // ---- Índice de la portada: marca por dónde va ----
+  const tabs = [...(index?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? [])].map((a) => ({ a, to: document.querySelector<HTMLElement>(a.hash)! }));
+  let current: HTMLAnchorElement | undefined;
+  function mark() {
+    const end = innerHeight + scrollY >= document.body.scrollHeight - 4;
+    const on = end ? tabs.at(-1) : tabs.filter((t) => t.to.getBoundingClientRect().top < innerHeight * 0.4).at(-1);
+    if (on?.a === current) return;
+    current?.removeAttribute('aria-current');
+    current = on?.a;
+    current?.setAttribute('aria-current', 'true');
+    index!.scrollTo({ left: current ? current.offsetLeft - (index!.clientWidth - current.offsetWidth) / 2 : 0, behavior: calm() ? 'auto' : 'smooth' });
+  }
+
+  // ---- Categorías que ruedan de lado ----
+  const wheel = document.querySelector<HTMLElement>('[data-rueda]');
+  const items = wheel ? [...wheel.querySelectorAll<HTMLElement>('[data-item]')] : [];
+  const wheelScene = scenes.find((s) => s.el.contains(wheel));
+  let active = -1;
+  const range = (s: { el: HTMLElement; stage: HTMLElement }) => Math.max(1, s.el.offsetHeight - s.stage.offsetHeight);
+  const pinned = () => !!wheelScene && root.classList.contains('mueve') && getComputedStyle(wheelScene.stage).position === 'sticky';
+  const startOf = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(el.querySelector('[data-fijo]')!).top || '0');
+  function turn(p: number) {
+    const i = Math.round(p * (items.length - 1));
+    if (i === active) return;
+    active = i;
+    items.forEach((x, k) => x.toggleAttribute('data-activo', k === i));
+    wheelScene!.stage.style.setProperty('--fondo', items[i]!.dataset.fondo!);
+  }
+  if (wheelScene) {
+    const go = (i: number, behavior: ScrollBehavior = 'smooth') => scrollTo({ top: startOf(wheelScene.el) + (range(wheelScene) * Math.max(0, Math.min(items.length - 1, i))) / (items.length - 1), behavior });
+    items.forEach((x, i) => x.addEventListener('focusin', () => { if (pinned() && x.querySelector(':focus-visible')) go(i, 'instant'); }));
+    let from = 0, at = 0;
+    onSwipe(wheelScene.stage, { // también se puede pasar de lado
+      axis: 'x', ignore: () => !pinned(),
+      move: (d) => { if (!from) { from = scrollY; at = active; } scrollTo({ top: from - (d / items[0]!.offsetWidth) * (range(wheelScene) / (items.length - 1)), behavior: 'instant' }); },
+      end: (d, v) => { if (from) go(Math.abs(d) > 40 && v > 0.3 ? at - Math.sign(d) : active); from = 0; },
+    });
+  }
+
+  let raf = 0;
+  function frame() {
+    raf = 0;
+    if (index) mark();
+    if (!root.classList.contains('mueve')) return;
+    for (const s of scenes) {
+      const r = s.el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) { if (s.last === 0 || s.last === 1) continue; }
+      const top = parseFloat(getComputedStyle(s.stage).top) || 0;
+      const p = Math.round(clamp((top - r.top) / range(s)) * 1000) / 1000;
+      if (p === s.last) continue;
+      s.last = p;
+      s.stage.style.setProperty('--p', String(p));
+      if (s === wheelScene) turn(p);
+    }
+  }
+  const ask = () => { raf ||= requestAnimationFrame(frame); };
+  function setup() {
+    root.classList.toggle('mueve', moves.matches);
+    const cloth = document.querySelector<HTMLElement>('[data-mantel]');
+    if (cloth) cloth.parentElement!.style.setProperty('--sube', `${-cloth.offsetTop}px`);
+    scenes.forEach((s) => { s.last = -1; if (!moves.matches) s.stage.style.removeProperty('--p'); });
+    ask();
+  }
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', setup);
+  moves.addEventListener('change', setup);
+  document.fonts?.ready.then(setup);
+  setup();
+}

@@ -1,0 +1,101 @@
+/* Portada: escenas que avanzan con el dedo. Sin JavaScript, con "reducir movimiento" o en pantallas muy bajas
+   (html sin la clase `mueve`) todo se ve quieto y completo. */
+:root { --tapa: 4rem; }
+@media (max-width: 767.98px) { :root { --tapa: 3rem; } html { scroll-padding-top: 3rem; } }
+
+.indice { position: sticky; top: 0; z-index: 25; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #faf8f2; border-bottom: 1px solid rgb(26 26 26 / 0.1); padding-inline: 0.25rem; }
+.indice::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .indice { display: none; } }
+
+.escena { position: relative; }
+.fijo { position: relative; overflow: clip; }
+.mueve .escena > .fijo { position: sticky; top: var(--tapa); height: calc(100lvh - var(--tapa)); }
+@media (min-width: 768px) { .mueve .escena > .fijo-rueda { position: relative; top: 0; height: auto; } }
+@media (min-width: 1024px) { .mueve .escena > .fijo-portada { position: relative; top: 0; height: auto; } }
+
+/* ---- 1. Bienvenida: el mantel sube, los platos se apartan y uno crece hasta ser el menú del día ---- */
+.fijo-portada { --p: 0; }
+.disco, .disco-borde { display: none; }
+@media (max-width: 1023.98px) {
+  .mueve .escena-portada { height: calc(100lvh - var(--tapa) + 125svh); }
+  .mueve .fijo-portada { --a: clamp(0, var(--p) * 3.2, 1); --b: clamp(0, (var(--p) - 0.16) * 2.9, 1); --c: clamp(0, (var(--p) - 0.36) * 9, 1); --d: clamp(0, (0.74 - var(--p)) * 6, 1); }
+  .mueve .fijo-portada .mantel { height: 100lvh; transform: translateY(calc(var(--a) * var(--sube, -24rem))); }
+  .mueve .fijo-portada .mantel .plato { transform: translate(calc(var(--b) * var(--dx)), calc(var(--a) * var(--dy) + var(--b) * var(--ey, 0svh))) rotate(calc(var(--p) * 200deg)) scale(calc(1 + var(--b) * 0.7)); }
+  .mueve .disco, .mueve .disco-borde { display: block; position: absolute; inset: 0; background: #3f5235; clip-path: circle(calc(var(--b) * var(--b) * 74%) at 50% 42%); }
+  .mueve .disco-borde { background: #fffdf7; clip-path: circle(calc(var(--b) * var(--b) * 74% + min(var(--b) * 8, 1) * 14px) at 50% 42%); }
+  .mueve .disco { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: calc(42svh - 7rem); color: #fff; text-align: center; }
+  .mueve .disco > * { opacity: calc(var(--c) * var(--d)); transform: scale(calc(0.6 + var(--c) * 0.4)); }
+  .mueve #menu-del-dia { margin-top: -62svh; position: relative; z-index: 2; }
+}
+
+/* ---- 2. Categorías: el dedo baja y los platos ruedan de lado ---- */
+@media (max-width: 767.98px) {
+  .mueve .escena-rueda { height: calc(100lvh - var(--tapa) + var(--n) * 40vw); }
+  .mueve .fijo-rueda { --p: 0; display: flex; flex-direction: column; background: var(--fondo, #faf8f2); transition: background-color 0.45s; padding-bottom: calc(var(--barra) + 100lvh - 100svh); touch-action: pan-y pinch-zoom; }
+  .mueve .fijo-rueda [data-rueda] { flex: 1; min-height: 0; margin: 0; gap: 0; overflow: visible; padding: 0 11vw; align-items: center; transform: translateX(calc(var(--p) * var(--n) * -78vw)); }
+  .mueve .fijo-rueda [data-item] { width: 78vw; text-align: center; opacity: 0.45; scale: 0.8; transition: opacity 0.3s, scale 0.3s; }
+  .mueve .fijo-rueda [data-activo] { opacity: 1; scale: 1; }
+  .mueve .fijo-rueda [data-item] img { width: min(66vw, 40svh); margin-inline: auto; transform: rotate(calc(var(--p) * var(--n) * 90deg)); }
+  .mueve .fijo-rueda [data-item] .nombre { font: 2.5rem/1.02 'DM Serif Display', serif; margin-top: 1rem; padding: 0; }
+  .mueve .fijo-rueda [data-item] .desde { font-size: 1.15rem; color: #1a1a1a; padding: 0; margin-top: 0.35rem; }
+  .avance { display: none; }
+  .mueve .avance { display: block; height: 4px; border-radius: 4px; background: rgb(26 26 26 / 0.18); overflow: hidden; }
+  .mueve .avance span { display: block; height: 100%; background: #1a1a1a; transform-origin: left; transform: scaleX(calc(0.09 + var(--p) * 0.91)); }
+}
+@media (min-width: 768px) { .pie-rueda { display: none; } }
+
+/* ---- 3. La hamburguesa se monta capa a capa ---- */
+.fijo-burger, .escena-burger .fijo { --p: 1; }
+.burger-caja { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; padding-block: 2.5rem; }
+.burger { display: block; width: min(76vw, 20rem); margin-inline: auto; overflow: visible; }
+.capa { --t: clamp(0, (var(--p) - var(--s)) * 11, 1); transform: translateY(calc((1 - var(--t)) * (1 - var(--t)) * -70vh)); opacity: min(1, var(--t) * 5); }
+.palabra { opacity: clamp(0.4, (var(--p) - var(--s)) * 11, 1); }
+.mueve .escena-burger { height: calc(100lvh - var(--tapa) + 170svh); }
+.mueve .burger-caja { height: 100%; padding-block: 0.75rem calc(var(--barra) + 100lvh - 100svh + 1rem); }
+.mueve .burger { flex: 0 1 auto; min-height: 0; width: auto; height: 46svh; max-width: 100%; }
+@media (min-width: 768px) {
+  .burger-caja { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; }
+  .burger { width: 100%; max-width: 26rem; }
+  .mueve .burger { height: min(64svh, 34rem); margin-inline: auto; }
+  .mueve .burger-caja { padding-block: 2rem; }
+}
+
+/* ---- Reseñas ---- */
+.resenas { display: grid; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; }
+.resenas > * { grid-area: 1 / 1; min-height: 11rem; visibility: hidden; opacity: 0; translate: calc(var(--dir, 1) * 60%); transition: translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s, visibility 0.45s; }
+.resenas > [data-sale] { translate: calc(var(--dir, 1) * -60%); }
+.resenas > [data-ve] { visibility: visible; opacity: 1; translate: 0; }
+.estrellas { font-size: 2.75rem; line-height: 1; letter-spacing: 0.08em; color: #f2b233; }
+.estrellas span { display: inline-block; }
+[data-ve] .estrellas span { animation: estrella 0.5s calc(0.12s + var(--k) * 0.08s) cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+@keyframes estrella { from { transform: scale(0) rotate(-90deg); } }
+.punto { display: inline-flex; min-width: 24px; height: 48px; padding: 0 5px; align-items: center; }
+.punto span { display: block; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 9px; overflow: hidden; transition: width 0.3s; }
+.punto[aria-current] span { width: 44px; background: linear-gradient(#fff, #fff) no-repeat left / 100% 100%; }
+[data-pasa] .punto[aria-current] span { animation: llena 6s linear forwards; }
+@keyframes llena { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+.pausa span { width: 14px; height: 16px; border-inline: 5px solid currentColor; }
+.pausa[aria-label^='Pasar'] span { width: 0; height: 0; border-block: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; }
+
+/* ---- Detalles al entrar en pantalla (navegadores que lo permiten) ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .entra, #menu-del-dia [data-daily] li { animation: entra linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .gira { animation: gira linear both; animation-timeline: view(); }
+    @keyframes entra { from { translate: -2.5rem 0; opacity: 0.2; } }
+    @keyframes gira { from { rotate: -120deg; } to { rotate: 60deg; } }
+  }
+}
+
+/* ---- Móviles pequeños: todo cabe sin pisarse ---- */
+@media (max-width: 767.98px) and (max-height: 38rem) {
+  .mueve .fijo-rueda { padding-top: 1.25rem; }
+  .mueve .fijo-rueda .title { font-size: 1.7rem; }
+  .mueve .fijo-rueda [data-rueda] { margin-top: 0.25rem; }
+  .mueve .fijo-rueda [data-item] img { width: min(50vw, 27svh); }
+  .mueve .fijo-rueda [data-item] .nombre { font-size: 1.8rem; margin-top: 0.4rem; }
+  .mueve .fijo-rueda .pie-rueda { margin-top: 0.25rem; padding-bottom: 0.5rem; }
+  .mueve .escena-burger .title-xl { font-size: 1.9rem; }
+  .mueve .escena-burger .burger-texto p { font-size: 1.05rem; margin-top: 0.4rem; }
+  .mueve .burger-caja { gap: 0.6rem; }
+}

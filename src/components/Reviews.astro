@@ -1,0 +1,32 @@
+---
+/** Reseñas de 5 estrellas. Salen de src/data/reviews.ts: con texto se ve la frase; sin texto, solo quién la puso. */
+import { business } from '../data/business';
+import { reviews } from '../data/reviews';
+import Icon from './Icon.astro';
+const five = reviews.filter((r) => r.rating === 5);
+const withText = five.filter((r) => r.text);
+const list = withText.length ? withText : five;
+---
+<section id="resenas" class="on-dark overflow-clip bg-olive py-14 text-white sm:py-20" aria-labelledby="t-res">
+  <div data-resenas class="wrap text-center" role="group" aria-roledescription="carrusel" aria-labelledby="t-res">
+    <h2 id="t-res" class="title">Nos han puesto cinco estrellas</h2>
+    <div data-pista class="resenas mt-6">
+      {list.map((r, i) => (
+        <figure data-resena data-ve={i === 0 ? '' : undefined} inert={i > 0} class="flex flex-col items-center justify-center">
+          <p role="img" aria-label="5 de 5 estrellas" class="estrellas">{[0, 1, 2, 3, 4].map((k) => <span aria-hidden="true" style={`--k:${k}`}>★</span>)}</p>
+          {r.text && <blockquote class:list={['mt-4 max-w-3xl font-serif leading-[1.18] text-balance', r.text.length > 220 ? 'text-xl sm:text-3xl' : r.text.length > 110 ? 'text-[1.6rem] sm:text-4xl' : 'text-[2rem] sm:text-5xl']}>«{r.text}»</blockquote>}
+          <figcaption class:list={['mt-4', r.text ? 'text-lg font-bold' : 'font-serif text-[2.1rem] leading-tight sm:text-5xl']}>{r.author}</figcaption>
+        </figure>
+      ))}
+    </div>
+    {list.length > 1 && (
+      <div class="solo-js mt-4 flex items-center justify-center gap-1">
+        <button type="button" data-paso="-1" aria-label="Reseña anterior" class="inline-flex h-12 w-12 items-center justify-center"><Icon name="arrow-left" size={24} /></button>
+        {list.map((_, i) => <button type="button" data-punto aria-label={`Reseña ${i + 1} de ${list.length}`} aria-current={i === 0 ? 'true' : undefined} class="punto"><span></span></button>)}
+        <button type="button" data-paso="1" aria-label="Reseña siguiente" class="inline-flex h-12 w-12 items-center justify-center"><Icon name="arrow-right" size={24} /></button>
+        <button type="button" data-pausa hidden aria-label="Parar las reseñas" class="pausa inline-flex h-12 w-12 items-center justify-center"><span aria-hidden="true"></span></button>
+      </div>
+    )}
+    <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center font-bold underline underline-offset-4">Leer reseñas en Google<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+  </div>
+</section>
