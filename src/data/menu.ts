@@ -72,7 +72,8 @@ export function formatPrice(value: number): string {
 /** Suplementos de bocadillos y montados (se usa en la nota al pie de la tabla). */
 export const supplements = { montadito: 1, bocadillo: 1.5 };
 
-// TODO: validar alérgenos con el restaurante
+// Alérgenos: suma de los del encargo inicial y los iconos de la web anterior (barracu.es, leídos el 24-12-2026).
+// TODO: validar alérgenos con el restaurante (p. ej. barracu.es avisa de crustáceos en calamares, chopitos, sepia y rabas)
 const categoryData: CategoryData[] = [
   {
     slug: 'combos',
@@ -84,12 +85,12 @@ const categoryData: CategoryData[] = [
       {
         name: 'Calamares, alioli y croquetas',
         price: 18,
-        allergens: ['moluscos', 'huevo', 'gluten', 'lacteos', 'soja'],
+        allergens: ['moluscos', 'huevo', 'gluten', 'lacteos', 'soja', 'crustaceos'],
       },
       {
         name: 'Chopitos, alioli y cazón',
         price: 18,
-        allergens: ['moluscos', 'huevo', 'gluten', 'lacteos', 'sulfitos', 'pescado'],
+        allergens: ['moluscos', 'huevo', 'gluten', 'lacteos', 'sulfitos', 'pescado', 'crustaceos'],
       },
     ],
   },
@@ -104,25 +105,25 @@ const categoryData: CategoryData[] = [
         name: 'Fritura de pescado',
         description: 'Cazón, chopitos, boquerones fritos, calamares y gambón.',
         price: 22,
-        allergens: ['crustaceos', 'moluscos', 'pescado', 'gluten', 'huevo'],
+        allergens: ['crustaceos', 'moluscos', 'pescado', 'gluten', 'huevo', 'soja', 'lacteos'],
       },
       {
         name: 'Chopitos',
         description: 'Chopitos fritos y crujientes.',
         price: 14,
-        allergens: ['moluscos', 'gluten', 'huevo'],
+        allergens: ['moluscos', 'gluten', 'huevo', 'crustaceos'],
       },
       {
         name: 'Sepia a la plancha',
         description: 'Sepia tierna a la plancha.',
         price: 14,
-        allergens: ['moluscos'],
+        allergens: ['moluscos', 'crustaceos'],
       },
       {
         name: 'Rabas de calamar',
         description: 'Rabas fritas con alioli.',
         price: 12,
-        allergens: ['moluscos', 'gluten', 'huevo'],
+        allergens: ['moluscos', 'gluten', 'huevo', 'crustaceos'],
       },
       {
         name: 'Boquerones fritos',
@@ -140,7 +141,7 @@ const categoryData: CategoryData[] = [
         name: 'Calamares',
         description: 'Calamares a la romana con limón.',
         price: 14,
-        allergens: ['moluscos', 'gluten'],
+        allergens: ['moluscos', 'gluten', 'crustaceos'],
       },
       {
         name: 'Gambón a la plancha',
@@ -167,13 +168,13 @@ const categoryData: CategoryData[] = [
         description:
           'Lechuga, tomate, cebolla caramelizada, queso de cabra, jamón, frutos secos y crema de vinagre / vinagre de Módena.',
         price: 14,
-        allergens: ['lacteos', 'frutos-cascara', 'sulfitos', 'mostaza'],
+        allergens: ['lacteos', 'frutos-cascara', 'sulfitos', 'mostaza', 'gluten', 'huevo', 'pescado'],
       },
       {
         name: 'Ensalada mixta',
         description: 'Lechuga, tomate, cebolla, espárragos, huevo cocido y atún.',
         price: 10,
-        allergens: ['huevo', 'pescado'],
+        allergens: ['huevo', 'pescado', 'gluten'],
       },
     ],
   },
@@ -215,7 +216,7 @@ const categoryData: CategoryData[] = [
         name: 'Oreja a la plancha',
         description: 'Oreja de cerdo a la plancha, crujiente y dorada.',
         price: 11,
-        allergens: [],
+        allergens: ['gluten'],
       },
       {
         name: 'Cachopo de ternera trinchado',
@@ -227,7 +228,7 @@ const categoryData: CategoryData[] = [
         name: 'Patatas bravioli',
         description: 'Patatas con salsa brava y alioli.',
         price: 8,
-        allergens: ['huevo'],
+        allergens: ['huevo', 'gluten'],
       },
       {
         name: 'Patatas bravas',
@@ -263,7 +264,7 @@ const categoryData: CategoryData[] = [
         name: 'Morcilla de Burgos',
         description: 'Morcilla de arroz con pimientos.',
         price: 12,
-        allergens: [],
+        allergens: ['gluten'],
       },
       {
         name: 'Fingers de pollo',
@@ -281,7 +282,7 @@ const categoryData: CategoryData[] = [
         name: 'Revuelto de morcilla',
         description: 'Revuelto de huevo con morcilla y cebolla caramelizada.',
         price: 12,
-        allergens: ['huevo'],
+        allergens: ['huevo', 'gluten'],
       },
       {
         name: 'Queso curado',
@@ -320,7 +321,7 @@ const categoryData: CategoryData[] = [
         name: 'Bocadillo de calamares',
         description: 'Calamares fritos y dorados.',
         prices: { montadito: 5.5, bocadillo: 8.5 },
-        allergens: ['gluten', 'moluscos'],
+        allergens: ['gluten', 'moluscos', 'crustaceos'],
       },
       {
         name: 'Bocadillo de lomo a la plancha',

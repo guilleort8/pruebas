@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import file from '../data/menu-del-dia.json';
-import { longDate, parseDailyMenus, pickDate } from './dailyMenu';
+import { longDate, parseDailyMenus, parseExample, pickDate } from './dailyMenu';
 
 const day = (fecha: string, extra = {}) => ({ fecha, primeros: ['A', 'B'], segundos: [{ nombre: 'C', alergenos: ['gluten'] }], ...extra });
 const file_ = (...menus: object[]) => ({ precio: 13, incluye: 'Pan, vino, postre o café', menus });
@@ -25,6 +25,11 @@ describe('menú del día', () => {
     expect(pickDate(dates, '2027-01-07')).toBe('2027-01-07');
     expect(pickDate(dates, '2027-01-08')).toBe('2027-01-09');
     expect(pickDate(dates, '2027-01-10')).toBeUndefined();
+  });
+  it('lee el menú de muestra, con el precio de la casa', () => {
+    expect(parseExample(file_())).toBeUndefined();
+    expect(parseExample({ ...file_(), ejemplo: { primeros: ['A'], segundos: ['B'] } })).toMatchObject({ precio: 13, primeros: [{ nombre: 'A' }] });
+    expect(() => parseExample({ ...file_(), ejemplo: { primeros: ['A'], segundos: [] } })).toThrow(/faltan los segundos/);
   });
   it('escribe la fecha en español', () => { expect(longDate('2026-12-24')).toBe('Jueves, 24 de diciembre'); });
 });

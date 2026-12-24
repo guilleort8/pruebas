@@ -1,5 +1,9 @@
 {
   "precio": 13,
   "incluye": "Pan, vino, postre o café",
+  "ejemplo": {
+    "primeros": ["Lentejas estofadas", "Macarrones con tomate", "Ensalada mixta", "Crema de verduras"],
+    "segundos": ["Pollo asado con patatas", "Filete de ternera a la plancha", "Merluza a la romana", "Huevos fritos con chorizo"]
+  },
   "menus": []
 }

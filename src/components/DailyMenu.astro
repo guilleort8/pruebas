@@ -3,35 +3,37 @@
 import { business } from '../data/business';
 import file from '../data/menu-del-dia.json';
 import { allergenLabels, formatPrice } from '../data/menu';
-import { longDate, parseDailyMenus } from '../lib/dailyMenu';
+import { longDate, parseDailyMenus, parseExample } from '../lib/dailyMenu';
 import { isoDate } from '../lib/openingHours';
 import Icon from './Icon.astro';
 interface Props { title?: boolean }
 const { title: showTitle = true } = Astro.props;
 const today = isoDate(new Date());
 const menus = parseDailyMenus(file).filter((m) => m.fecha >= today);
+/** Solo en la web de prueba: la plantilla con platos de muestra, bien señalada. */
+const example = process.env.NOINDEX === 'true' ? parseExample(file) : undefined;
 ---
 {showTitle && <h2 id="t-menu" class="title-xl">Menú del día</h2>}
-{menus.map((m) => (
-  <div data-daily={m.fecha} data-price={formatPrice(m.precio)} hidden>
-    <p class="mt-2 flex flex-wrap items-baseline gap-x-5 text-xl"><span><span data-daily-next hidden>Próximo menú · </span>{longDate(m.fecha)}</span><strong class="precio-dia num font-serif text-[2.25rem] leading-tight font-normal text-olive">{formatPrice(m.precio)}</strong></p>
-    <div class="mt-5 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+{[...menus.map((m) => ({ m, sample: false })), ...(example ? [{ m: example, sample: true }] : [])].map(({ m, sample }) => (
+  <div data-daily={sample ? undefined : m.fecha} data-daily-example={sample} data-price={formatPrice(m.precio)} hidden={!sample}>
+    <p class="mt-1 flex items-baseline justify-between gap-x-2 text-base sm:text-lg md:justify-start"><span>{sample ? <><strong class="mr-1.5 rounded bg-olive px-1.5 py-0.5 text-xs text-white">Ejemplo</strong><span data-daily-today>{longDate(today)}</span></> : <><span data-daily-next hidden>Próximo menú · </span>{longDate(m.fecha)}</>}</span><strong class="precio-dia num shrink-0 font-serif text-[2.25rem] leading-none font-normal text-olive">{formatPrice(m.precio)}</strong></p>
+    <div class="mt-3 grid gap-x-10 gap-y-4 sm:grid-cols-2">
       {([['Primeros', m.primeros], ['Segundos', m.segundos]] as const).map(([title, dishes]) => (
         <div>
-          <h3 class="border-b-2 border-olive/60 pb-1.5 font-serif text-[1.75rem] leading-tight">{title}</h3>
+          <h3 class="border-b-2 border-olive/60 pb-1 font-serif text-2xl leading-tight">{title}</h3>
           <ul>
             {dishes.map((d) => (
-              <li class="border-b border-olive/20 py-2.5 text-lg leading-snug">{d.nombre}{d.alergenos.length > 0 && <span class="block text-sm text-gris">Alérgenos: {d.alergenos.map((a) => allergenLabels[a].toLowerCase()).join(', ')}</span>}</li>
+              <li class="border-b border-olive/20 py-1.5 text-lg leading-snug last:border-0">{d.nombre}{d.alergenos.length > 0 && <span class="block text-sm text-gris">Alérgenos: {d.alergenos.map((a) => allergenLabels[a].toLowerCase()).join(', ')}</span>}</li>
             ))}
           </ul>
         </div>
       ))}
     </div>
-    <p class="mt-6 text-xl font-bold">{m.incluye}</p>
-    <p class="mt-1 text-sm text-gris">Si tienes alguna alergia o intolerancia, consúltanos antes de pedir.</p>
+    <p class="mt-3 text-lg font-bold">{m.incluye}</p>
+    <p class="mt-0.5 text-sm text-gris">Si tienes alguna alergia o intolerancia, consúltanos antes de pedir.</p>
   </div>
 ))}
-<div data-daily-none>
+<div data-daily-none hidden={!!example}>
   <p class="precio-dia mt-2 num font-serif text-[2.25rem] leading-tight text-olive">{formatPrice(file.precio)}</p>
   <p class="mt-1 text-xl font-bold">{file.incluye}</p>
   <p class="mt-3 max-w-md text-lg leading-snug">Los platos de hoy, en nuestro Instagram.</p>

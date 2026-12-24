@@ -37,6 +37,12 @@ export function parseDailyMenus(json: unknown): DailyMenu[] {
   }).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
+/** Menú de muestra (`ejemplo` en el JSON): enseña la plantilla en la web de prueba mientras no haya menús. Nunca sale en la definitiva. */
+export function parseExample(json: unknown): DailyMenu | undefined {
+  const data = json as { ejemplo?: object };
+  return data.ejemplo && parseDailyMenus({ ...data, menus: [{ ...data.ejemplo, fecha: '2000-01-01' }] })[0];
+}
+
 /** El de hoy o, si no hay, el siguiente ya apuntado. Nunca uno pasado. `dates` va en orden. */
 export const pickDate = (dates: string[], today: string): string | undefined => dates.find((d) => d >= today);
 

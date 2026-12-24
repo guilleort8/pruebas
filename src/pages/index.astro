@@ -10,7 +10,6 @@ import PdfButton from '../components/PdfButton.astro';
 import Plate from '../components/Plate.astro';
 import RailArrows from '../components/RailArrows.astro';
 import Reviews from '../components/Reviews.astro';
-import daily from '../data/menu-del-dia.json';
 import '../styles/escenas.css';
 import { business } from '../data/business';
 import { dishPlate, gallery } from '../data/images';
@@ -38,9 +37,9 @@ const { address } = business;
     {index.map(([id, label]) => <a href={`#${id}`} class="tab shrink-0">{label}</a>)}
   </nav>
 
-  <section data-escena class="escena escena-portada">
-   <div data-fijo class="fijo fijo-portada lg:grid lg:min-h-[36rem] lg:grid-cols-2">
-    <div class="bienvenida px-4 pt-8 pb-9 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:py-16 lg:pr-12 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
+  <section data-escena="bienvenida" class="escena escena-portada">
+   <div class="lg:grid lg:min-h-[36rem] lg:grid-cols-2">
+    <div class="bienvenida relative z-1 px-4 pt-8 pb-9 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:py-16 lg:pr-12 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
       <h1 class="font-serif text-[2.9rem] leading-[1] sm:text-6xl xl:text-7xl">Bienvenido a Barracu</h1>
       <p class="mt-4 max-w-md text-xl leading-snug">Cocina tradicional y casera en Fuenlabrada. Raciones para compartir, bocadillos, hamburguesas y pescado.</p>
       <div class="mt-6 grid gap-3 sm:flex sm:flex-wrap">
@@ -53,22 +52,21 @@ const { address } = business;
         <span class="hidden md:inline"><OpenNowBadge /></span>
       </p>
     </div>
-    <div data-mantel class="hojas relative h-72 sm:h-96 lg:h-auto" aria-hidden="true">
+    <div class="hojas relative !bg-sage-light h-72 sm:h-96 lg:h-auto" aria-hidden="true">
      <div class="relative h-72 sm:h-96 lg:absolute lg:inset-0 lg:h-auto">
-      <Plate style="--dx:-7vw;--dy:1svh;--dr:-14deg" slug="huevos-rotos" size={300} eager class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
-      <Plate style="--dx:72vw;--dy:30svh;--dr:38deg" slug="productos-del-mar" size={320} eager class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
-      <Plate style="--dx:-66vw;--dy:24svh;--dr:-34deg" slug="raciones" size={240} eager class="absolute bottom-[-22%] left-[4%] w-[40%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
-      <Plate style="--dx:4vw;--dy:1svh;--dr:16deg" slug="ensaladas" size={240} eager class="absolute top-[-24%] right-[-10%] w-[38%] max-w-[260px] lg:top-[-6%] lg:right-[-4%]" />
+      <Plate style="--dx:-18vw;--dy:1rem;--dr:-22deg" slug="huevos-rotos" size={300} eager class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
+      <Plate style="--dx:26vw;--dy:4rem;--dr:30deg" slug="productos-del-mar" size={320} eager class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
+      <Plate style="--dx:-22vw;--dy:0rem;--dr:-26deg" slug="raciones" size={240} eager class="absolute bottom-[4%] left-[3%] w-[36%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
+      <Plate style="--dx:14vw;--dy:0.5rem;--dr:20deg" slug="ensaladas" size={240} eager class="absolute top-[-24%] right-[-10%] w-[38%] max-w-[260px] lg:top-[-6%] lg:right-[-4%]" />
      </div>
     </div>
-    <div class="anuncio" aria-hidden="true"><div><p class="font-serif text-[2.4rem] leading-none">Menú del día</p><p data-daily-price class="num mt-2 font-serif text-[min(6rem,24vw)] leading-none text-olive">{formatPrice(daily.precio)}</p></div></div>
    </div>
   </section>
 
 
   <section id="menu-del-dia" class="hojas hojas-b !bg-sage-light" aria-labelledby="t-menu">
     <div class="wrap grid md:grid-cols-[2fr_1fr]">
-      <div class="py-10 md:py-14 md:pr-12">
+      <div class="pt-7 pb-6 md:py-14 md:pr-12">
         <DailyMenu />
       </div>
       <div class="flex items-center gap-5 border-t border-olive/20 py-6 md:-mt-10 md:flex-col md:items-start md:justify-end md:border-t-0 md:py-0 md:pb-12">
@@ -78,11 +76,11 @@ const { address } = business;
     </div>
   </section>
 
-  <section data-escena id="categorias" class="escena escena-rueda" style={`--n:${categories.length - 1}`} aria-labelledby="t-cat">
-   <div data-fijo class="fijo fijo-rueda pt-12 max-md:pb-10 sm:pt-16">
+  <section id="categorias" aria-labelledby="t-cat">
+   <div class="rueda-caja pt-10 max-md:pb-10 sm:pt-16">
     <div class="wrap flex items-end justify-between gap-4">
       <h2 id="t-cat" class="title">¿Qué te apetece?</h2>
-      <RailArrows rail="rail-cat" name="Categorías" />
+      <RailArrows rail="rail-cat" name="Categorías" mobile />
     </div>
     <ul id="rail-cat" data-rueda class="rail rail-bleed mt-5 gap-3 pb-3 sm:gap-5">
       {categories.map((c, i) => {

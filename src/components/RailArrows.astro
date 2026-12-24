@@ -1,10 +1,10 @@
 ---
 import Icon from './Icon.astro';
-interface Props { rail: string; name: string }
-const { rail, name } = Astro.props;
+interface Props { rail: string; name: string; /** También en el móvil */ mobile?: boolean }
+const { rail, name, mobile } = Astro.props;
 const c = 'inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 border-current/30 hover:border-current disabled:opacity-30';
 ---
-<div class="solo-js hidden shrink-0 gap-2 md:flex">
+<div class:list={['solo-js shrink-0 gap-2', mobile ? 'flex' : 'hidden md:flex']}>
   <button type="button" data-rail-for={rail} data-step="-1" aria-label={`${name}: anteriores`} class={c}><Icon name="arrow-left" /></button>
   <button type="button" data-rail-for={rail} data-step="1" aria-label={`${name}: siguientes`} class={c}><Icon name="arrow-right" /></button>
 </div>

@@ -77,7 +77,7 @@ const schemaImageUrl = canonicalAssetUrl(ogImage.src);
 
     <script is:inline>
       document.documentElement.classList.add('js');
-      if (matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 30rem)').matches) document.documentElement.classList.add('mueve');
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('mueve');
       // Alérgenos ocultos: se aplican antes de pintar, aunque el resto tarde en cargar
       try {
         var off = JSON.parse(localStorage.getItem('barracu:alergenos') || '[]').filter(function (a) { return /^[a-z-]+$/.test(a); });
