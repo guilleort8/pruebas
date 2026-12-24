@@ -53,6 +53,7 @@ const plates = Object.fromEntries(categories.flatMap((c) => c.dishes.map((d) => 
   <div class="hoja-cuerpo flex-1">
     <p data-find-menu hidden class="mb-3 rounded-lg bg-sage-light p-4">El menú del día lo publicamos cada día en Instagram. <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="link inline-flex min-h-11 items-center">Ver el menú de hoy<span class="sr-only"> (se abre en una pestaña nueva)</span></a></p>
     <p data-find-allergens hidden class="mb-3 rounded-lg bg-sage-light p-4">¿Buscas platos sin algún alérgeno? <button type="button" data-open-sheet="hoja-filtro" class="link min-h-11">Ocultar alérgenos</button></p>
+    <p data-filter-on hidden class="mb-3 border-l-4 border-tomate pl-3 text-[0.9375rem]">Ocultos los platos que declaran <strong data-filter-names></strong>. No es una garantía: confírmalo. <button type="button" data-open-sheet="hoja-filtro" class="link min-h-11">Cambiar</button></p>
     <p data-find-info class="num text-sm text-gris"></p>
     <ul data-find-list></ul>
     <ul data-find-index class="grid grid-cols-3 gap-x-2 gap-y-4">

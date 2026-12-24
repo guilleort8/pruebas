@@ -37,10 +37,13 @@ export function initDeck() {
     const el = document.createElement('div');
     el.className = 'carta-mazo';
     if (i) el.setAttribute('aria-hidden', 'true'); // las de detrás solo son decoración
-    el.innerHTML = '<img alt="" width="180" height="180" draggable="false"><p data-c></p><p data-n></p><p data-d></p><p data-p></p><p data-a></p><b data-si aria-hidden="true">Me apetece</b><b data-no aria-hidden="true">Paso</b>';
+    el.innerHTML = '<img alt="" width="160" height="160" draggable="false"><p data-c></p><p data-n></p><p data-d></p><p data-p></p><p data-a></p><b data-si aria-hidden="true">Me apetece</b><b data-no aria-hidden="true">Paso</b>';
     const set = (s: string, t: string) => { el.querySelector(s)!.textContent = t; };
-    el.querySelector('img')!.src = plates[id(e)]!;
-    set('[data-c]', names[e.slug] === e.name ? '' : names[e.slug]!);
+    const img = el.querySelector('img')!;
+    img.src = plates[id(e)]!;
+    if (['bocadillos', 'tostajos'].includes(e.slug) || id(e) === 'raciones/queso-curado') img.className = 'tabla'; // apaisado: puede ir más grande
+    const cat = names[e.slug]!; // "Bocadillo de…" ya dice su categoría
+    set('[data-c]', cat.slice(0, 5) === e.name.slice(0, 5) ? '' : cat);
     set('[data-n]', e.name);
     set('[data-d]', e.dish.description ?? '');
     set('[data-p]', [e.label, priceText(e.price)].filter(Boolean).join(' · '));

@@ -80,6 +80,8 @@
   /* Precio: al tocarlo se apunta en la lista */
   .pick { font-variant-numeric: tabular-nums; @apply flex min-h-11 items-stretch overflow-hidden rounded-lg border-2 border-olive/35 bg-white font-bold whitespace-nowrap text-ink transition-colors duration-150 hover:border-olive; }
   .pick-solo { min-width: 9.5rem; }
+  .lista { container-type: inline-size; }
+  [data-find-list] .pick-solo { min-width: 6.75rem; }
   .pick button { @apply min-h-11; }
   .pick button:focus-visible { outline-offset: -4px; }
   .pick [data-add] { @apply flex flex-1 items-center justify-between gap-2 py-1 pr-2 pl-3; }
@@ -174,6 +176,14 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   @view-transition { navigation: none; }
 }
 
+/* En columnas estrechas: nombre y precio en la primera línea, y el resto del texto a todo el ancho */
+@container (min-width: 17.5rem) and (max-width: 30rem) {
+  .linea:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0.15rem; }
+  .linea > div:first-child { display: contents; }
+  .linea > .pick { grid-area: 1 / 2; }
+  .linea > div:first-child > p { grid-column: 1 / -1; margin-top: 0.15rem; }
+}
+
 /* Papel: la carta a dos columnas sin menús ni botones; con Mi lista abierta, solo la lista */
 .solo-papel { display: none; }
 @media print {
@@ -188,6 +198,7 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   [data-section] { padding-top: 0 !important; margin-bottom: 6mm; }
   [data-section] > div:first-child { break-after: avoid; }
   [data-dish] { break-inside: avoid; padding: 2mm 0 !important; }
+  .lista { container-type: normal; }
   li[data-dish] { gap: 3mm !important; }
   li[data-dish]:has(.grid) { display: block !important; }
   li[data-dish] > .grid { width: auto !important; margin-top: 1mm; }

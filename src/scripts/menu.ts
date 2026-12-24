@@ -119,7 +119,7 @@ export function initMenu() {
       const to = d < 0 ? next : prev;
       if (to && (Math.abs(d) > innerWidth * 0.28 || (Math.abs(d) > 40 && v > 0.45))) {
         setDir(`${d < 0 ? 'siguiente' : 'anterior'} deslizado`);
-        pager.style.transition = 'transform .15s ease-in';
+        pager.style.transition = 'transform .15s ease-out';
         pager.style.transform = `translateX(${d < 0 ? -105 : 105}%)`;
         sign.textContent = (d < 0 ? nextName : prevName)!;
         sign.classList.add('visible');

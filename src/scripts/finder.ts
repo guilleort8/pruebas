@@ -2,7 +2,7 @@
 import { categories, searchText } from '../data/menu';
 import { pickHtml } from '../lib/pick';
 import { asksAllergens, asksDailyMenu, matcher } from '../lib/search';
-import { hiddenAllergens } from './filter';
+import { allergenNames, hiddenAllergens } from './filter';
 import { catalog, render, warning, type Entry } from './list';
 import { announce } from './live';
 
@@ -34,20 +34,23 @@ export function initFinder() {
     shown.sort((a, b) => Number(b[1].options[0]!.slug === here) - Number(a[1].options[0]!.slug === here)); // primero, la categoría en la que está
     for (const [id, d] of shown) {
       const e = d.options[0]!, li = document.createElement('li');
-      li.className = 'flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-ink/12 py-3';
-      li.innerHTML = `<img alt="" width="52" height="52" loading="lazy" class="plato w-13 shrink-0"><a data-close-sheet class="min-w-0 flex-1 basis-32 leading-snug"><strong class="block underline decoration-sage decoration-2 underline-offset-4"></strong><span class="text-sm text-gris"></span><span class="block text-sm font-bold text-tomate"></span></a>
+      li.className = 'flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-ink/12 py-3';
+      li.innerHTML = `<img alt="" width="44" height="44" loading="lazy" class="plato w-11 shrink-0"><a data-close-sheet class="min-w-0 flex-1 basis-28 leading-snug"><strong class="block underline decoration-sage decoration-2 underline-offset-4"></strong><span class="text-sm text-gris"></span><span class="block text-sm text-gris"></span><span class="block text-sm font-bold text-tomate"></span></a>
         <div class="${d.options.length > 1 ? 'grid w-full grid-cols-2 gap-2' : ''}">${d.options.map((o) => pickHtml(o, e.name)).join('')}</div>`;
       li.querySelector('img')!.src = plates[id]!;
       const a = li.querySelector('a')!, slug = id.split('/')[1]!;
       a.href = `${here ? `${base}/${e.slug}` : ''}#p-${slug}`;
       a.querySelector('strong')!.textContent = e.name;
-      const [cat, warn] = a.querySelectorAll('span');
-      cat!.textContent = d.cat; warn!.textContent = warning(e.dish);
+      const [cat, has, warn] = a.querySelectorAll('span');
+      cat!.textContent = d.cat;
+      has!.textContent = e.dish.allergens.length ? `Alérgenos: ${allergenNames(e.dish.allergens, ', ')}` : 'Consulta alérgenos con el personal'; warn!.textContent = warning(e.dish);
       list.append(li);
     }
     render(); // pone las cantidades que ya haya en la lista
     const hidden = found.length - shown.length;
-    const info = `${shown.length === 1 ? '1 plato' : `${shown.length} platos`}${hidden ? `. ${hidden === 1 ? 'Hay 1 más oculto' : `Hay ${hidden} más ocultos`} por tus alérgenos` : ''}`;
+    const hint = asksDailyMenu(q) || asksAllergens(q);
+    $('[data-find-index]').hidden = found.length > 0 || hint;
+    const info = !found.length ? (hint ? '' : `No tenemos «${q}» en la carta de la web. Prueba por categorías:`) : `${shown.length === 1 ? '1 plato' : `${shown.length} platos`}${hidden ? `. ${hidden === 1 ? 'Hay 1 más oculto' : `Hay ${hidden} más ocultos`} por tus alérgenos` : ''}`;
     $('[data-find-info]').textContent = info;
     announce(info);
   }

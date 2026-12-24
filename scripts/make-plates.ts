@@ -243,7 +243,7 @@ const dishArt: Record<string, () => string> = {
   'tostajos/tostajo-de-atun': () => tostajo(() => put_([[-30, -46], [4, -54], [34, -40], [-34, -8], [0, -14], [34, 0], [-28, 34], [8, 26], [34, 44], [-6, 60]], atun) + at(-4, -30, 18, tiraPimiento()) + at(4, 12, -12, tiraPimiento()) + at(-4, 48, 10, tiraPimiento())),
   // Hamburguesas
   'hamburguesas/hamburguesa-caramelizada': () => burger(hojas() + around(3, 72, () => cabra(), 1.05, 0.4) + around(6, 74, () => tiraPimiento('#A6602C'), 0.9, 1)),
-  'hamburguesas/hamburguesa-barracu': () => burger(hojas(82) + at(62, 44, 0, egg(0.9)) + around(4, 78, () => jamon(0.6), 1, 2.2) + lonchaQueso(20) + lonchaQueso(62), 1.04),
+  'hamburguesas/hamburguesa-barracu': () => burger(hojas(82) + at(-74, -52, 0, egg(0.9)) + around(4, 78, () => jamon(0.6), 1, 2.2) + lonchaQueso(20) + lonchaQueso(62), 1.04),
   'hamburguesas/hamburguesa-de-pollo-crujiente': () => burger(hojas() + around(4, 74, () => beicon(), 0.8, 0.3) + lonchaQueso(20) + blob(88, C.rebozadoOsc, 0.06, 12) + at(0, -2, 0, blob(86, C.rebozado, 0.06, 12)), 1, C.rebozadoOsc),
   'hamburguesas/hamburguesa-junior': () => burger(lonchaQueso(20), 0.84),
   // Sándwiches

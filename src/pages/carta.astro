@@ -43,7 +43,7 @@ import { url } from '../lib/url';
               </div>
               <Plate slug={c.slug} size={88} class="w-[88px] shrink-0" />
             </div>
-            <ul class:list={[!c.dishes.some((d) => d.prices) && 'xl:grid xl:grid-cols-2 xl:gap-x-12']}>{c.dishes.map((d) => <Dish dish={d} slug={c.slug} byPhone={c.byPhone} level="h3" />)}</ul>
+            <ul class:list={['lista', !c.dishes.some((d) => d.prices) && 'xl:grid xl:grid-cols-2 xl:gap-x-12']}>{c.dishes.map((d) => <Dish dish={d} slug={c.slug} byPhone={c.byPhone} level="h3" />)}</ul>
             {c.dishes.some((d) => d.prices) && <p class="mt-3 text-[0.9375rem]">{c.note}</p>}
             {c.byPhone && <p class="mt-4"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" /><span>Llamar para encargar<span class="num hidden md:inline"> · {business.phoneDisplay}</span></span></a></p>}
           </section>

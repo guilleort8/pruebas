@@ -85,6 +85,8 @@ const schemaImageUrl = canonicalAssetUrl(ogImage.src);
           st.id = 'filtro-previo';
           st.textContent = off.map(function (a) { return 'li[data-allergens~="' + a + '"]'; }).join() + '{display:none!important}';
           document.head.append(st);
+          // Si el programa principal no llega a cargar, no dejamos la carta medio vacía sin explicación
+          setTimeout(function () { st.remove(); }, 6000);
         }
       } catch (_) {}
       // Dirección del deslizamiento al cambiar de categoría
