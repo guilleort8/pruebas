@@ -1,6 +1,6 @@
 ---
 /** Aviso de filtro puesto, pistas del buscador y mensaje cuando no queda ningún plato. */
-import { business } from '../data/business';
+import { url } from '../lib/url';
 import Icon from './Icon.astro';
 ---
 <div data-filter-on hidden data-filter-note class="mt-4 mb-6 border-l-4 border-tomate pl-3 text-[0.9375rem]">
@@ -8,7 +8,7 @@ import Icon from './Icon.astro';
   <p>Que un plato siga a la vista no quiere decir que sea apto: puede haber trazas o faltar datos. Confírmalo con nosotros antes de pedir.</p>
   <p data-filter-unknown class="mt-1">De los marcados <span class="font-bold text-tomate">sin datos</span> no tenemos la información.</p>
 </div>
-<p data-hint-menu hidden class="mt-4 rounded-lg bg-sage-light p-4">El menú del día lo publicamos cada día en Instagram. <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="link inline-flex min-h-11 items-center">Ver el menú de hoy<span class="sr-only"> (se abre en una pestaña nueva)</span></a></p>
+<p data-hint-menu hidden class="mt-4 rounded-lg bg-sage-light p-4">El menú del día cambia a diario. <a href={`${url('/')}#menu-del-dia`} class="link inline-flex min-h-11 items-center">Ver el menú de hoy</a></p>
 <p data-hint-allergens hidden class="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-sage-light p-4">¿Buscas platos sin algún alérgeno? <button type="button" data-open-sheet="hoja-filtro" class="btn btn-olive"><Icon name="filter" size={18} />Ocultar alérgenos</button></p>
 <div data-empty hidden class="py-12 text-center">
   <p class="font-serif text-2xl" data-empty-text></p>

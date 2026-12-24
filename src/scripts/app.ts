@@ -1,5 +1,6 @@
 import { openingHours, specialDays } from '../data/business';
 import { getOpenStatus, getZonedParts, isoDate, shortStatus } from '../lib/openingHours';
+import { initDaily } from './daily';
 import { initDeck } from './deck';
 import { initFilter } from './filter';
 import { initFinder } from './finder';
@@ -80,4 +81,5 @@ initFilter();
 initList(openSheet);
 initFinder();
 initMenu();
+initDaily();
 initDeck();

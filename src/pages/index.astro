@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import AddButton from '../components/AddButton.astro';
+import DailyMenu from '../components/DailyMenu.astro';
 import HoursList from '../components/HoursList.astro';
 import Icon from '../components/Icon.astro';
 import OpenNowBadge from '../components/OpenNowBadge.astro';
@@ -74,9 +75,7 @@ const { address } = business;
   <section id="menu-del-dia" class="on-dark mt-14 bg-olive text-white sm:mt-24" aria-labelledby="t-menu">
     <div class="wrap grid md:grid-cols-[2fr_1fr]">
       <div class="py-10 md:py-14 md:pr-12">
-        <h2 id="t-menu" class="title-xl">Menú del día</h2>
-        <p class="mt-3 max-w-md text-xl leading-snug">Lo publicamos cada día en nuestro Instagram.</p>
-        <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="btn btn-white mt-6 min-h-14 px-7 text-lg"><Icon name="instagram" />Ver el menú de hoy<span class="sr-only"> en Instagram (se abre en una pestaña nueva)</span></a>
+        <DailyMenu />
       </div>
       <div class="flex items-center gap-5 border-t border-white/20 py-6 md:-mt-10 md:flex-col md:items-start md:justify-end md:border-t-0 md:py-0 md:pb-12">
         <Plate slug="postre" size={200} class="w-[110px] shrink-0 md:w-[200px]" />

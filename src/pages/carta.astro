@@ -20,7 +20,7 @@ import { url } from '../lib/url';
       <div>
         <h1 class="font-serif text-[2.6rem] leading-none sm:text-6xl">Nuestra carta</h1>
         <p class="no-papel mt-2 text-gris">Toca un precio para apuntarlo en tu lista. Todos incluyen IVA.</p>
-        <p class="no-papel"><a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="link inline-flex min-h-11 items-center">Menú del día, en Instagram<span class="sr-only"> (se abre en una pestaña nueva)</span></a></p>
+        <p class="no-papel"><a href={`${url('/')}#menu-del-dia`} class="link inline-flex min-h-11 items-center">Ver el menú del día</a></p>
       </div>
       <form role="search" class="solo-js relative mt-4 lg:mt-0 lg:w-96">
         <label for="buscar" class="sr-only">Buscar en la carta</label>

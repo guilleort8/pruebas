@@ -1,0 +1,16 @@
+/** Enseña el menú del día que toca según la fecha de Madrid, sin tener que volver a publicar la web. */
+import { pickDate } from '../lib/dailyMenu';
+import { isoDate } from '../lib/openingHours';
+
+export function initDaily() {
+  const all = [...document.querySelectorAll<HTMLElement>('[data-daily]')], none = document.querySelector<HTMLElement>('[data-daily-none]');
+  if (!none) return;
+  const show = () => {
+    const today = isoDate(new Date()), date = pickDate(all.map((m) => m.dataset.daily!), today);
+    all.forEach((m) => { m.hidden = m.dataset.daily !== date; m.querySelector<HTMLElement>('[data-daily-next]')!.hidden = date === today; });
+    none.hidden = !!date;
+  };
+  show();
+  setInterval(show, 60_000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) show(); });
+}

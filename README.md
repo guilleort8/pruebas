@@ -21,6 +21,7 @@ No hace falta saber programar. Abre **Claude Code** en esta carpeta y escribe lo
 
 Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y te confirma cuándo está en la web.
 
+- **Menú del día**: di «menú de mañana: de primero…, de segundo…». Se guarda en `src/data/menu-del-dia.json` y aparece solo el día que toca.
 - **Festivos y vacaciones**: di qué días cerráis o cambiáis el horario y la web lo avisará sola (se guardan en `specialDays`, en `src/data/business.ts`).
 - **Platos nuevos**: cada plato lleva su propio dibujo; al añadir uno hay que dibujarlo también (`npm run platos`).
 
