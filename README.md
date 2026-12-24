@@ -21,6 +21,9 @@ No hace falta saber programar. Abre **Claude Code** en esta carpeta y escribe lo
 
 Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y te confirma cuándo está en la web.
 
+- **Festivos y vacaciones**: di qué días cerráis o cambiáis el horario y la web lo avisará sola (se guardan en `specialDays`, en `src/data/business.ts`).
+- **Platos nuevos**: cada plato lleva su propio dibujo; al añadir uno hay que dibujarlo también (`npm run platos`).
+
 ## 3. Cómo cambiar las fotos y el PDF de la carta
 
 - **Fotos:** deja las fotos nuevas en la carpeta `src/assets/img/` (da igual el nombre) y dile a Claude Code, por ejemplo: «He dejado fotos nuevas en la carpeta de imágenes: usa `calamares.jpg` para Productos del mar y `flan.jpg` para el postre».
@@ -39,6 +42,9 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
 4. Comprobar cuándo se ha propagado el cambio, que el candado (HTTPS) funciona y que `www.barracu.es` lleva a `barracu.es`.
 
 ## 5. Pendiente (TODO)
+
+- Festivos y vacaciones del restaurante.
+- Confirmar los alérgenos de morcilla, bravas, oreja, lacón, chopitos y cazón: no coinciden entre platos parecidos.
 
 - [ ] **Fotos reales**: portada, una por categoría (11), flan y 6 de la galería. Mientras tanto se ven dibujos propios; cada foto sustituye a su dibujo y la galería aparece sola.
 - [ ] **Logo** en imagen (ahora el nombre va en texto).
