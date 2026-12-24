@@ -37,5 +37,13 @@ export function initFilter() {
     save([]);
     if (!b.closest('dialog')) document.querySelector<HTMLElement>('[data-open-sheet="hoja-filtro"]')?.focus();
   }));
+  // Si al filtrar desaparece lo que estabas mirando, te llevamos al aviso que lo explica
+  const sheet = document.getElementById('hoja-filtro'), note = document.querySelector<HTMLElement>('[data-filter-note]');
+  let looking: HTMLElement | undefined;
+  boxes.forEach((b) => b.addEventListener('click', () => { looking ??= [...all('[data-section]')].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.3); }, { capture: true }));
+  sheet?.addEventListener('close', () => {
+    if (looking && !looking.checkVisibility() && note?.checkVisibility()) requestAnimationFrame(() => note.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    looking = undefined;
+  });
   sync();
 }

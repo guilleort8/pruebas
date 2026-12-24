@@ -9,6 +9,8 @@ export function initDaily() {
     const today = isoDate(new Date()), date = pickDate(all.map((m) => m.dataset.daily!), today);
     all.forEach((m) => { m.hidden = m.dataset.daily !== date; m.querySelector<HTMLElement>('[data-daily-next]')!.hidden = date === today; });
     none.hidden = !!date;
+    const price = all.find((m) => !m.hidden)?.dataset.price;
+    if (price) document.querySelectorAll('[data-daily-price]').forEach((p) => (p.textContent = price));
   };
   show();
   setInterval(show, 60_000);

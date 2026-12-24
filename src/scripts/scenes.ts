@@ -12,10 +12,12 @@ export function initScenes() {
 
   // ---- Índice de la portada: marca por dónde va ----
   const tabs = [...(index?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? [])].map((a) => ({ a, to: document.querySelector<HTMLElement>(a.hash)! }));
+  const heroStage = document.querySelector('[data-mantel]')?.closest<HTMLElement>('[data-fijo]');
   let current: HTMLAnchorElement | undefined;
   function mark() {
     const end = innerHeight + scrollY >= document.body.scrollHeight - 4;
-    const on = end ? tabs.at(-1) : tabs.filter((t) => t.to.getBoundingClientRect().top < innerHeight * 0.4).at(-1);
+    const inMenu = root.classList.contains('mueve') && Number(heroStage?.style.getPropertyValue('--p')) > 0.4;
+    const on = end ? tabs.at(-1) : tabs.filter((t) => t.to.getBoundingClientRect().top < innerHeight * 0.4).at(-1) ?? (inMenu ? tabs[0] : undefined);
     if (on?.a === current) return;
     current?.removeAttribute('aria-current');
     current = on?.a;
@@ -32,7 +34,10 @@ export function initScenes() {
   const pinned = () => !!wheelScene && root.classList.contains('mueve') && getComputedStyle(wheelScene.stage).position === 'sticky';
   const startOf = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(el.querySelector('[data-fijo]')!).top || '0');
   function turn(p: number) {
-    const i = Math.round(p * (items.length - 1));
+    // Cada plato se queda un momento quieto en el centro antes de dar paso al siguiente
+    const x = p * (items.length - 1), whole = Math.floor(x), t = clamp((x - whole - 0.5) * 2 + 0.5);
+    wheelScene!.stage.style.setProperty('--q', String((whole + t * t * (3 - 2 * t)) / (items.length - 1)));
+    const i = Math.round(x);
     if (i === active) return;
     active = i;
     items.forEach((x, k) => x.toggleAttribute('data-activo', k === i));
@@ -49,16 +54,20 @@ export function initScenes() {
     });
   }
 
+  /** Parte de la pantalla que falta por subir cuando la escena ya empieza a moverse. */
+  const before = (el: HTMLElement) => Number(el.dataset.antes ?? 0) * innerHeight;
   let raf = 0;
   function frame() {
     raf = 0;
+    if (root.classList.contains('mueve')) advance();
     if (index) mark();
-    if (!root.classList.contains('mueve')) return;
+  }
+  function advance() {
     for (const s of scenes) {
       const r = s.el.getBoundingClientRect();
       if (r.bottom < -200 || r.top > innerHeight + 200) { if (s.last === 0 || s.last === 1) continue; }
       const top = parseFloat(getComputedStyle(s.stage).top) || 0;
-      const p = Math.round(clamp((top - r.top) / range(s)) * 1000) / 1000;
+      const p = Math.round(clamp((top + before(s.el) - r.top) / (range(s) + before(s.el))) * 1000) / 1000;
       if (p === s.last) continue;
       s.last = p;
       s.stage.style.setProperty('--p', String(p));

@@ -30,7 +30,7 @@ const allergens = (d: Dish) => (d.allergens.length ? `Alérgenos: ${d.allergens.
 const byPhone = categories.find((c) => c.byPhone);
 /** Fondos de cada categoría al deslizar (todos claros, para leer bien en negro). */
 const tones = ['#FAF8F2', '#CFE0EA', '#DCE8CC', '#F9DFA0', '#F6C9B4', '#E4EADD'];
-const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La de la casa'], ['que-pido', '¿Qué pido?'], ['encargos-inicio', 'Encargos'], ['resenas', 'Reseñas'], ['donde', 'Horario y sitio']];
+const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La casa'], ['resenas', 'Reseñas'], ['donde', 'Horario'], ['que-pido', '¿Qué pido?'], ['encargos-inicio', 'Encargos']];
 const { address } = business;
 ---
 <BaseLayout title="Barracu | Restaurante en Fuenlabrada · Raciones, bocadillos y cocina casera" description={business.description} path="/" section="inicio" schema={[websiteSchema()]}>
@@ -62,7 +62,7 @@ const { address } = business;
      </div>
     </div>
     <div class="disco-borde" aria-hidden="true"></div>
-    <div class="disco" aria-hidden="true"><p class="font-serif text-[2.4rem] leading-none">Menú del día</p><p class="num mt-2 font-serif text-[min(6rem,24vw)] leading-none text-yema">{formatPrice(daily.precio)}</p></div>
+    <div class="disco" aria-hidden="true"><div><p class="font-serif text-[2.4rem] leading-none">Menú del día</p><p data-daily-price class="num mt-2 font-serif text-[min(6rem,24vw)] leading-none text-yema">{formatPrice(daily.precio)}</p></div></div>
    </div>
   </section>
 
@@ -107,15 +107,15 @@ const { address } = business;
 
   <section class="wrap pt-12 sm:pt-20" aria-labelledby="t-casa">
     <h2 id="t-casa" class="title">También llevan nuestro nombre</h2>
-    <ul class="mt-4 border-t-2 border-ink md:grid md:grid-cols-3 md:gap-x-10">
+    <ul class="rail mt-5 max-md:-mx-4 max-md:gap-4 max-md:px-4 md:grid md:grid-cols-3 md:gap-x-10 md:overflow-visible">
       {others.map(({ slug, dish, option }) => (
-        <li class="entra flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-ink/12 py-5 md:content-start">
-          <img src={plates[key(slug, dish)]} alt="" width="110" height="110" loading="lazy" decoding="async" draggable="false" class="plato w-[92px] shrink-0 sm:w-[110px]" />
-          <div class="min-w-0 flex-1 basis-44">
+        <li class="flex w-[80vw] max-w-sm flex-col md:w-auto">
+          <img src={plates[key(slug, dish)]} alt="" width="260" height="260" loading="lazy" decoding="async" draggable="false" class="plato mx-auto w-[min(62vw,15rem)]" />
+          <div class="mt-3 flex flex-1 flex-col">
             <h3 class="text-xl leading-snug font-bold">{dish.name}</h3>
             <p class="leading-snug text-gris">{dish.description}</p>
-            <p class="mt-1.5 text-sm text-gris">{allergens(dish)}</p>
-            <AddButton option={option} name={dish.name} class="mt-3 w-fit min-w-38" />
+            <p class="mt-1.5 mb-3 text-sm text-gris">{allergens(dish)}</p>
+            <AddButton option={option} name={dish.name} class="mt-auto w-fit min-w-38" />
           </div>
         </li>
       ))}
@@ -123,6 +123,18 @@ const { address } = business;
     <PdfButton />
   </section>
 
+  <div class="mt-14 sm:mt-16"><Reviews /></div>
+
+  <section id="donde" class="wrap grid items-center gap-10 pt-14 sm:pt-16 md:grid-cols-2 md:gap-16" aria-labelledby="t-ven">
+    <div class="mantel -mx-4 flex min-h-72 items-center justify-center px-4 py-10 sm:mx-0 sm:rounded-xl">
+      <div class="cartel">
+        <h2 id="t-ven" class="title">Ven a vernos</h2>
+        <address class="mt-3 text-lg leading-snug">{address.street}<br />{address.postalCode} {address.locality}, {address.region}</address>
+        <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-olive mt-5"><Icon name="pin" />Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+      </div>
+    </div>
+    <div><h3 class="text-lg font-bold">Horario</h3><HoursList class="mt-1 text-lg" /></div>
+  </section>
   <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js mt-14 overflow-hidden bg-yema sm:mt-24" aria-labelledby="t-mazo">
     <div class="wrap grid items-center gap-6 pt-10 pb-5 md:grid-cols-[3fr_2fr]">
       <div>
@@ -155,25 +167,13 @@ const { address } = business;
   )}
 
   {byPhone && (
-    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap" aria-labelledby="t-enc">
-      <Plate slug="encargos" size={220} class="gira w-[130px] shrink-0 md:w-[220px]" />
-      <div class="min-w-0 flex-1 basis-40"><h2 id="t-enc" class="title-s">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p></div>
+    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap pb-14 sm:pb-16" aria-labelledby="t-enc">
+      <Plate slug="encargos" size={220} class="gira shrink-0 max-md:mx-auto max-md:w-[70vw] md:w-[220px]" />
+      <div class="min-w-0 flex-1 basis-full md:basis-40"><h2 id="t-enc" class="title-s">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p></div>
       <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
     </section>
   )}
 
-  <div class="mt-14 sm:mt-16"><Reviews /></div>
-
-  <section id="donde" class="wrap grid items-center gap-10 pt-14 sm:pt-16 md:grid-cols-2 md:gap-16" aria-labelledby="t-ven">
-    <div class="mantel -mx-4 flex min-h-72 items-center justify-center px-4 py-10 sm:mx-0 sm:rounded-xl">
-      <div class="cartel">
-        <h2 id="t-ven" class="title">Ven a vernos</h2>
-        <address class="mt-3 text-lg leading-snug">{address.street}<br />{address.postalCode} {address.locality}, {address.region}</address>
-        <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-olive mt-5"><Icon name="pin" />Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
-      </div>
-    </div>
-    <div><h3 class="text-lg font-bold">Horario</h3><HoursList class="mt-1 text-lg" /></div>
-  </section>
   <FilterSheet />
 </BaseLayout>
 
