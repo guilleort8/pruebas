@@ -13,16 +13,15 @@ let items = new Map<string, number>();
 const read = () => {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '[]') as [string, number][];
-    items = new Map(raw.filter(([k, q]) => catalog.has(k) && q > 0));
+    items = new Map(raw.filter(([k, q]) => typeof catalog.get(k)?.price === 'number' && q > 0));
   } catch { /* sin almacenamiento: la lista vive solo en esta página */ }
 };
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
 const total = () => [...items].reduce((s, [k, q]) => s + (catalog.get(k)!.price ?? 0) * q, 0);
 const count = () => [...items.values()].reduce((a, b) => a + b, 0);
-const someAsk = () => [...items.keys()].some((k) => catalog.get(k)!.price === null);
 const fullName = (e: Entry) => `${e.name}${e.label === 'Montadito' ? ' (montadito)' : ''}`;
 /** "3 platos, 35,00 €" */
-export const summary = () => `${count() === 1 ? '1 plato' : `${count()} platos`}, ${formatPrice(total())}${someAsk() ? ' más lo que está por consultar' : ''}`;
+export const summary = () => `${count() === 1 ? '1 plato' : `${count()} platos`}, ${formatPrice(total())}`;
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify([...items])); } catch { /* nada */ }
@@ -55,7 +54,8 @@ export function toast(text: string, action?: string, run?: () => void, focusActi
   if (box.parentElement !== host) host.append(box); // por encima del panel abierto
   $('[data-toast-text]')!.textContent = text;
   btn.hidden = !action; btn.textContent = action ?? '';
-  btn.onclick = () => { hideToast(); run?.(); };
+  const born = performance.now();
+  btn.onclick = (e) => { if (e.detail && performance.now() - born < 500) return; hideToast(); run?.(); }; // un doble toque en lo de antes no cuenta
   box.dataset.toast = 'on';
   document.documentElement.style.setProperty('--aviso', '5rem'); // que no tape lo que se enfoca con el teclado
   clearTimeout(timer);
@@ -65,7 +65,9 @@ export function toast(text: string, action?: string, run?: () => void, focusActi
   if (focusAction) btn.focus();
 }
 
+let removed = 0;
 function remove(key: string) {
+  removed = performance.now();
   const before = getQty(key), index = [...items.keys()].indexOf(key);
   setQty(key, 0);
   toast(`${fullName(catalog.get(key)!)}: quitado`, 'Deshacer', () => {
@@ -93,12 +95,12 @@ function row(key: string, qty: number) {
   q('[data-p]').textContent = [e.label, qty > 1 && e.price !== null ? `${qty} × ${formatPrice(e.price)} = ${formatPrice(qty * e.price)}` : priceText(e.price)].filter(Boolean).join(' · ');
   const warn = warning(e.dish);
   q('[data-w]').textContent = warn;
-  q('[data-a]').textContent = warn ? '' : e.dish.allergens.length ? `Alérgenos: ${e.dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal';
+  q('[data-a]').textContent = e.dish.allergens.length ? `Alérgenos: ${e.dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}` : 'Consulta alérgenos con el personal';
   q('[data-q]').textContent = String(qty);
   const less = q('[data-less]'), more = q('[data-more]');
   less.textContent = '−'; less.ariaLabel = qty === 1 ? `Quitar ${fullName(e)}` : `Uno menos de ${fullName(e)}`;
   more.ariaLabel = `Uno más de ${fullName(e)}`;
-  less.onclick = () => { if (qty === 1) return remove(key); setQty(key, qty - 1); focus(key, '[data-less]'); say(key); };
+  less.onclick = (ev) => { if (ev.detail && performance.now() - removed < 500) return; if (qty === 1) return remove(key); setQty(key, qty - 1); focus(key, '[data-less]'); say(key); };
   more.onclick = () => { setQty(key, qty + 1); focus(key, '[data-more]'); say(key); };
   li.dataset.key = key;
   const face = li.lastElementChild as HTMLElement;
@@ -120,6 +122,7 @@ export function render() {
   document.querySelectorAll<HTMLElement>('[data-list-count]').forEach((b) => { b.hidden = n === 0; b.textContent = String(n); });
   document.querySelectorAll<HTMLElement>('[data-add]').forEach((b) => {
     const q = getQty(b.dataset.add!);
+    (b as HTMLButtonElement).disabled = false; // sin JavaScript no hacen nada: salen apagados
     b.parentElement!.classList.toggle('puesto', q > 0);
     (b.previousElementSibling as HTMLElement).hidden = q === 0;
     b.querySelector('[data-mas]')!.textContent = q ? String(q) : '+';
@@ -127,9 +130,10 @@ export function render() {
   });
   $('[data-list-items]')!.replaceChildren(...[...items].map(([k, q]) => row(k, q)));
   $('[data-list-empty]')!.hidden = n > 0;
-  $('[data-list-foot]')!.hidden = n === 0;
+  document.querySelectorAll<HTMLElement>('[data-list-some]').forEach((x) => (x.hidden = n === 0));
   $('[data-list-total]')!.textContent = formatPrice(total());
-  $('[data-list-ask]')!.hidden = !someAsk();
+  // Con alérgenos ocultos, los platos de la casa avisan también en la portada
+  document.querySelectorAll<HTMLElement>('[data-ojo]').forEach((x) => { x.textContent = warning(catalog.get(x.dataset.ojo!)!.dish); x.hidden = !x.textContent; });
 }
 
 export function initList(openSheet: (id: string) => void) {
@@ -139,18 +143,23 @@ export function initList(openSheet: (id: string) => void) {
   addEventListener('pageshow', (e) => { if (e.persisted) again(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('dialog[open]')) again(); });
   addEventListener('barracu:filtro', render);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) hideToast(); });
 
-  let added = { key: '', at: 0 };
+  let added = { key: '', at: 0 }, back: HTMLElement | undefined;
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; if (document.activeElement === $('[data-toast-action]')) back?.focus({ preventScroll: true }); hideToast(); });
   document.addEventListener('click', (e) => {
     const less = (e.target as Element).closest<HTMLElement>('[data-sub]');
     if (less) {
       const key = less.dataset.sub!;
       // El "−" acaba de aparecer bajo el dedo: un doble toque no debe sumar y restar
-      if (added.key === key && e.timeStamp - added.at < 500) return;
+      if (added.key === key && e.timeStamp - added.at < 1000) return;
       setQty(key, getQty(key) - 1);
       hideToast(); say(key);
-      if (!getQty(key)) (less.nextElementSibling as HTMLElement).focus({ preventScroll: true });
+      if (!getQty(key)) {
+        const add = less.nextElementSibling as HTMLElement;
+        add.focus({ preventScroll: true });
+        back = add;
+        toast(`${fullName(catalog.get(key)!)}: quitado`, 'Deshacer', () => { setQty(key, getQty(key) + 1); add.focus({ preventScroll: true }); });
+      }
       return;
     }
     const b = (e.target as Element).closest<HTMLElement>('[data-add]');
@@ -159,7 +168,8 @@ export function initList(openSheet: (id: string) => void) {
     if (!getQty(entry.key)) added = { key: entry.key, at: e.timeStamp };
     setQty(entry.key, getQty(entry.key) + 1);
     const warn = warning(entry.dish);
-    toast(`${fullName(entry)}, apuntado${warn ? `. ${warn}` : ''}`, 'Ver lista', () => { b.focus({ preventScroll: true }); openSheet('hoja-lista'); });
+    back = b;
+    toast(`${fullName(entry)}, apuntado${warn ? `. ${warn}` : ` · ${summary()}`}`, 'Ver lista', () => { b.focus({ preventScroll: true }); openSheet('hoja-lista'); });
   });
   $('[data-list-clear]')!.onclick = () => {
     const before = [...items];

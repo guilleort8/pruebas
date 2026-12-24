@@ -12,7 +12,7 @@ export function initDaily() {
     none.hidden = !!date || !!example;
     if (example) example.hidden = !!date;
     const price = all.find((m) => !m.hidden)?.dataset.price;
-    if (price) document.querySelectorAll('[data-daily-price]').forEach((p) => (p.textContent = price));
+    document.querySelectorAll<HTMLElement>('[data-daily-price]').forEach((p) => { p.dataset.usual ??= p.textContent!; p.textContent = price ?? p.dataset.usual; });
   };
   show();
   setInterval(show, 60_000);

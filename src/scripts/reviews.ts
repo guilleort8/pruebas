@@ -12,6 +12,9 @@ export function initReviews() {
   function show(i: number, by: 'reloj' | 'mano') {
     const next = (i + slides.length) % slides.length, dir = i < at ? -1 : 1;
     if (next === at) return;
+    // La que entra se coloca antes en el lado por el que toca
+    const enter = slides[next]!;
+    enter.style.transition = 'none'; enter.removeAttribute('data-sale'); enter.style.setProperty('--dir', String(dir)); void enter.offsetWidth; enter.style.transition = '';
     slides.forEach((s, k) => { s.inert = k !== next; s.toggleAttribute('data-ve', k === next); s.toggleAttribute('data-sale', k === at); s.style.setProperty('--dir', String(dir)); s.style.translate = ''; });
     dots.forEach((d, k) => (k === next ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
     at = next;
@@ -20,6 +23,7 @@ export function initReviews() {
   function label() { pause.setAttribute('aria-label', playing ? 'Parar las reseñas' : 'Pasar las reseñas solas'); box!.toggleAttribute('data-pasa', playing && visible && !held); }
   function stop() { playing = false; label(); }
   pause.hidden = false;
+  slides.forEach((s, k) => (s.inert = k !== 0));
   pause.addEventListener('click', () => { playing = !playing; label(); });
   box.querySelectorAll<HTMLElement>('[data-paso]').forEach((b) => b.addEventListener('click', () => show(at + Number(b.dataset.paso), 'mano')));
   dots.forEach((d, i) => d.addEventListener('click', () => show(i, 'mano')));

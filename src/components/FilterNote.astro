@@ -6,12 +6,13 @@ import Icon from './Icon.astro';
 <div data-filter-on hidden data-filter-note class="mt-4 mb-6 border-l-4 border-tomate pl-3 text-[0.9375rem]">
   <p>Ocultos los platos que declaran <strong data-filter-names></strong>. <button type="button" data-filter-clear class="link min-h-11">Quitar filtro</button></p>
   <p>Que un plato siga a la vista no quiere decir que sea apto: puede haber trazas o faltar datos. Confírmalo con nosotros antes de pedir.</p>
+  <p data-filter-masked class="mt-1 font-bold empty:hidden"></p>
   <p data-filter-unknown class="mt-1">De los marcados <span class="font-bold text-tomate">sin datos</span> no tenemos la información.</p>
 </div>
 <p data-hint-menu hidden class="mt-4 rounded-lg bg-sage-light p-4">El menú del día cambia a diario. <a href={`${url('/')}#menu-del-dia`} class="link inline-flex min-h-11 items-center">Ver el menú de hoy</a></p>
 <p data-hint-allergens hidden class="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-sage-light p-4">¿Buscas platos sin algún alérgeno? <button type="button" data-open-sheet="hoja-filtro" class="btn btn-olive"><Icon name="filter" size={18} />Ocultar alérgenos</button></p>
 <div data-empty hidden class="py-12 text-center">
-  <p class="font-serif text-2xl" data-empty-text></p>
+  <p class="font-serif text-2xl wrap-anywhere" data-empty-text></p>
   <div class="mt-5 flex flex-wrap justify-center gap-3">
     <button type="button" data-search-clear hidden class="btn btn-olive">Borrar la búsqueda</button>
     <button type="button" data-filter-clear class="btn btn-line">Quitar filtro</button>

@@ -36,16 +36,31 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) upda
 function openSheet(id: string) {
   document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
   document.querySelector<HTMLDialogElement>(`#${id}`)?.showModal();
+  if (inSheet()) return;
+  openedAt = scrollY;
+  history.scrollRestoration = 'manual'; // al cerrar no debe moverse la página de debajo
+  history.pushState({ hoja: true }, '');
 }
+// El botón "atrás" del móvil cierra el panel, no la página
+const inSheet = () => !!history.state?.hoja, isOpen = () => !!document.querySelector('dialog[open]');
+let openedAt = 0, skipped = false, leaving = false, closedAt = -1e4;
+addEventListener('popstate', () => {
+  if (inSheet()) { if (!isOpen()) { skipped = true; history.back(); } return; } // paso de un panel ya cerrado: se salta
+  document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+  if (history.scrollRestoration === 'manual') { history.scrollRestoration = 'auto'; if (skipped) scrollTo({ top: openedAt, behavior: 'instant' }); }
+  skipped = false;
+});
+addEventListener('pageshow', () => { leaving = false; if (inSheet() && !isOpen()) history.back(); });
 document.addEventListener('click', (e) => {
   const t = e.target as Element;
   const opener = t.closest<HTMLElement>('[data-open-sheet]');
+  if (opener && e.detail && e.timeStamp - closedAt < 400) return e.preventDefault(); // segundo toque de un doble toque al cerrar
   if (opener) { e.preventDefault(); return openSheet(opener.dataset.openSheet!); }
   if (t.closest('[aria-disabled="true"]')) return e.preventDefault();
-  if (t.closest('[data-close-sheet]')) return t.closest<HTMLDialogElement>('dialog')?.close();
+  if (t.closest('[data-close-sheet]')) { closedAt = e.timeStamp; leaving = !!t.closest('a[data-close-sheet]'); return t.closest<HTMLDialogElement>('dialog')?.close(); }
   if (t.matches('dialog.hoja')) { // toque en el fondo: solo si cae de verdad fuera del panel
     const r = t.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) (t as HTMLDialogElement).close();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { closedAt = e.timeStamp; (t as HTMLDialogElement).close(); }
   }
 });
 document.querySelectorAll<HTMLDialogElement>('dialog.hoja').forEach((d) => {
@@ -55,7 +70,7 @@ document.querySelectorAll<HTMLDialogElement>('dialog.hoja').forEach((d) => {
     move: (y) => { d.style.transition = 'none'; d.style.transform = `translateY(${Math.max(0, y)}px)`; },
     end: (y, v) => { d.style.transition = ''; void d.offsetWidth; d.style.transform = ''; if (y > 110 || (y > 30 && v > 0.5)) d.close(); },
   });
-  d.addEventListener('close', () => { const t = d.querySelector<HTMLElement>('[data-toast]'); if (t) { t.dataset.toast = ''; document.body.append(t); } });
+  d.addEventListener('close', () => { const t = d.querySelector<HTMLElement>('[data-toast]'); if (t) { t.dataset.toast = ''; document.body.append(t); } if (inSheet() && !isOpen() && !leaving) history.back(); leaving = false; });
 });
 
 // ---- Flechas de las listas deslizables ----

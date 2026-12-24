@@ -4,5 +4,4 @@ import { hasMenuPdf, MENU_PDF_FILE } from '../lib/pdf';
 import { url } from '../lib/url';
 import Icon from './Icon.astro';
 ---
-{/* TODO: subir carta-barracu.pdf a public/ */}
 {hasMenuPdf && <a href={url(`/${MENU_PDF_FILE}`)} download class="btn btn-line"><Icon name="download" />Descargar la carta (PDF)</a>}

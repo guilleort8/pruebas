@@ -2,12 +2,12 @@
 type Handlers = { axis: 'x' | 'y'; move: (d: number) => void; end: (d: number, speed: number) => void; ignore?: (e: PointerEvent) => boolean; mouse?: boolean };
 
 export function onSwipe(el: HTMLElement, h: Handlers) {
-  let id = -1, x0 = 0, y0 = 0, t0 = 0, d = 0, locked = false;
+  let id = -1, x0 = 0, y0 = 0, d = 0, locked = false, trail: [number, number][] = [];
   const cancel = () => { id = -1; if (locked) { locked = false; h.end(0, 0); } };
   el.addEventListener('pointerdown', (e) => {
     if (id !== -1) return cancel(); // un segundo dedo: está ampliando, no deslizando
     if ((e.pointerType === 'mouse' && (!h.mouse || e.button !== 0)) || h.ignore?.(e) || (visualViewport?.scale ?? 1) > 1.01) return;
-    id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; d = 0; locked = false;
+    id = e.pointerId; x0 = e.clientX; y0 = e.clientY; trail = []; d = 0; locked = false;
   });
   el.addEventListener('pointermove', (e) => {
     if (e.pointerId !== id) return;
@@ -21,6 +21,7 @@ export function onSwipe(el: HTMLElement, h: Handlers) {
       el.setPointerCapture(id);
     }
     d = main;
+    trail = [...trail.filter(([t]) => e.timeStamp - t < 100), [e.timeStamp, d]];
     h.move(d);
   });
   el.addEventListener('pointerup', (e) => {
@@ -28,7 +29,9 @@ export function onSwipe(el: HTMLElement, h: Handlers) {
     id = -1;
     if (!locked) return;
     locked = false;
-    h.end(d, Math.abs(d) / Math.max(1, e.timeStamp - t0));
+    // La velocidad es la del final del gesto: pararse un momento antes de lanzar no cuenta
+    const [t, from] = trail.find(([x]) => e.timeStamp - x < 100) ?? [e.timeStamp, d];
+    h.end(d, Math.max(0, (d - from) * Math.sign(d)) / Math.max(16, e.timeStamp - t));
     // Que soltar el dedo no cuente como un toque en lo que haya debajo
     const stop = (c: Event) => { c.preventDefault(); c.stopPropagation(); };
     el.addEventListener('click', stop, { capture: true, once: true });

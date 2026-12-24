@@ -5,7 +5,7 @@ import { url } from '../lib/url';
 import Icon from './Icon.astro';
 interface Props { path: string; section?: string }
 const { section } = Astro.props;
-const item = 'relative flex h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 text-[min(0.75rem,14px)] font-bold aria-[current]:text-olive';
+const item = 'relative flex h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 text-[min(0.8125rem,15px)] font-bold aria-[current]:text-olive';
 ---
 <nav aria-label="Acciones rápidas" class="barra-movil fixed inset-x-0 bottom-0 z-40 border-t border-ink/15 bg-white pb-[env(safe-area-inset-bottom,0px)] md:hidden">
   <ul class="grid auto-cols-fr grid-flow-col">

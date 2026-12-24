@@ -1,7 +1,7 @@
 ---
 /** Plato visto desde arriba: la foto real si existe; si no, el dibujo. Es decorativo: el nombre va siempre al lado. */
 import { categoryPlate } from '../data/images';
-interface Props { slug: string; size: number; class?: string; eager?: boolean; style?: string }
-const { slug, size, class: cls = '', eager = false, style } = Astro.props;
+interface Props { slug: string; size: number; class?: string; eager?: boolean; priority?: boolean; style?: string }
+const { slug, size, class: cls = '', eager = false, priority = false, style } = Astro.props;
 ---
-<img src={await categoryPlate(slug, size * 2)} alt="" style={style} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable="false" class:list={['plato', cls]} />
+<img src={await categoryPlate(slug, size * 2)} alt="" style={style} width={size} height={size} loading={eager ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" draggable="false" class:list={['plato', cls]} />

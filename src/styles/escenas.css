@@ -1,5 +1,9 @@
 /* Portada: escenas que avanzan con el dedo, sin que la página se quede nunca fija. Sin JavaScript o con "reducir movimiento"
    (html sin la clase `mueve`) todo se ve quieto y completo. */
+/* Cada pieza lleva su propio avance: sin herencia, el navegador recalcula mucho menos */
+@property --p { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --t { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --u { syntax: '<number>'; inherits: false; initial-value: 0; }
 :root { --tapa: 4rem; }
 @media (max-width: 767.98px) { :root { --tapa: 3rem; } html { scroll-padding-top: 3rem; } }
 
@@ -11,8 +15,9 @@
 .escena { position: relative; overflow: hidden; overflow: clip; }
 
 /* ---- 1. Bienvenida: al bajar, los platos se apartan flotando ---- */
-.escena-portada { --p: 0; }
-.mueve .escena-portada .plato { transform: translate(calc(var(--p) * var(--dx)), calc(var(--p) * var(--dy))) rotate(calc(var(--p) * var(--dr))); will-change: transform; }
+.escena-portada .plato { --p: 0; }
+.mueve .escena-portada .plato { transform: translate(calc(var(--p) * var(--dx)), calc(var(--p) * var(--dy))) rotate(calc(var(--p) * var(--dr))); }
+.mueve [data-cerca] :is(.capa, .plato) { will-change: transform; }
 
 /* Móviles muy bajitos: todo lo de la bienvenida cabe por encima de la barra */
 @media (max-width: 767.98px) and (max-height: 600px) {
@@ -45,12 +50,10 @@
 
 /* ---- 3. La hamburguesa se monta: las piezas bajan solapadas, se frenan y se posan; al llegar el pan, todo cede un poco.
    Ocupa justo una pantalla y queda montada al verse el final de la sección, sin que la página se pare. ---- */
-.escena-burger { --p: 1; }
 .burger-caja { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; padding-block: 2.5rem; }
 .burger { position: relative; width: min(76vw, 20rem); aspect-ratio: 400 / 470; margin-inline: auto; transform-origin: 50% 94%; --k: clamp(0, (var(--p) - 0.86) * 7.15, 1); }
 .burger svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .capa { --t: clamp(0, (var(--p) - var(--s)) * 3.1, 1); --u: calc(1 - var(--t)); transform-origin: 50% 60%; transform: translateY(calc(var(--u) * var(--u) * var(--h, -50%))) rotate(calc(var(--u) * var(--u) * var(--g, 0) * 1deg)); opacity: min(1, var(--t) * 4); }
-.mueve .capa { will-change: transform; }
 .capa-patatas { transform: translateY(calc(var(--u) * var(--u) * 14%)) scale(calc(1 - var(--u) * 0.25)); }
 .palabra { --t: clamp(0, (var(--p) - var(--s) - 0.1) * 6, 1); opacity: calc(0.85 + var(--t) * 0.15); background: linear-gradient(#8fae6b, #8fae6b) no-repeat 0 100% / calc(var(--t) * 100%) 3px; }
 .burger { transform: translateY(calc((1 - var(--p)) * -14svh)) scale(calc(1 + var(--k) * (1 - var(--k)) * 0.07), calc(1 - var(--k) * (1 - var(--k)) * 0.14)); }
@@ -68,7 +71,9 @@
 .resenas > * { grid-area: 1 / 1; min-height: 11rem; visibility: hidden; opacity: 0; translate: calc(var(--dir, 1) * 40%); transition: translate 0.2s ease-in, opacity 0.15s, visibility 0.2s; }
 .resenas > [data-sale] { translate: calc(var(--dir, 1) * -40%); }
 .resenas > [data-ve] { transition: translate 0.45s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s 0.15s, visibility 0s 0.15s; visibility: visible; opacity: 1; translate: 0; }
-.estrellas { font-size: 2.75rem; line-height: 1; letter-spacing: 0.08em; color: #d79a1e; }
+html:not(.js) .resenas { gap: 2.5rem; }
+html:not(.js) .resenas > * { grid-area: auto; min-height: 0; visibility: visible; opacity: 1; translate: 0; }
+.estrellas { font-size: min(2.75rem, 11vw); line-height: 1; letter-spacing: 0.08em; color: #d79a1e; }
 .estrellas span { display: inline-block; }
 [data-ve] .estrellas span { animation: estrella 0.5s calc(0.12s + var(--k) * 0.08s) cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
 @keyframes estrella { from { transform: scale(0) rotate(-90deg); } }

@@ -22,8 +22,8 @@ import { url } from '../lib/url';
     <div class="pb-4 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pb-8">
       <div>
         <h1 class="font-serif text-[2.4rem] leading-none sm:text-6xl">Nuestra carta</h1>
-        <p class="no-papel mt-2 text-gris max-lg:hidden">Toca un precio para apuntarlo en tu lista. Todos incluyen IVA.</p>
-        <a href={`${url('/')}#menu-del-dia`} data-open-sheet="hoja-menu" class="no-papel mt-3 flex min-h-13 items-center justify-between gap-6 rounded-lg bg-olive px-4 text-lg font-bold text-white hover:bg-olive-dark">Menú del día <span class="num flex items-center gap-3 text-brote"><span data-daily-price>{formatPrice(daily.precio)}</span><Icon name="arrow-right" class="text-white" /></span></a>
+        <p class="solo-js no-papel mt-2 text-gris max-lg:hidden">Toca un precio para apuntarlo en tu lista. Todos incluyen IVA.</p>
+        <a href={`${url('/')}#menu-del-dia`} data-open-sheet="hoja-menu" class="no-papel mt-3 flex min-h-13 items-center justify-between gap-6 rounded-lg bg-olive px-4 text-lg font-bold text-white hover:bg-olive-dark">Menú del día <span class="num flex items-center gap-3 whitespace-nowrap text-brote"><span data-daily-price>{formatPrice(daily.precio)}</span><Icon name="arrow-right" class="text-white" /></span></a>
       </div>
       <form role="search" class="solo-js relative mt-3 lg:mt-0 lg:w-96">
         <label for="buscar" class="sr-only">Buscar en la carta</label>
@@ -37,14 +37,14 @@ import { url } from '../lib/url';
       <MenuSelector />
       <div class="carta-cuerpo min-w-0">
         <nav data-portadilla class="no-papel pt-4 lg:hidden" aria-label="Elige qué te apetece">
-          <ul class="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4">
+          <ul class="grid grid-cols-[repeat(auto-fill,minmax(max(5.4rem,30%),1fr))] gap-x-2 gap-y-3 sm:grid-cols-4">
             {categories.map((c) => (
               <li><a href={`#${c.slug}`} data-goto={c.slug} class="flex flex-col items-center text-center leading-tight font-bold aria-disabled:opacity-40">
                 <Plate slug={c.slug} size={92} eager class="w-[min(5.75rem,24vw)]" /><span class="mt-1">{c.cardName}</span><span class="num text-sm font-normal text-gris" data-count data-words>{dishCountLabel(c)}</span>
               </a></li>
             ))}
           </ul>
-          <p class="mt-5 rounded-lg bg-sage-light px-4 py-3 leading-snug"><strong>¿Te gusta algo?</strong> Toca su precio y se apunta en tu lista, para tenerlo a mano al pedir. Precios con IVA.</p>
+          <p class="solo-js mt-5 rounded-lg bg-sage-light px-4 py-3 leading-snug"><strong>¿Te gusta algo?</strong> Toca su precio y se apunta en tu lista, para tenerlo a mano al pedir. Precios con IVA.</p>
         </nav>
         <FilterNote />
         {categories.map((c) => (

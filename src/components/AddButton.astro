@@ -5,4 +5,4 @@ import { pickHtml } from '../lib/pick';
 interface Props { option: Option; name: string; class?: string }
 const { option, name, class: cls } = Astro.props;
 ---
-<Fragment set:html={pickHtml(option, name, cls)} />
+<Fragment set:html={pickHtml(option, name, cls).replace('data-add=', 'disabled data-add=')} />

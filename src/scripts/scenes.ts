@@ -1,4 +1,4 @@
-/** Portada: nada se queda fijo; las escenas avanzan mientras la página pasa. Cada una recibe `--p` (0 a 1) y el CSS hace el resto.
+/** Portada: nada se queda fijo; las escenas avanzan mientras la página pasa. Sus piezas reciben `--p` (0 a 1) y el CSS hace el resto.
     `--p` persigue al dedo con un muelle: si se baja deprisa va deprisa, y al parar se posa sin tirones. */
 import { calm } from './live';
 
@@ -11,15 +11,15 @@ export function initScenes() {
   // ---- Avance de cada escena ----
   const progress: Record<string, (el: HTMLElement) => number> = {
     /** Los platos de la bienvenida se apartan mientras la bienvenida se va. */
-    bienvenida: (el) => (innerHeight - el.getBoundingClientRect().bottom + Math.max(0, el.offsetHeight + el.offsetTop - innerHeight)) / (innerHeight * 0.75),
-    /** La hamburguesa empieza cuando asoma el pan de abajo y termina justo cuando se ve el final de la sección. */
+    bienvenida: (el) => (scrollY - Math.max(0, el.offsetHeight + el.offsetTop - innerHeight)) / (innerHeight * 0.75),
+    /** La hamburguesa empieza cuando asoma el pan de abajo y termina justo cuando se ve el final de la sección (se adelanta un dedo, para llegar a tiempo aunque se baje deprisa). */
     burger: (el) => {
       const view = innerHeight - (bar?.offsetHeight ?? 0), r = el.getBoundingClientRect(), art = el.querySelector<HTMLElement>('.burger')!;
       const left = r.bottom + Math.max(0, view - 64 - r.height) * 0.9 - view; // si la sección es más baja que la pantalla, termina ya centrada
-      return 1 - left / Math.max(view * 0.4, r.height - art.offsetTop - art.offsetHeight + view * 0.14);
+      return 1 - (left - 60) / Math.max(view * 0.4, r.height - art.offsetTop - art.offsetHeight + view * 0.14);
     },
   };
-  const scenes = [...document.querySelectorAll<HTMLElement>('[data-escena]')].map((el) => ({ el, to: progress[el.dataset.escena!]!, last: -1, x: -1, v: 0 }));
+  const scenes = [...document.querySelectorAll<HTMLElement>('[data-escena]')].map((el) => ({ el, parts: [...el.querySelectorAll<HTMLElement>('.plato, .burger, .capa, .palabra')], to: progress[el.dataset.escena!]!, last: -1, x: -1, v: 0 }));
 
   // ---- Índice de la portada: marca por dónde va ----
   const index = document.querySelector<HTMLElement>('[data-indice]');
@@ -28,6 +28,7 @@ export function initScenes() {
   function mark() {
     const end = innerHeight + scrollY >= document.body.scrollHeight - 4;
     const on = end ? tabs.at(-1) : tabs.filter((t) => t.to.getBoundingClientRect().top < innerHeight * 0.4).at(-1);
+    index!.style.visibility = index!.parentElement!.getBoundingClientRect().bottom < index!.offsetHeight ? 'hidden' : ''; // al llegar al pie, fuera entera
     if (on?.a === current) return;
     current?.removeAttribute('aria-current');
     current = on?.a;
@@ -62,7 +63,12 @@ export function initScenes() {
     }, { threshold: 0.8 });
     seen.observe(wheel);
     wheel.addEventListener('animationend', () => wheel.removeAttribute('data-asoma'));
-    wheel.addEventListener('pointerdown', () => wheel.removeAttribute('data-asoma'));
+    wheel.addEventListener('pointerdown', () => { // si se toca a medio asomarse, vuelve a su sitio sin salto
+      if (!wheel.hasAttribute('data-asoma')) return;
+      const from = getComputedStyle(items[0]!).transform;
+      wheel.removeAttribute('data-asoma');
+      items.forEach((x) => x.animate([{ transform: from }, { transform: 'none' }], { duration: 160, easing: 'ease-out' }));
+    });
   }
 
   // Con el teclado, lo que tiene el foco siempre se ve
@@ -84,7 +90,7 @@ export function initScenes() {
     if (busy) ask();
   }
   /** Muelle: rigidez y freno. Se para en unas dos décimas, sin rebotar. */
-  const STIFF = 320, DAMP = 34, LAG = 0.2;
+  const STIFF = 320, DAMP = 34, LAG = 0.06;
   function advance(dt: number) {
     let busy = false;
     for (const s of scenes) {
@@ -95,7 +101,8 @@ export function initScenes() {
       s.x = Math.max(to - LAG, Math.min(to + LAG, s.x)); // en un deslizamiento muy rápido, nunca muy por detrás del dedo
       if (Math.abs(to - s.x) < 0.0004 && Math.abs(s.v) < 0.004) { s.x = to; s.v = 0; } else busy = true;
       const p = Math.round(clamp(s.x) * 1e4) / 1e4;
-      if (p !== s.last) s.el.style.setProperty('--p', String((s.last = p)));
+      s.el.toggleAttribute('data-cerca', r.bottom > -innerHeight && r.top < innerHeight * 2); // solo entonces se reservan capas de memoria
+      if (p !== s.last) { s.last = p; s.parts.forEach((x) => x.style.setProperty('--p', String(p))); }
     }
     return busy;
   }
@@ -114,7 +121,7 @@ export function initScenes() {
     root.classList.toggle('mueve', moves.matches);
     if (turned && place) scrollTo({ top: place.el.getBoundingClientRect().top + scrollY - 79 + place.at * place.el.offsetHeight, behavior: 'instant' });
     // Safari cambia el alto al esconder su barra: ahí el movimiento sigue como iba, sin saltos
-    scenes.forEach((s) => { s.last = -1; if (turned || had !== moves.matches) s.x = -1; if (!moves.matches) s.el.style.removeProperty('--p'); });
+    scenes.forEach((s) => { s.last = -1; if (turned || had !== moves.matches) s.x = -1; if (!moves.matches) s.parts.forEach((x) => x.style.removeProperty('--p')); });
     ask();
   }
   addEventListener('scroll', ask, { passive: true });

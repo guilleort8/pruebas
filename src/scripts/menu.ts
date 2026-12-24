@@ -15,17 +15,34 @@ export function initMenu() {
   const one = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const plates = (x: number) => (x === 1 ? '1 plato' : `${x} platos`);
 
+  // Buscando, primero lo que se llama justo así o empieza igual; al borrar, todo vuelve al orden de la carta
+  const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const title = new Map(dishes.map((d) => [d, plain(d.querySelector('h2, h3')!.textContent!)]));
+  const end = sections.at(-1)?.nextSibling ?? null;
+  let sorted = false;
+  function order(q: string) {
+    if (!sections.length || (!q && !sorted)) return;
+    sorted = !!q;
+    const rank = (d: HTMLElement) => { const t = title.get(d)!; return !q ? 0 : t === plain(q) ? 0 : t.startsWith(plain(q)) ? 1 : 2; };
+    const best = (s: HTMLElement) => Math.min(3, ...dishes.filter((d) => !d.hidden && d.dataset.home === s.id).map(rank));
+    for (const s of sections) s.querySelector('.lista')!.append(...dishes.filter((d) => d.dataset.home === s.id).sort((a, b) => rank(a) - rank(b)));
+    [...sections].sort((a, b) => best(a) - best(b)).forEach((s) => s.parentElement!.insertBefore(s, end));
+  }
+  dishes.forEach((d) => { d.dataset.home = d.closest('[data-section]')?.id ?? ''; });
+
   function apply() {
     const off = hiddenAllergens(), q = search?.value.trim() ?? '';
     const allowed = (d: HTMLElement) => !off.some((a) => d.dataset.allergens!.split(' ').includes(a));
     const fits = matcher(q, dishes.map((d) => d.dataset.text!));
-    let n = 0, unknown = 0;
+    let n = 0, unknown = 0, masked = 0;
     for (const d of dishes) {
       d.hidden = !(allowed(d) && fits(d.dataset.text!));
+      if (q && d.hidden && fits(d.dataset.text!)) masked++;
       const noData = off.length > 0 && 'unknown' in d.dataset;
       d.classList.toggle('sin-datos', noData);
       if (!d.hidden) { n++; if (noData) unknown++; }
     }
+    order(q);
     document.getElementById('filtro-previo')?.remove(); // ya no hace falta el filtro provisional del <head>
     for (const s of sections) {
       const own = [...s.querySelectorAll<HTMLElement>('[data-dish]')];
@@ -38,6 +55,8 @@ export function initMenu() {
         if (c) c.textContent = 'words' in (c as HTMLElement).dataset ? plates(own.filter(allowed).length) : String(left);
       });
     }
+    document.documentElement.classList.toggle('buscando', !!q);
+    one('[data-filter-masked]').textContent = masked && n ? `${masked === 1 ? 'Hay 1 plato más' : `Hay ${masked} platos más`} con «${q}», oculto${masked === 1 ? '' : 's'} por tu filtro.` : '';
     one('[data-filter-unknown]').hidden = unknown === 0;
     one('[data-filter-result]').textContent = unknown ? `Ver ${n - unknown} que no lo declaran y ${unknown} sin datos` : `Ver ${plates(n)}`;
     all('[data-portadilla]').forEach((c) => (c.hidden = !!q));
@@ -46,8 +65,8 @@ export function initMenu() {
     all('[data-hint-allergens]').forEach((c) => (c.hidden = !asksAllergens(q)));
     all('[data-con-platos]').forEach((c) => (c.hidden = n === 0));
     one('[data-empty]').hidden = n > 0;
-    one('[data-empty] [data-filter-clear]').hidden = !off.length;
-    one('[data-empty-text]').textContent = q ? `No hay ningún plato con «${q}»${off.length ? ` sin ${allergenNames(off, ' ni ')}` : ''}.` : `Con ese filtro no queda ningún plato a la vista: todos declaran ${allergenNames(off, ' o ')}.`;
+    one('[data-empty] [data-filter-clear]').hidden = !(off.length && (!q || masked));
+    one('[data-empty-text]').textContent = q ? (masked ? `Lo que hay con «${q}» declara ${allergenNames(off, ' o ')}: está oculto por tu filtro.` : `No tenemos «${q}» en la carta de la web.`) : `Con ese filtro no queda ningún plato a la vista: todos declaran ${allergenNames(off, ' o ')}.`;
     const live = document.querySelector('[data-search-count]');
     if (live) live.textContent = q ? plates(n) : '';
     mark();
@@ -61,7 +80,12 @@ export function initMenu() {
   const clearSearch = () => { if (search) search.value = ''; apply(); };
   search?.addEventListener('focus', () => { if (!search.value) before = scrollY; });
   all('[data-search-clear]').forEach((b) => b.addEventListener('click', () => { clearSearch(); search!.focus({ preventScroll: true }); if (before > 200) scrollTo({ top: before }); }));
-  search?.addEventListener('input', () => announce(apply()));
+  search?.addEventListener('input', () => {
+    const starts = !document.documentElement.classList.contains('buscando');
+    announce(apply());
+    // Al empezar a buscar, el buscador sube arriba: los platos quedan a la vista por encima del teclado
+    if (starts && search.value.trim() && innerWidth < 1024) scrollTo({ top: search.getBoundingClientRect().top + scrollY - 8, behavior: 'instant' });
+  });
   search?.form?.addEventListener('submit', (e) => { e.preventDefault(); search.blur(); });
   // Ir a una categoría o a un plato con una búsqueda puesta: se borra la búsqueda para poder verlo
   if (sections.length) document.addEventListener('click', (e) => { if ((e.target as Element).closest('a[href^="#"]') && search!.value) clearSearch(); }, true);
@@ -90,6 +114,7 @@ export function initMenu() {
       list!.scrollTo({ left: Math.min(t.offsetLeft - 8, t.offsetLeft - (list!.clientWidth - t.offsetWidth) / 2), behavior: smooth() });
     });
   }
+  list.addEventListener('focusin', (e) => { const t = e.target as HTMLElement; if (t.matches(':focus-visible')) list.scrollTo({ left: t.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior: 'instant' }); });
   let raf = 0;
   addEventListener('scroll', () => { raf ||= requestAnimationFrame(() => { raf = 0; mark(); }); }, { passive: true });
   apply();

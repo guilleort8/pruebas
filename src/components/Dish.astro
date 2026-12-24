@@ -16,12 +16,12 @@ const description = dish.description && !words(dish.description).every((w) => in
 <li id={`p-${slugify(dish.name)}`} data-dish data-price={Math.min(...dishPrices(dish), 999)} data-text={searchText(getCategory(slug)!, dish)} data-allergens={dish.allergens.join(' ')} data-unknown={dish.allergens.length === 0 ? '' : undefined}
   class:list={['border-b border-ink/12 py-4', two ? 'sm:flex sm:items-start sm:justify-between sm:gap-6' : 'linea xl:last:odd:col-span-2']}>
   <div class="flex min-w-0 flex-1 items-start gap-3">
-   <img src={image} alt="" width="72" height="72" loading="lazy" decoding="async" class="no-papel -ml-1 h-18 w-18 shrink-0" />
+   <img src={image} alt="" width="72" height="72" loading="lazy" decoding="async" class:list={['no-papel -ml-1 h-18 w-18 shrink-0', !two && '-mb-6']} />
    <div class="min-w-0 flex-1">
     <H class="text-lg leading-snug font-bold">{dish.name}</H>
     {description && <p class="mt-0.5 leading-snug text-gris">{description}</p>}
     {dish.priceNote && <p class="mt-1 font-bold text-olive">{dish.priceNote}</p>}
-    <p class="mt-1.5 text-sm leading-snug text-gris">
+    <p class="mt-1.5 text-[0.9375rem] leading-snug text-gris">
       {dish.allergens.length
         ? <><span class="font-bold">Alérgenos:</span> {dish.allergens.map((a) => allergenLabels[a].toLowerCase()).join(', ')}</>
         : <span class="sin-dato">{byPhone ? 'Consulta alérgenos al hacer el encargo' : 'Consulta alérgenos con el personal'}</span>}

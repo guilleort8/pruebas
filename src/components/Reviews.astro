@@ -12,7 +12,7 @@ const list = withText.length ? withText : five;
     <h2 id="t-res" class="title">Nos han puesto cinco estrellas</h2>
     <div data-pista class="resenas mt-6">
       {list.map((r, i) => (
-        <figure data-resena data-ve={i === 0 ? '' : undefined} inert={i > 0} class="flex flex-col items-center">
+        <figure data-resena data-ve={i === 0 ? '' : undefined} class="flex flex-col items-center">
           <p role="img" aria-label="5 de 5 estrellas" class="estrellas">{[0, 1, 2, 3, 4].map((k) => <span aria-hidden="true" style={`--k:${k}`}>★</span>)}</p>
           {r.text && <blockquote class:list={['mt-4 max-w-3xl font-serif leading-[1.18] text-balance', r.text.length > 140 ? 'text-xl sm:text-3xl' : r.text.length > 110 ? 'text-[1.6rem] sm:text-4xl' : 'text-[2rem] sm:text-5xl']}>«{r.text}»</blockquote>}
           <figcaption class:list={['mt-4', r.text ? 'text-lg font-bold' : 'font-serif text-[2.1rem] leading-tight sm:text-5xl']}>{r.author}</figcaption>

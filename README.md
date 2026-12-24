@@ -28,7 +28,7 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
 ## 3. Cómo cambiar las fotos y el PDF de la carta
 
 - **Fotos:** envía a Claude Code la foto del plato, hecha desde arriba y con luz, y dile de qué plato es. Se recorta, se pone en el mismo plato blanco que las demás y sustituye a la anterior.
-- **Logo:** igual: deja el archivo del logo en esa carpeta y pide «pon este logo en la cabecera».
+- **Logo:** igual: envía el archivo del logo a Claude Code y pide «pon este logo en la cabecera».
 - **PDF de la carta:** deja el archivo con el nombre `carta-barracu.pdf` en la carpeta `public/` y dile «he subido el PDF de la carta, publícalo». El botón «Descargar la carta (PDF)» aparece solo cuando el archivo existe.
 
 ## 4. Pasar la web a barracu.es

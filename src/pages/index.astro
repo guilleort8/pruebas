@@ -11,7 +11,8 @@ import Plate from '../components/Plate.astro';
 import RailArrows from '../components/RailArrows.astro';
 import Reviews from '../components/Reviews.astro';
 import '../styles/escenas.css';
-import { business } from '../data/business';
+import { business, dayLabels, dayOrder, openingHours } from '../data/business';
+import daily from '../data/menu-del-dia.json';
 import { dishPlate, gallery } from '../data/images';
 import FilterSheet from '../components/FilterSheet.astro';
 import { allergenLabels, categories, dishOptions, formatPrice, minPrice, slugify, type Dish } from '../data/menu';
@@ -29,8 +30,10 @@ const allergens = (d: Dish) => (d.allergens.length ? `Alérgenos: ${d.allergens.
 const byPhone = categories.find((c) => c.byPhone);
 /** Fondos de cada categoría al deslizar (todos claros, para leer bien en negro). */
 const tones = ['#FDFEFB', '#E3EBD8', '#F1F6E9', '#D8E6C6', '#EEF3E6', '#E0EBD6'];
-const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La casa'], ['resenas', 'Reseñas'], ['donde', 'Horario'], ['que-pido', '¿Qué pido?'], ['encargos-inicio', 'Encargos']];
+const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La casa'], ['resenas', 'Reseñas'], ['donde', 'Horario'], ['encargos-inicio', 'Encargos'], ['que-pido', '¿Qué pido?']];
 const { address } = business;
+/** "los martes": días de cierre, sacados del horario. */
+const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].toLowerCase()).map((d) => `los ${d.endsWith('s') ? d : `${d}s`}`).join(' y ');
 ---
 <BaseLayout title="Barracu | Restaurante en Fuenlabrada · Raciones, bocadillos y cocina casera" description={business.description} path="/" section="inicio" schema={[websiteSchema()]}>
   <nav class="indice" data-indice aria-label="En esta página">
@@ -40,22 +43,23 @@ const { address } = business;
   <section data-escena="bienvenida" class="escena escena-portada">
    <div class="lg:grid lg:min-h-[36rem] lg:grid-cols-2">
     <div class="bienvenida relative z-1 px-4 pt-8 pb-9 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:py-16 lg:pr-12 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
-      <h1 class="font-serif text-[2.9rem] leading-[1] sm:text-6xl xl:text-7xl">Bienvenido a Barracu</h1>
+      <h1 class="font-serif text-[min(2.9rem,14vw)] leading-[1] sm:text-6xl xl:text-7xl">Bienvenido a Barracu</h1>
       <p class="mt-4 max-w-md text-xl leading-snug">Cocina tradicional y casera en Fuenlabrada. Raciones para compartir, bocadillos, hamburguesas y pescado.</p>
       <div class="mt-6 grid gap-3 sm:flex sm:flex-wrap">
         <a href={url('/carta')} class="btn btn-olive min-h-14 px-7 text-lg">Ver la carta</a>
-        <a href={business.phoneHref} class="btn btn-line num min-h-14 px-6 text-lg">Reservar: {business.phoneDisplay}</a>
+        <a href={business.phoneHref} class="btn btn-line num min-h-14 px-6 text-lg"><span>Reservar: <span class="whitespace-nowrap">{business.phoneDisplay}</span></span></a>
       </div>
       <p class="mt-3 flex flex-wrap items-center gap-x-6">
-        <a href="#menu-del-dia" class="link inline-flex min-h-11 items-center">Menú del día</a>
+        <a href="#menu-del-dia" class="link inline-flex min-h-11 items-center gap-x-1">Menú del día · <span class="num whitespace-nowrap" data-daily-price>{formatPrice(daily.precio)}</span></a>
+        {closed && <span class="md:hidden">Cerramos {closed}</span>}
         <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="link hidden min-h-11 items-center md:inline-flex">Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
-        <span class="hidden md:inline"><OpenNowBadge /></span>
+        <span class="hidden basis-full md:inline"><OpenNowBadge /></span>
       </p>
     </div>
     <div class="hojas relative !bg-sage-light h-72 sm:h-96 lg:h-auto" aria-hidden="true">
-     <div class="relative h-72 sm:h-96 lg:absolute lg:inset-0 lg:h-auto">
-      <Plate style="--dx:-18vw;--dy:1rem;--dr:-22deg" slug="huevos-rotos" size={300} eager class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
-      <Plate style="--dx:26vw;--dy:4rem;--dr:30deg" slug="productos-del-mar" size={320} eager class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
+     <div class="relative h-72 sm:h-96 lg:absolute lg:inset-0 lg:h-auto lg:max-w-[46rem]">
+      <Plate style="--dx:-18vw;--dy:1rem;--dr:-22deg" slug="huevos-rotos" size={300} eager priority class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
+      <Plate style="--dx:26vw;--dy:4rem;--dr:30deg" slug="productos-del-mar" size={320} eager priority class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
       <Plate style="--dx:-22vw;--dy:0rem;--dr:-26deg" slug="raciones" size={240} eager class="absolute bottom-[4%] left-[3%] w-[36%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
       <Plate style="--dx:14vw;--dy:0.5rem;--dr:20deg" slug="ensaladas" size={240} eager class="absolute top-[-24%] right-[-10%] w-[38%] max-w-[260px] lg:top-[-6%] lg:right-[-4%]" />
      </div>
@@ -111,8 +115,9 @@ const { address } = business;
           <div class="mt-3 flex flex-1 flex-col">
             <h3 class="text-xl leading-snug font-bold">{dish.name}</h3>
             <p class="leading-snug text-gris">{dish.description}</p>
-            <p class="mt-1.5 mb-3 text-sm text-gris">{allergens(dish)}</p>
-            <AddButton option={option} name={dish.name} class="mt-auto w-fit min-w-38" />
+            <p class="mt-1.5 text-sm text-gris">{allergens(dish)}</p>
+            <p data-ojo={option.key} hidden class="text-sm font-bold text-tomate"></p>
+            <div class="mt-auto pt-3"><AddButton option={option} name={dish.name} class="w-fit min-w-38" /></div>
           </div>
         </li>
       ))}
@@ -128,11 +133,19 @@ const { address } = business;
         <h2 id="t-ven" class="title">Ven a vernos</h2>
         <address class="mt-3 text-lg leading-snug">{address.street}<br />{address.postalCode} {address.locality}, {address.region}</address>
         <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-olive mt-5"><Icon name="pin" />Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+        <p class="mt-4 leading-snug">Para reservar, también para grupos, llámanos y dinos día, hora y cuántos sois.<br /><a href={business.phoneHref} class="link num inline-flex min-h-11 items-center">{business.phoneDisplay}</a></p>
       </div>
     </div>
     <div><h3 class="text-lg font-bold">Horario</h3><HoursList class="mt-1 text-lg" /></div>
   </section>
-  <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js mt-14 hojas hojas-b overflow-hidden sm:mt-24" aria-labelledby="t-mazo">
+  {byPhone && (
+    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap pb-14 sm:pb-16" aria-labelledby="t-enc">
+      <Plate slug="encargos" size={220} class="gira shrink-0 max-md:mx-auto max-md:w-[70vw] md:w-[220px]" />
+      <div class="min-w-0 flex-1 basis-full md:basis-40"><h2 id="t-enc" class="title-s">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p></div>
+      <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
+    </section>
+  )}
+  <section id="que-pido" data-deck data-plates={JSON.stringify(plates)} data-names={JSON.stringify(names)} class="solo-js hojas hojas-b overflow-hidden" aria-labelledby="t-mazo">
     <div class="wrap grid items-center gap-6 pt-10 pb-5 md:grid-cols-[3fr_2fr]">
       <div>
         <h2 id="t-mazo" class="title-xl max-sm:text-[min(2.25rem,9.4vw)] md:text-7xl">¿No sabes qué pedir?</h2>
@@ -163,13 +176,6 @@ const { address } = business;
     </section>
   )}
 
-  {byPhone && (
-    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap pb-14 sm:pb-16" aria-labelledby="t-enc">
-      <Plate slug="encargos" size={220} class="gira shrink-0 max-md:mx-auto max-md:w-[70vw] md:w-[220px]" />
-      <div class="min-w-0 flex-1 basis-full md:basis-40"><h2 id="t-enc" class="title-s">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p></div>
-      <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" />Llamar para encargar</a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
-    </section>
-  )}
 
   <FilterSheet />
 </BaseLayout>
@@ -178,7 +184,7 @@ const { address } = business;
 <style is:global>
   .mazo { display: grid; }
   [data-filter-on][hidden] + .boton-filtro span:last-child, [data-filter-on]:not([hidden]) + .boton-filtro span:first-child { display: none; }
-  .carta-mazo { grid-area: 1 / 1; min-height: 24rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; text-align: center; background: #fff; border: 1px solid rgb(63 82 53 / 0.3); box-shadow: 0 6px 18px rgb(52 66 40 / 0.14); border-radius: 1rem; touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
+  .carta-mazo { grid-area: 1 / 1; min-height: 24rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; text-align: center; background: #fff; border: 1px solid rgb(63 82 53 / 0.3); box-shadow: 0 6px 18px rgb(52 66 40 / 0.14); border-radius: 1rem; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; cursor: grab; }
   .carta-mazo:has(+ [data-top]) { transform: rotate(3deg); }
   .carta-mazo:has(+ * + [data-top]) { transform: rotate(-4deg); }
   .carta-mazo img { margin: -0.5rem 0; }

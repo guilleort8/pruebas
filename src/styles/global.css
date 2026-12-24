@@ -15,7 +15,7 @@
   body { @apply font-sans text-[1.0625rem] leading-normal text-ink antialiased; display: flex; flex-direction: column; min-height: 100dvh; padding: 0 env(safe-area-inset-right, 0px) var(--barra) env(safe-area-inset-left, 0px); }
   /* Esquinas de la pantalla con las hojas de la carta, difuminadas detrás del contenido */
   body::before { content: ''; position: fixed; z-index: -1; inset: 0 0 var(--barra); pointer-events: none; opacity: 0.6; background: url('../assets/hojas/td.webp') right top / min(38vw, 18rem) auto no-repeat, url('../assets/hojas/ti.webp') left top / min(27vw, 13rem) auto no-repeat, url('../assets/hojas/bd.webp') right bottom / min(42vw, 20rem) auto no-repeat, url('../assets/hojas/bi.webp') left bottom / min(30vw, 14rem) auto no-repeat; }
-  @media (min-width: 1280px) { body::before { opacity: 0.95; } }
+  @media (min-width: 1280px) { body::before { opacity: 0.7; } }
   @media print { body::before { display: none; } }
   html { background: #fdfefb; }
   main { flex: 1; overflow-x: clip; }
@@ -31,12 +31,11 @@
 @layer components {
   .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
   .title { @apply font-serif text-[2rem] leading-[1.08] sm:text-[2.75rem]; }
-  .title-xl { @apply font-serif text-[2.6rem] leading-[1.02] sm:text-6xl; }
+  .title-xl { @apply font-serif text-[min(2.6rem,12.5vw)] leading-[1.02] sm:text-6xl; }
   .title-s { @apply font-serif text-[1.75rem] leading-[1.1] sm:text-4xl; }
   .btn { @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg px-5 py-2.5 text-center font-bold leading-tight transition-colors duration-150; }
   .btn-olive { @apply bg-olive text-white hover:bg-olive-dark; }
   .btn-line { @apply border-2 border-ink text-ink hover:bg-ink hover:text-white; }
-  .btn-white { @apply bg-white text-ink hover:bg-crema2; }
   .link { @apply font-bold underline decoration-2 underline-offset-4 decoration-sage hover:decoration-ink; }
   .num { font-variant-numeric: tabular-nums; }
 
@@ -96,6 +95,12 @@
   .pick.puesto .mas { animation: latido 0.25s ease-out; }
   [data-dish]:target { background: rgb(210 227 182 / 0.6); box-shadow: 0 0 0 0.5rem rgb(210 227 182 / 0.6); }
 
+  /* Buscando en la carta: cabeceras mínimas, para que los platos salgan arriba */
+  .buscando [data-section] { padding-top: 1rem !important; }
+  .buscando [data-section] > div:first-child { padding-bottom: 0.25rem; border-bottom-width: 1px; }
+  .buscando [data-section] > div:first-child :is(p, img) { display: none; }
+  .buscando [data-section] h2 { font-size: 1.25rem; }
+
   /* Con un filtro puesto, los platos sin dato de alérgenos se señalan uno a uno */
   .sin-datos .sin-dato { color: #b93a24; font-weight: 700; }
   .sin-datos .sin-dato::before { content: 'Sin datos. '; }
@@ -103,8 +108,8 @@
   /* Aviso flotante. Dentro de un panel va en su propio sitio y no tapa nada */
   .aviso { visibility: hidden; opacity: 0; transform: translateY(0.75rem); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
   .aviso[data-toast='on'] { visibility: visible; opacity: 1; transform: none; }
-  .hoja .aviso { position: static !important; flex-shrink: 0; max-width: none !important; margin: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important; }
-  .hoja .aviso:not([data-toast='on']) { display: none; }
+  .hoja .aviso { transition: none !important; position: static !important; flex-shrink: 0; max-width: none !important; margin: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important; }
+  .hoja .aviso:not([data-toast='on']) { display: none !important; }
 
   /* Paneles: desde abajo en el móvil, a un lado en el ordenador */
   .hoja {
@@ -156,6 +161,7 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   .hoja[open] { display: block; }
   .hoja-cuerpo { overflow: visible; }
   .hoja .aviso { position: sticky !important; bottom: 0.5rem; }
+  [data-sheet-drag] { position: sticky; top: 0; z-index: 1; background: #fdfefb; }
   .panel header .plato { display: none; }
   .panel h1 { font-size: 1.75rem !important; }
 }
@@ -177,7 +183,7 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   @view-transition { navigation: none; }
 }
 
-/* Papel: la carta a dos columnas sin menús ni botones; con Mi lista abierta, solo la lista */
+/* Papel: la carta a dos columnas sin menús ni botones */
 .solo-papel { display: none; }
 @media print {
   @page { margin: 14mm; }
@@ -196,7 +202,7 @@ html:active-view-transition-type(deslizado)::view-transition-old(panel) { animat
   li[data-dish]:has(.grid) { display: block !important; }
   li[data-dish] > .grid { width: auto !important; margin-top: 1mm; }
   li[data-dish] > .grid > p { border: 0; min-height: 0; padding: 0; }
-  .pick-consultar, .no-papel { display: none !important; }
+  .no-papel { display: none !important; }
   .pick, .pick.puesto { overflow: visible; border: 0; background: none; color: #000; min-width: 0; min-height: 0; }
   .pick button { min-height: 0; padding: 0 !important; }
   .text-gris { color: #333 !important; }

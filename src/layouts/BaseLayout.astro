@@ -37,7 +37,7 @@ const { title, description, path, section, schema = [], noindex = false } = Astr
 const blockIndexing = noindex || process.env.NOINDEX === 'true';
 
 const canonical = canonicalUrl(path);
-const ogImage = await getImage({ src: og.src, width: 1200, height: 630, format: 'png' });
+const ogImage = await getImage({ src: og.src, width: 1200, height: 630, format: 'jpg', quality: 82 });
 // Para compartir: dirección real donde está publicada la imagen ahora mismo.
 const ogImageUrl = new URL(ogImage.src, Astro.site).href;
 // Para Google (JSON-LD): siempre el dominio definitivo.
@@ -87,7 +87,9 @@ const schemaImageUrl = canonicalAssetUrl(ogImage.src);
           st.textContent = off.map(function (a) { return 'li[data-allergens~="' + a + '"]'; }).join() + '{display:none!important}';
           document.head.append(st);
           // Si el programa principal no llega a cargar, no dejamos la carta medio vacía sin explicación
-          setTimeout(function () { st.remove(); }, 6000);
+          var tell = function (t) { return '#contenido:has(li[data-allergens])::before{content:"' + t + '";display:block;padding:.75rem 1rem;font-weight:700;color:#b93a24}'; };
+          var slow = setTimeout(function () { st.textContent += tell('Tienes alérgenos ocultos: aquí faltan platos.'); }, 1500);
+          setTimeout(function () { clearTimeout(slow); st.textContent = tell('El filtro de alérgenos no ha cargado: se ven todos los platos.'); }, 6000);
         }
       } catch (_) {}
       // Dirección del deslizamiento al cambiar de categoría

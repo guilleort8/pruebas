@@ -19,7 +19,7 @@ const plates = Object.fromEntries(await Promise.all(categories.flatMap((c) => c.
 ---
 <div class="selector sticky top-0 z-20 -mx-4 border-b border-ink/10 bg-cream sm:-mx-6 lg:top-4 lg:mx-0 lg:border-0 lg:self-start">
   <div class="flex items-center lg:block">
-    <button type="button" data-open-sheet="hoja-categorias" class:list={['solo-js inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-r border-ink/10 px-2.5 text-xs font-bold', current ? 'lg:mb-3 lg:min-h-12 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:rounded-lg lg:border-2 lg:border-ink/20 lg:bg-white lg:px-3 lg:text-base lg:font-normal lg:text-gris' : 'lg:hidden']}><Icon name="grid" size={20} class="lg:hidden" /><Icon name="search" size={20} class="hidden lg:block" /><span class="lg:hidden">Categorías</span><span class="hidden lg:inline">Buscar un plato</span></button>
+    <button type="button" data-open-sheet="hoja-categorias" class:list={['solo-js inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-r border-ink/10 px-2 text-[0.8125rem] font-bold', current ? 'lg:mb-3 lg:min-h-12 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:rounded-lg lg:border-2 lg:border-ink/20 lg:bg-white lg:px-3 lg:text-base lg:font-normal lg:text-gris' : 'lg:hidden']}><Icon name="grid" size={20} class="lg:hidden" /><Icon name="search" size={20} class="hidden lg:block" /><span class="lg:hidden">Categorías</span><span class="hidden lg:inline">Buscar un plato</span></button>
     <nav aria-label="Categorías de la carta" class="min-w-0 flex-1">
       <ul data-tabs class="relative flex overflow-x-auto overscroll-x-contain px-1 [scrollbar-width:none] lg:block lg:overflow-visible lg:px-0">
         {current && <li class="shrink-0"><a href={url('/carta')} class="tab">Toda la carta</a></li>}
@@ -28,7 +28,7 @@ const plates = Object.fromEntries(await Promise.all(categories.flatMap((c) => c.
         ))}
       </ul>
     </nav>
-    <button type="button" data-open-sheet="hoja-filtro" class="solo-js relative inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-l border-ink/10 px-2.5 text-xs font-bold lg:mt-4 lg:min-h-12 lg:flex-row lg:gap-2 lg:text-base lg:w-full lg:rounded-lg lg:border-2 lg:border-ink/20">
+    <button type="button" data-open-sheet="hoja-filtro" class="solo-js relative inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-l border-ink/10 px-2 text-[0.8125rem] font-bold lg:mt-4 lg:min-h-12 lg:flex-row lg:gap-2 lg:text-base lg:w-full lg:rounded-lg lg:border-2 lg:border-ink/20">
       <Icon name="filter" size={20} />Alérgenos
       <span data-filter-count hidden class="num absolute top-0.5 right-1.5 min-w-5 rounded-md bg-tomate px-1 text-center text-xs leading-5 text-white lg:static"></span>
     </button>

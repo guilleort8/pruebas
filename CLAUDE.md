@@ -39,6 +39,9 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - La hamburguesa que se monta sola (`BurgerScene.astro`) sale de la descripción del plato en `menu.ts`: si cambian sus ingredientes, revisar también el dibujo.
 - El QR de la carta física ya está hecho y apunta a `https://barracu.es/carta`: esa ruta no puede cambiar nunca y su primera pantalla debe entenderse de un vistazo.
 - El filtro de alérgenos es orientativo: los platos sin dato nunca se presentan como seguros.
+- Los encargos (sin precio) no se apuntan en "Mi lista": se piden por teléfono.
+- En el menú del día, si solo algunos platos traen alérgenos, los demás salen con «Sin datos de alérgenos».
+- El botón "atrás" del móvil cierra el panel abierto (`app.ts`): al tocar los paneles, comprobar que sigue funcionando.
 - "Mi lista" no es un pedido: se guarda solo en el dispositivo del cliente y solo sirve para verla o borrarla (sin llamar, compartir ni imprimir).
 - Temática de la carta impresa: blanco, verdes claros y hojas de acuarela en las esquinas (`src/assets/hojas/`, clases `.hojas` y `.hojas-b`). Nada de fondos fuertes ni cuadros de mantel; el verde oscuro es solo para botones y textos.
 - Fotos de platos: siempre las reales del restaurante, recortadas y puestas en el mismo plato blanco con `scripts/fotos/` (nunca retocar la comida para que parezca otra cosa).
