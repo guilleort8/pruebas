@@ -50,7 +50,6 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
 - [ ] **Fotos reales**: portada, una por categoría (11), flan y 6 de la galería. Mientras tanto se ven dibujos propios; cada foto sustituye a su dibujo y la galería aparece sola.
 - [ ] **Logo** en imagen (ahora el nombre va en texto).
 - [ ] **PDF de la carta** (`public/carta-barracu.pdf`).
-- [ ] **Texto de las tres reseñas** de Google (ahora solo aparecen nombre y estrellas).
 - [ ] **Validar los alérgenos** de todos los platos con el restaurante.
 - [ ] **Número de WhatsApp** (si se quiere mostrar el botón).
 - [ ] Cuando esté aprobada, **pasar la web a barracu.es** (punto 4).

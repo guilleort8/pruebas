@@ -82,8 +82,8 @@
 .punto { display: inline-flex; min-width: 24px; height: 48px; padding: 0 5px; align-items: center; }
 .punto span { display: block; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 9px; overflow: hidden; transition: width 0.3s; }
 .punto[aria-current] span { width: 44px; background: linear-gradient(#fff, #fff) no-repeat left / 100% 100%; }
-[data-pasa] .punto[aria-current] span { animation: llena 6s linear forwards; }
-@media (prefers-reduced-motion: reduce) { [data-pasa] .punto[aria-current] span { animation-duration: 6s !important; } }
+[data-pasa] .punto[aria-current] span { animation: llena var(--lee, 6s) linear forwards; }
+@media (prefers-reduced-motion: reduce) { [data-pasa] .punto[aria-current] span { animation-duration: var(--lee, 6s) !important; } }
 @keyframes llena { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 .pausa span { width: 14px; height: 16px; border-inline: 5px solid currentColor; }
 .pausa[aria-label^='Pasar'] span { width: 0; height: 0; border-block: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; }
