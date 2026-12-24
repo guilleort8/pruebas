@@ -36,6 +36,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - **No pasar la web al dominio barracu.es sin que el usuario lo pida** (pasos en el README).
 
 - En el móvil el precio va a la derecha del nombre del plato (`.linea` en `global.css`): con menos de 375 px de ancho va debajo. Al tocarlo, comprobar nombres largos a 360, 375, 390 y 412 px.
+- El aviso flotante («Ver lista» / «Deshacer») se quita deslizándolo hacia abajo (`list.ts`); si no, se va solo o con Escape.
 - Todo lo que se hace deslizando debe poder hacerse también con botones y con teclado.
 - **En la portada la página nunca se queda fija mientras se desliza** (nada de `position: sticky` con alturas extra): las escenas avanzan a la vez que pasa la sección, y la hamburguesa queda montada justo al verse el final de la suya. Las categorías se pasan de lado.
 - Las escenas de la portada (`src/styles/escenas.css`) solo se mueven si `<html>` tiene la clase `mueve`; sin JavaScript o con "reducir movimiento" la portada debe verse completa y quieta.

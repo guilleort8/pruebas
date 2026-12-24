@@ -42,10 +42,13 @@ export function warning(dish: Dish): string {
 }
 
 // ---- Aviso flotante ----
-let timer = 0;
+let timer = 0, startTimer = () => {}, leaving: Animation | undefined;
+let back: HTMLElement | undefined; // botón al que vuelve el foco
 const hideToast = () => {
   const box = $('[data-toast]')!;
   clearTimeout(timer);
+  leaving?.cancel(); leaving = undefined;
+  box.style.transform = box.style.transition = '';
   box.dataset.toast = '';
   document.documentElement.style.removeProperty('--aviso');
 };
@@ -53,6 +56,8 @@ const hideToast = () => {
 export function toast(text: string, action?: string, run?: () => void, { focus: focusAction = false, say: spoken = text, ms = 6000 } = {}) {
   const box = $('[data-toast]')!, btn = $<HTMLButtonElement>('[data-toast-action]')!;
   const host = document.querySelector('dialog[open]') ?? document.body;
+  leaving?.cancel(); leaving = undefined;
+  box.style.transform = box.style.transition = '';
   if (box.parentElement !== host) host.append(box); // por encima del panel abierto
   $('[data-toast-text]')!.textContent = text;
   btn.hidden = !action; btn.textContent = action ?? '';
@@ -60,9 +65,9 @@ export function toast(text: string, action?: string, run?: () => void, { focus: 
   btn.onclick = (e) => { if (e.detail && performance.now() - born < 500) return; hideToast(); run?.(); }; // un doble toque en lo de antes no cuenta
   box.dataset.toast = 'on';
   document.documentElement.style.setProperty('--aviso', '5rem'); // que no tape lo que se enfoca con el teclado
-  clearTimeout(timer);
+  clearTimeout(timer); startTimer = () => {};
   if (ms === Infinity) { announce(spoken); if (focusAction) btn.focus(); return; } // se queda hasta que se cierre el panel
-  const wait = () => { timer = window.setTimeout(() => (document.activeElement === btn ? wait() : hideToast()), ms); }; // no se va mientras tenga el foco
+  const wait = startTimer = () => { clearTimeout(timer); timer = window.setTimeout(() => (document.activeElement === btn ? wait() : hideToast()), ms); }; // no se va mientras tenga el foco
   wait();
   announce(spoken);
   if (focusAction) btn.focus();
@@ -74,7 +79,27 @@ export function releaseToast(sheet: HTMLElement) {
   if (!box) return;
   document.body.append(box);
   if (box.dataset.toast !== 'on' || $('[data-toast-action]')!.textContent !== 'Deshacer') return hideToast();
-  clearTimeout(timer); timer = window.setTimeout(hideToast, 10_000);
+  startTimer = () => { clearTimeout(timer); timer = window.setTimeout(hideToast, 10_000); };
+  startTimer();
+}
+
+/** El aviso se quita deslizándolo hacia abajo. Sin el gesto, se va solo o con Escape. */
+function initToastSwipe() {
+  const box = $('[data-toast]')!;
+  onSwipe(box, {
+    axis: 'y',
+    move: (d) => { clearTimeout(timer); box.style.transition = 'none'; box.style.transform = `translateY(${d > 0 ? d : d / 6}px)`; },
+    end: (d, v) => {
+      if (box.dataset.toast !== 'on') return;
+      const from = getComputedStyle(box).transform, out = d > 28 || (d > 12 && v > 0.3);
+      box.style.transform = '';
+      if (!out) { startTimer(); if (!calm()) box.animate({ transform: [from, 'none'] }, { duration: 180, easing: 'ease-out' }); box.style.transition = ''; return; }
+      if (box.contains(document.activeElement)) (box.closest('dialog')?.querySelector<HTMLElement>('button[data-close-sheet]') ?? back)?.focus({ preventScroll: true });
+      if (calm()) return hideToast();
+      const bye = leaving = box.animate([{ transform: from }, { transform: `translateY(${d + 70}px)`, opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+      bye.onfinish = () => { if (leaving !== bye) return; box.style.transition = 'none'; box.dataset.toast = ''; void box.offsetWidth; hideToast(); };
+    },
+  });
 }
 
 let removed = 0;
@@ -152,14 +177,14 @@ export function render() {
 }
 
 export function initList(openSheet: (id: string) => void) {
-  read(); render();
+  read(); render(); initToastSwipe();
   const again = () => { read(); render(); };
   addEventListener('storage', (e) => { if (e.key === KEY) again(); });
   addEventListener('pageshow', (e) => { if (e.persisted) again(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('dialog[open]')) again(); });
   addEventListener('barracu:filtro', render);
 
-  let added = { key: '', at: -1e4 }, dropped = { key: '', at: -1e4 }, back: HTMLElement | undefined;
+  let added = { key: '', at: -1e4 }, dropped = { key: '', at: -1e4 };
   document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; if (document.activeElement === $('[data-toast-action]')) back?.focus({ preventScroll: true }); hideToast(); });
   document.addEventListener('click', (e) => {
     const less = (e.target as Element).closest<HTMLElement>('[data-sub]');

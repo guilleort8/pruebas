@@ -121,7 +121,7 @@
   .sin-datos .aviso-dato { display: inline !important; }
 
   /* Aviso flotante. Dentro de un panel va en su propio sitio y no tapa nada */
-  .aviso { visibility: hidden; opacity: 0; transform: translateY(0.75rem); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+  .aviso { touch-action: none; visibility: hidden; opacity: 0; transform: translateY(0.75rem); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
   .aviso[data-toast='on'] { visibility: visible; opacity: 1; transform: none; }
   .hoja .aviso { transition: none !important; position: static !important; flex-shrink: 0; max-width: none !important; margin: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important; }
   .hoja .aviso:not([data-toast='on']) { display: none !important; }
