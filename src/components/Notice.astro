@@ -1,1 +1,5 @@
-<p class="mt-8 text-[15px] text-gris">Precios con IVA incluido. Si tienes alguna alergia o intolerancia alimentaria, consulta con nuestro personal antes de pedir.</p>
+---
+interface Props { prices?: boolean }
+const { prices = true } = Astro.props;
+---
+<p class="mt-8 text-[0.9375rem] text-gris">{prices && 'Precios con IVA incluido. '}Si tienes alguna alergia o intolerancia alimentaria, consulta con nuestro personal antes de pedir.</p>

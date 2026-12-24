@@ -16,18 +16,18 @@ const used = (Object.keys(allergenLabels) as Allergen[]).filter((a) => categorie
 ---
 <div class="selector sticky top-0 z-20 -mx-4 border-b border-ink/10 bg-cream sm:-mx-6 lg:top-4 lg:mx-0 lg:border-0 lg:self-start">
   <div class="flex items-center lg:block">
-    <button type="button" data-open-sheet="hoja-categorias" class="solo-js inline-flex h-12 w-13 shrink-0 items-center justify-center border-r border-ink/10 lg:hidden" aria-label="Ver todas las categorías"><Icon name="grid" size={22} /></button>
+    <button type="button" data-open-sheet="hoja-categorias" class="solo-js inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-r border-ink/10 px-2.5 text-xs font-bold lg:hidden"><Icon name="grid" size={20} />Índice<span class="sr-only"> de categorías</span></button>
     <nav aria-label="Categorías de la carta" class="min-w-0 flex-1">
       <ul data-tabs class="relative flex overflow-x-auto overscroll-x-contain px-1 [scrollbar-width:none] lg:block lg:overflow-visible lg:px-0">
         {current && <li class="shrink-0"><a href={url('/carta')} class="tab">Toda la carta</a></li>}
         {categories.map((c, i) => (
-          <li class="shrink-0"><a href={href(c.slug)} data-tab={c.slug} data-index={i} aria-current={c.slug === current ? 'page' : undefined} class="tab">{c.cardName}<span class="num hidden font-normal opacity-75 lg:inline" aria-hidden="true">{c.dishes.length}</span></a></li>
+          <li class="shrink-0"><a href={href(c.slug)} data-tab={c.slug} data-index={i} aria-current={c.slug === current ? 'page' : undefined} class="tab">{c.cardName}<span class="num hidden font-normal lg:inline" data-count aria-hidden="true">{c.dishes.length}</span></a></li>
         ))}
       </ul>
     </nav>
-    <button type="button" data-open-sheet="hoja-filtro" class="solo-js relative inline-flex h-12 shrink-0 items-center gap-2 border-l border-ink/10 px-3.5 text-[15px] font-bold lg:mt-4 lg:w-full lg:rounded-lg lg:border-2 lg:border-ink/20">
-      <Icon name="filter" size={22} /><span class="sr-only lg:not-sr-only">Alérgenos</span>
-      <span data-filter-count hidden class="num absolute top-1 right-1 min-w-5 rounded-md bg-tomate px-1 text-center text-xs leading-5 text-white lg:static"></span>
+    <button type="button" data-open-sheet="hoja-filtro" class="solo-js relative inline-flex min-h-13 shrink-0 flex-col items-center justify-center border-l border-ink/10 px-2.5 text-xs font-bold lg:mt-4 lg:min-h-12 lg:flex-row lg:gap-2 lg:text-base lg:w-full lg:rounded-lg lg:border-2 lg:border-ink/20">
+      <Icon name="filter" size={20} />Alérgenos
+      <span data-filter-count hidden class="num absolute top-0.5 right-1.5 min-w-5 rounded-md bg-tomate px-1 text-center text-xs leading-5 text-white lg:static"></span>
     </button>
   </div>
 </div>
@@ -41,9 +41,12 @@ const used = (Object.keys(allergenLabels) as Allergen[]).filter((a) => categorie
 <dialog id="hoja-categorias" class="hoja" aria-labelledby="hoja-cat-t">
   <SheetHead title="¿Qué buscas?" id="hoja-cat-t" />
   <div class="hoja-cuerpo">
+    {current
+      ? <a href={url("/carta?buscar")} class="mb-5 flex min-h-12 items-center gap-3 rounded-lg border-2 border-ink/20 bg-white px-3.5 text-gris"><Icon name="search" size={22} />Busca un plato</a>
+      : <button type="button" data-focus-search data-close-sheet class="mb-5 flex min-h-12 w-full items-center gap-3 rounded-lg border-2 border-ink/20 bg-white px-3.5 text-gris"><Icon name="search" size={22} />Busca un plato</button>}
     <ul class="grid grid-cols-3 gap-x-2 gap-y-4">
       {categories.map((c, i) => (
-        <li><a href={href(c.slug)} data-close-sheet data-index={i} aria-current={c.slug === current ? 'page' : undefined} class="flex flex-col items-center rounded-lg p-1 text-center text-[15px] leading-tight font-bold aria-[current]:bg-sage-light">
+        <li><a href={href(c.slug)} data-close-sheet data-goto={c.slug} data-index={i} aria-current={c.slug === current ? 'page' : undefined} class="flex flex-col items-center rounded-lg p-1 text-center text-[0.9375rem] leading-tight font-bold aria-[current]:bg-sage-light aria-disabled:opacity-40">
           <Plate slug={c.slug} size={84} class="w-[84px]" /><span class="mt-1">{c.cardName}</span><span class="text-sm font-normal text-gris">{dishCountLabel(c)}</span>
         </a></li>
       ))}
@@ -59,11 +62,11 @@ const used = (Object.keys(allergenLabels) as Allergen[]).filter((a) => categorie
     <ul class="mt-4 grid grid-cols-2 gap-2">
       {used.map((a) => (
         <li><label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 border-ink/15 bg-white px-3 leading-tight font-bold has-checked:border-tomate has-checked:bg-tomate has-checked:text-white has-focus-visible:outline-3">
-          <input type="checkbox" data-filter value={a} class="h-5 w-5 shrink-0 accent-ink" />{allergenLabels[a]}
+          <input type="checkbox" autocomplete="off" data-filter value={a} class="h-5 w-5 shrink-0 accent-ink" />{allergenLabels[a]}
         </label></li>
       ))}
     </ul>
-    <p class="mt-4 border-l-4 border-yema pl-3 text-[15px]"><strong>Es una orientación, no una garantía.</strong> Si tienes alergia, dínoslo siempre antes de pedir.</p>
+    <p class="mt-4 border-l-4 border-yema pl-3 text-[0.9375rem]"><strong>Es una orientación, no una garantía.</strong> Si tienes alergia, dínoslo siempre antes de pedir.</p>
   </div>
   <div class="hoja-pie flex gap-2">
     <button type="button" data-filter-clear class="btn btn-line">Quitar</button>

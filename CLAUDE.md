@@ -14,8 +14,8 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - `src/lib/url.ts`: `url()` para enlaces internos (respeta `base`) y `canonicalUrl()` (siempre `https://barracu.es`).
 - `src/lib/pdf.ts`: detecta si existe `public/carta-barracu.pdf`; si no existe, el botón de descarga se oculta.
 - `src/layouts/BaseLayout.astro`: `<head>` con SEO, cabecera, pie, barra móvil y panel "Mi lista".
-- `src/components/`: `MenuSelector` (pestañas, índice y filtro de alérgenos), `Dish` (una línea de la carta), `Plate` (dibujo o foto).
-- `src/scripts/`: interacción sin librerías. `swipe.ts` (gesto de deslizar), `list.ts` (Mi lista), `menu.ts` (buscador, filtro, pestañas, paso entre categorías), `deck.ts` (baraja de la portada), `app.ts` (arranque, horario, paneles).
+- `src/components/`: `MenuSelector` (pestañas, índice y filtro de alérgenos), `Dish` (una línea de la carta), `AddButton` (precio que se apunta en la lista), `Plate` (dibujo o foto).
+- `src/scripts/`: interacción sin librerías. `swipe.ts` (gesto de deslizar), `list.ts` (Mi lista), `filter.ts` (alérgenos ocultos), `menu.ts` (buscador, filtro, pestañas, paso entre categorías), `deck.ts` (baraja de la portada), `app.ts` (arranque, horario, paneles).
 - `src/pages/`: `index`, `carta`, `[categoria]` (genera las 11 categorías desde `menu.ts`), `contacto`, `404`.
 - `scripts/verify-menu.ts`: comprueba platos y precios contra la carta acordada.
 - `scripts/verify-dist.ts`: comprueba la web generada (titles, canonical, JSON-LD, enlaces rotos).

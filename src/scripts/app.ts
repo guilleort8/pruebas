@@ -30,6 +30,7 @@ document.addEventListener('click', (e) => {
   const t = e.target as Element;
   const opener = t.closest<HTMLElement>('[data-open-sheet]');
   if (opener) return openSheet(opener.dataset.openSheet!);
+  if (t.closest('[aria-disabled="true"]')) return e.preventDefault();
   if (t.closest('[data-close-sheet]') || t.matches('dialog.hoja')) t.closest<HTMLDialogElement>('dialog')?.close();
 });
 document.querySelectorAll<HTMLDialogElement>('dialog.hoja').forEach((d) => {
@@ -39,7 +40,7 @@ document.querySelectorAll<HTMLDialogElement>('dialog.hoja').forEach((d) => {
     move: (y) => { d.style.transform = `translateY(${Math.max(0, y)}px)`; },
     end: (y, v) => { d.style.transform = ''; if (y > 110 || (y > 30 && v > 0.5)) d.close(); },
   });
-  d.addEventListener('close', () => { const t = d.querySelector('[data-toast]'); if (t) document.body.append(t); });
+  d.addEventListener('close', () => { const t = d.querySelector('[data-toast]'); if (t) { t.classList.add('opacity-0', 'pointer-events-none'); document.body.append(t); } });
 });
 
 // ---- Flechas de las listas deslizables ----
@@ -56,10 +57,12 @@ document.querySelector('[data-map-button]')?.addEventListener('click', (e) => {
   const box = (e.target as Element).closest<HTMLElement>('[data-map]')!;
   const f = document.createElement('iframe');
   f.src = box.dataset.map!; f.title = 'Mapa con la ubicación de Barracu en Fuenlabrada'; f.loading = 'lazy';
-  f.className = 'h-full w-full border-0';
+  f.className = 'absolute inset-0 h-full w-full border-0';
+  box.classList.add('relative', 'h-96');
   box.replaceChildren(f);
+  f.focus();
 });
 
 initList(openSheet);
 initMenu();
-initDeck(openSheet);
+initDeck();

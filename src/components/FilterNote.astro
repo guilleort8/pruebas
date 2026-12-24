@@ -1,9 +1,11 @@
-<div data-filter-note hidden class="mt-4 border-l-4 border-tomate pl-3 text-[15px]">
-  <p>Ocultamos los platos con <strong data-filter-names></strong>. <button type="button" data-filter-clear class="link min-h-11 px-1">Mostrar todo</button></p>
-  <p data-filter-unknown>De los que ponen «consulta alérgenos» no tenemos el dato: pregúntanos.</p>
+<div data-filter-note hidden class="mt-4 mb-6 border-l-4 border-tomate pl-3 text-[0.9375rem]">
+  <p>Ocultos los platos con <strong data-filter-names></strong>. <button type="button" data-filter-clear class="link min-h-11 px-1">Mostrar todo</button></p>
+  <p data-filter-unknown>Los marcados como <span class="font-bold text-tomate">sin confirmar</span> no tienen el dato: pregúntanos antes de pedirlos.</p>
 </div>
 <div data-empty hidden class="py-12 text-center">
-  <p class="font-serif text-2xl">No hay ningún plato así.</p>
-  <p class="mt-1 text-gris">Prueba con otra palabra o quita algún alérgeno.</p>
-  <button type="button" data-reset class="btn btn-olive mt-5">Quitar filtros</button>
+  <p class="font-serif text-2xl" data-empty-text></p>
+  <div class="mt-5 flex flex-wrap justify-center gap-3">
+    <button type="button" data-search-clear hidden class="btn btn-olive">Borrar la búsqueda</button>
+    <button type="button" data-filter-clear class="btn btn-line">Mostrar todos los alérgenos</button>
+  </div>
 </div>

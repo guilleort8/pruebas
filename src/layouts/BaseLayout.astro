@@ -6,6 +6,8 @@ import '../styles/global.css';
 
 import { getImage } from 'astro:assets';
 import titleFontUrl from '@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2?url';
+import textFontUrl from '@fontsource/lato/files/lato-latin-400-normal.woff2?url';
+import boldFontUrl from '@fontsource/lato/files/lato-latin-700-normal.woff2?url';
 
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -53,7 +55,7 @@ const schemaImageUrl = canonicalAssetUrl(ogImage.src);
 
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
-    <link rel="preload" href={titleFontUrl} as="font" type="font/woff2" crossorigin />
+    {[titleFontUrl, textFontUrl, boldFontUrl].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <slot name="head" />
 
     <meta property="og:type" content="website" />
@@ -92,7 +94,7 @@ const schemaImageUrl = canonicalAssetUrl(ogImage.src);
     <main id="contenido" tabindex="-1" class="outline-none">
       <slot />
     </main>
-    <Footer />
+    <Footer path={path} />
     <MobileBar path={path} section={section} />
     <ListSheet />
     <script>

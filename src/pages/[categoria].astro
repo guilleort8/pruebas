@@ -23,31 +23,31 @@ const crumbs = [{ name: 'Inicio', path: '/' }, { name: 'Carta', path: '/carta' }
 <BaseLayout title={c.seoTitle} description={c.seoDescription} path={path} section="carta" schema={[breadcrumbSchema(crumbs), menuSectionSchema(c)]}>
   {[prev, next].map((x) => x && <link slot="head" rel="prefetch" href={url(`/${x.slug}`)} />)}
   <div class="wrap lg:pt-6">
-    <nav aria-label="Migas de pan" class="hidden text-[15px] text-gris lg:block">
-      <ol class="flex">{crumbs.map((x, i) => <li>{i > 0 && <span aria-hidden="true" class="px-2">›</span>}{i < 2 ? <a href={url(x.path)} class="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-4">{x.name}</a> : <span aria-current="page" class="text-ink">{x.name}</span>}</li>)}</ol>
+    <nav aria-label="Migas de pan" class="hidden text-[0.9375rem] text-gris lg:block">
+      <ol class="flex">{crumbs.map((x, i) => <li class="flex items-center">{i > 0 && <span aria-hidden="true" class="px-2">›</span>}{i < 2 ? <a href={url(x.path)} class="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4">{x.name}</a> : <span aria-current="page" class="inline-flex min-h-11 items-center text-ink">{x.name}</span>}</li>)}</ol>
     </nav>
     <div class="lg:mt-3 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-14">
       <MenuSelector current={c.slug} />
       <article class="panel min-h-[70vh] min-w-0 touch-pan-y bg-cream pt-6 lg:pt-0" data-pager={index} data-prev={prev && url(`/${prev.slug}`)} data-next={next && url(`/${next.slug}`)}>
         <header class="flex items-center gap-4 border-b-2 border-ink pb-4">
           <div class="min-w-0 flex-1">
-            <h1 class="font-serif text-[2.2rem] leading-[1.05] sm:text-5xl">{c.name}</h1>
+            <p class="num mb-1 text-sm text-gris md:hidden">{index + 1} de {categories.length}<span class="solo-js"> · desliza para cambiar</span></p>
+            <h1 class="font-serif text-[min(2.2rem,8.6vw)] leading-[1.05] sm:text-5xl">{c.name}</h1>
             <p class="mt-1.5 leading-snug text-gris">{c.intro}</p>
           </div>
-          <Plate slug={c.slug} size={150} eager class="w-28 shrink-0 sm:w-36" />
+          <Plate slug={c.slug} size={150} eager class="w-[96px] shrink-0 sm:w-36" />
         </header>
         <FilterNote />
         <ul class:list={[!c.dishes.some((d) => d.prices) && c.dishes.length > 3 && 'xl:grid xl:grid-cols-2 xl:gap-x-12']}>{c.dishes.map((d) => <Dish dish={d} slug={c.slug} byPhone={c.byPhone} />)}</ul>
         {c.note && <p class="mt-4 font-bold">{c.note}</p>}
         {c.byPhone && (
-          <div class="mt-6"><a href={business.phoneHref} class="btn btn-olive min-h-14 px-7 text-lg"><Icon name="phone" />Llamar para encargar</a><p class="mt-3 text-gris">Alérgenos: consúltalos al hacer el encargo.</p></div>
+          <div class="mt-6"><a href={business.phoneHref} class="btn btn-olive min-h-14 px-7 text-lg"><Icon name="phone" />Llamar para encargar</a></div>
         )}
-        <Notice />
+        <Notice prices={!c.byPhone} />
         <nav aria-label="Otras categorías" class="mt-8 grid grid-cols-2 gap-3">
           {prev ? <a href={url(`/${prev.slug}`)} data-index={index - 1} class="flex min-h-20 items-center gap-3 rounded-lg bg-crema2 p-3 leading-tight font-bold hover:bg-sage-light"><Icon name="arrow-left" /><span>{prev.cardName}</span></a> : <span></span>}
           {next && <a href={url(`/${next.slug}`)} data-index={index + 1} class="flex min-h-20 items-center justify-end gap-3 rounded-lg bg-crema2 p-3 text-right leading-tight font-bold hover:bg-sage-light"><span>{next.cardName}</span><Icon name="arrow-right" /></a>}
         </nav>
-        <p class="solo-js mt-3 text-center text-sm text-gris md:hidden">También puedes deslizar a los lados para cambiar de categoría.</p>
         <p class="mt-10 text-lg">¿Te apetece? <a href={business.phoneHref} class="link num inline-flex min-h-11 items-center">Reserva en el {business.phoneDisplay}</a></p>
       </article>
     </div>

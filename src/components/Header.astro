@@ -32,8 +32,8 @@ const sticky = section !== 'carta';
     <a href={url('/contacto')} class="inline-flex min-h-11 items-center text-sm md:hidden"><OpenNowBadge short /><span class="sr-only">. Ver horario y contacto</span></a>
 
     <div class="hidden items-center gap-2 md:flex">
-      <button type="button" data-open-sheet="hoja-lista" class="btn min-h-11 hover:bg-crema2 solo-js">
-        <Icon name="list" /> Mi lista <span data-list-count hidden class="num rounded-md bg-yema px-1.5 text-sm"></span>
+      <button type="button" data-open-sheet="hoja-lista" class="btn relative min-h-11 hover:bg-crema2 solo-js">
+        <Icon name="list" /> Mi lista <span data-list-count hidden class="num absolute -top-0.5 left-7 min-w-5 rounded-md bg-yema px-1 text-center text-xs leading-5"></span>
       </button>
       <a href={business.phoneHref} class="btn btn-olive min-h-11"><Icon name="phone" size={18} /> Reservar<span class="num hidden lg:inline">{business.phoneDisplay}</span></a>
     </div>
