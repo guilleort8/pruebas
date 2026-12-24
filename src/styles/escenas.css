@@ -4,11 +4,12 @@
 @media (max-width: 767.98px) { :root { --tapa: 3rem; } html { scroll-padding-top: 3rem; } }
 
 .indice { position: sticky; top: 0; z-index: 25; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #faf8f2; border-bottom: 1px solid rgb(26 26 26 / 0.1); padding-inline: 0.25rem; }
+.indice a { scroll-margin-top: -3.1rem; }
 .indice::-webkit-scrollbar { display: none; }
 @media (min-width: 768px) { .indice { display: none; } }
 
 .escena { position: relative; }
-.fijo { position: relative; overflow: clip; }
+.fijo { position: relative; overflow: hidden; overflow: clip; }
 .mueve .escena > .fijo { position: sticky; top: var(--tapa); height: calc(100lvh - var(--tapa)); }
 @media (min-width: 768px) { .mueve .escena > .fijo-rueda { position: relative; top: 0; height: auto; } }
 @media (min-width: 1024px) { .mueve .escena > .fijo-portada { position: relative; top: 0; height: auto; } }
@@ -20,6 +21,8 @@
   .mueve .escena-portada { height: calc(100lvh - var(--tapa) + 125svh); }
   .mueve .fijo-portada { --a: clamp(0, var(--p) * 3.2, 1); --b: clamp(0, (var(--p) - 0.16) * 2.9, 1); --c: clamp(0, (var(--p) - 0.17) * 12, 1); --r: calc(var(--b) * var(--b) * 74% + min(var(--b) * 9, 1) * 18vw); --y: calc(42svh - 2.5rem); }
   .mueve .fijo-portada > :first-child { opacity: calc(1 - var(--a) * 1.7); transform: translateY(calc(var(--a) * -5rem)); }
+  .mueve .fijo-portada:has(> :first-child :focus-visible) { --a: 0; --b: 0; }
+  .mueve .fijo-portada > :first-child:has(:focus-visible) { position: relative; z-index: 1; }
   .mueve .fijo-portada .mantel { height: 100lvh; transform: translateY(calc(var(--a) * var(--sube, -24rem))); }
   .mueve .fijo-portada .mantel .plato { transform: translate(calc(var(--b) * var(--dx)), calc(var(--a) * var(--dy) + var(--b) * var(--ey, 0svh))) rotate(calc(var(--p) * 200deg)) scale(calc(1 + var(--b) * 0.7)); }
   .mueve .disco, .mueve .disco-borde { display: block; position: absolute; inset: 0; background: #3f5235; clip-path: circle(var(--r) at 50% var(--y)); }
@@ -56,7 +59,7 @@
 .burger-caja { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; padding-block: 2.5rem; }
 .burger { display: block; width: min(76vw, 20rem); margin-inline: auto; overflow: visible; }
 .capa { --t: clamp(0, (var(--p) - var(--s)) * 11, 1); transform: translateY(calc((1 - var(--t)) * (1 - var(--t)) * -70vh)); opacity: min(1, var(--t) * 5); }
-.palabra { opacity: clamp(0.4, (var(--p) - var(--s)) * 11, 1); }
+.palabra { --t: clamp(0, (var(--p) - var(--s)) * 11, 1); opacity: calc(0.85 + var(--t) * 0.15); background: linear-gradient(#f2b233, #f2b233) no-repeat 0 100% / calc(var(--t) * 100%) 3px; }
 .mueve .escena-burger { height: calc(100lvh - var(--tapa) + 95svh); }
 .mueve .burger-caja { transform: translateY(calc((1 - var(--p)) * -13svh)); height: 100%; padding-block: 0.75rem calc(var(--barra) + 100lvh - 100svh + 1rem); }
 .mueve .burger { flex: 0 1 auto; min-height: 0; width: auto; height: 46svh; max-width: 100%; }
@@ -80,6 +83,7 @@
 .punto span { display: block; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 9px; overflow: hidden; transition: width 0.3s; }
 .punto[aria-current] span { width: 44px; background: linear-gradient(#fff, #fff) no-repeat left / 100% 100%; }
 [data-pasa] .punto[aria-current] span { animation: llena 6s linear forwards; }
+@media (prefers-reduced-motion: reduce) { [data-pasa] .punto[aria-current] span { animation-duration: 6s !important; } }
 @keyframes llena { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 .pausa span { width: 14px; height: 16px; border-inline: 5px solid currentColor; }
 .pausa[aria-label^='Pasar'] span { width: 0; height: 0; border-block: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; }
@@ -95,6 +99,11 @@
 }
 
 /* ---- Móviles pequeños: todo cabe sin pisarse ---- */
+@media (max-width: 767.98px) and (max-height: 45rem) {
+  .mueve .fijo-rueda { padding-top: 1.75rem; }
+  .mueve .fijo-rueda [data-item] img { width: min(60vw, 33svh); }
+  .mueve .fijo-rueda [data-item] .nombre { font-size: 2.2rem; margin-top: 0.75rem; }
+}
 @media (max-width: 767.98px) and (max-height: 38rem) {
   .mueve .fijo-rueda { padding-top: 1.25rem; }
   .mueve .fijo-rueda .title { font-size: 1.7rem; }

@@ -15,7 +15,7 @@ export function initReviews() {
     slides.forEach((s, k) => { s.inert = k !== next; s.toggleAttribute('data-ve', k === next); s.toggleAttribute('data-sale', k === at); s.style.setProperty('--dir', String(dir)); s.style.translate = ''; });
     dots.forEach((d, k) => (k === next ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
     at = next;
-    if (by === 'mano') { stop(); announce(slides[at]!.innerText.replace(/\s+/g, ' ')); }
+    if (by === 'mano') { stop(); announce([...slides[at]!.querySelectorAll('blockquote, figcaption')].map((x) => x.textContent!.trim()).join('. ')); }
   }
   function label() { pause.setAttribute('aria-label', playing ? 'Parar las reseñas' : 'Pasar las reseñas solas'); box!.toggleAttribute('data-pasa', playing && visible && !held); }
   function stop() { playing = false; label(); }
@@ -30,7 +30,7 @@ export function initReviews() {
   });
   const hold = (on: boolean) => () => { held = on; label(); };
   stage.addEventListener('pointerenter', hold(true)); stage.addEventListener('pointerleave', hold(false));
-  box.addEventListener('focusin', (e) => { held = (e.target as Element).matches(':focus-visible'); label(); }); box.addEventListener('focusout', hold(false));
+  box.addEventListener('focusin', (e) => { held = e.target !== pause && (e.target as Element).matches(':focus-visible'); label(); }); box.addEventListener('focusout', hold(false));
   new IntersectionObserver(([e]) => { visible = e!.isIntersecting; label(); }, { threshold: 0.5 }).observe(box);
   // El punto activo se va llenando; cuando termina, pasa a la siguiente
   box.addEventListener('animationend', (e) => { if (e.animationName === 'llena' && playing) show(at + 1, 'reloj'); });
