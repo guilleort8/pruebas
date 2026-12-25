@@ -2,12 +2,13 @@
 type Handlers = { axis: 'x' | 'y'; move: (d: number) => void; end: (d: number, speed: number) => void; ignore?: (e: PointerEvent) => boolean; mouse?: boolean };
 
 export function onSwipe(el: HTMLElement, h: Handlers) {
-  let id = -1, x0 = 0, y0 = 0, d = 0, locked = false, trail: [number, number][] = [];
+  let id = -1, start = 10, x0 = 0, y0 = 0, d = 0, locked = false, trail: [number, number][] = [];
   const cancel = () => { id = -1; if (locked) { locked = false; h.end(0, 0); } };
   el.addEventListener('pointerdown', (e) => {
     if (id !== -1) return cancel(); // un segundo dedo: está ampliando, no deslizando
     if ((e.pointerType === 'mouse' && (!h.mouse || e.button !== 0)) || h.ignore?.(e) || (visualViewport?.scale ?? 1) > 1.01) return;
     id = e.pointerId; x0 = e.clientX; y0 = e.clientY; trail = []; d = 0; locked = false;
+    start = (e.target as Element).closest('button, a') ? 24 : 10; // un toque tembloroso en un botón sigue siendo un toque
   });
   el.addEventListener('pointermove', (e) => {
     if (e.pointerId !== id) return;
@@ -16,7 +17,7 @@ export function onSwipe(el: HTMLElement, h: Handlers) {
     const main = h.axis === 'x' ? dx : dy, cross = h.axis === 'x' ? dy : dx;
     if (!locked) {
       if (Math.abs(cross) > 12 && Math.abs(cross) > Math.abs(main)) { id = -1; return; }
-      if (Math.abs(main) < 10 || Math.abs(main) < Math.abs(cross) * 1.4) return;
+      if (Math.abs(main) < start || Math.abs(main) < Math.abs(cross) * 1.05) return;
       locked = true;
       el.setPointerCapture(id);
     }

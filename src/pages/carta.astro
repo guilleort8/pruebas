@@ -18,7 +18,7 @@ import { url } from '../lib/url';
 <BaseLayout title="Carta de Barracu | Restaurante en Fuenlabrada"
   description={`La carta de Barracu en Fuenlabrada: ${totalDishes} platos entre raciones, productos del mar, bocadillos, tostajos, hamburguesas y sándwiches. Precios con IVA incluido.`}
   path="/carta" section="carta" schema={[menuSchema()]}>
-  <a href={`#${categories[0]!.slug}`} class="sr-only z-50 bg-ink px-5 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Ir a los platos</a>
+  <a href="#platos" class="sr-only z-50 bg-ink px-5 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Ir a los platos</a>
   <div class="wrap pt-4 lg:pt-10">
     <div class="pb-4 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pb-8">
       <div>
@@ -32,18 +32,18 @@ import { url } from '../lib/url';
       <form role="search" class="solo-js relative mt-3 lg:mt-0 lg:w-96">
         <label for="buscar" class="sr-only">Buscar en la carta</label>
         <Icon name="search" class="pointer-events-none absolute top-3.5 left-3.5 text-gris" size={22} />
-        <input id="buscar" data-search type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca un plato" class="h-13 w-full appearance-none rounded-lg border-2 border-ink/45 bg-white pr-12 not-placeholder-shown:pr-28 pl-11 text-[1.0625rem] placeholder:text-gris focus:border-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+        <input id="buscar" data-search type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca un plato" class="h-13 w-full appearance-none rounded-lg border-2 border-ink/45 bg-white pr-12 not-placeholder-shown:pr-28 pl-11 text-[1.0625rem] placeholder:text-gris focus:border-ink [&::-webkit-search-cancel-button]:hidden" />
         <span data-search-count aria-hidden="true" class="num pointer-events-none absolute top-0 right-12 flex h-13 items-center text-sm text-gris"></span>
         <button type="button" data-search-clear hidden aria-label="Borrar búsqueda" class="absolute top-1 right-1 inline-flex h-11 w-11 items-center justify-center"><Icon name="close" /></button>
       </form>
     </div>
     <div class="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-14">
       <MenuSelector />
-      <div class="carta-cuerpo min-w-0">
+      <div id="platos" tabindex="-1" class="carta-cuerpo min-w-0 outline-none">
         <nav data-portadilla class="no-papel pt-4 lg:hidden" aria-label="Elige qué te apetece">
           <ul class="grid grid-cols-[repeat(auto-fill,minmax(max(5.4rem,30%),1fr))] gap-x-2 gap-y-3 sm:grid-cols-4">
             {categories.map((c) => (
-              <li><a href={`#${c.slug}`} data-goto={c.slug} class="flex flex-col items-center text-center leading-tight font-bold aria-disabled:opacity-40">
+              <li><a href={`#${c.slug}`} data-goto={c.slug} class="flex flex-col items-center text-center leading-tight font-bold aria-disabled:line-through aria-disabled:[&_img]:opacity-35">
                 <Plate slug={c.slug} size={92} eager class="w-[min(5.75rem,24vw)]" /><span class="mt-1">{c.cardName}</span><span class="num text-sm font-normal text-gris" data-count data-words>{dishCountLabel(c)}</span>
               </a></li>
             ))}

@@ -41,6 +41,7 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
    - Cuatro registros **A** para `@` (barracu.es): `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153` (borrando el registro A antiguo de Hostinger y, si los hay, los AAAA).
    - Un registro **CNAME** para `www` que apunte a `guilleort8.github.io`.
 4. Antes de quitar la web antigua, decidir qué pasa con su verificación de Google Search Console: es una etiqueta `google-site-verification` de su portada que la nueva no lleva. Saber de quién es esa cuenta y, si se quiere conservar, copiarla en `BaseLayout.astro`. Después, enviar `sitemap-index.xml` (el antiguo era `/sitemap.xml`).
+   - **Hacerlo un martes (cerrado).** La web antigua obliga a los navegadores a exigir el candado: hasta que GitHub emita el suyo (de minutos a unas horas), quien ya la visitó, también con el QR, puede ver un error de seguridad. No borrar la antigua hasta ver el candado en la nueva.
 5. Comprobar cuándo se ha propagado el cambio, que el candado (HTTPS) funciona y que `www.barracu.es` lleva a `barracu.es`.
 
 ## 5. Pendiente (TODO)

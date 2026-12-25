@@ -1,7 +1,7 @@
 /** Panel "¿Qué buscas?": busca en toda la carta desde cualquier categoría, sin cambiar de página. */
 import { allergenText, categories, searchText } from '../data/menu';
 import { pickHtml } from '../lib/pick';
-import { asksAllergens, asksDailyMenu, matcher } from '../lib/search';
+import { advice, asksAllergens, asksDailyMenu, matcher, priceLimit } from '../lib/search';
 import { hiddenAllergens } from './filter';
 import { catalog, render, warning, type Entry } from './list';
 import { announce } from './live';
@@ -19,8 +19,21 @@ export function initFinder() {
     if (!dishes.has(id)) dishes.set(id, { text: searchText(c, e.dish), options: [], cat: c.cardName });
     dishes.get(id)!.options.push(e);
   }
+  // Al marcar alérgenos, lo buscado ("sin gluten") ya está respondido: fuera, que si no taparía los platos
+  const refilter = () => { if (asksAllergens(input.value)) input.value = ''; run(); };
+  /** Cuántos platos deja ver el filtro en cada categoría (en las páginas de categoría no está el resto de la carta). */
+  function counts(off: string[]) {
+    for (const c of here ? categories : []) {
+      const left = c.dishes.filter((d) => !d.allergens.some((a) => off.includes(a))).length;
+      const a = sheet!.querySelector<HTMLElement>(`[data-goto="${c.slug}"]`)!;
+      if (left) a.removeAttribute('aria-disabled'); else a.setAttribute('aria-disabled', 'true');
+      a.querySelector('[data-count]')!.textContent = left === 1 ? '1 plato' : `${left} platos`;
+    }
+  }
   function run() {
-    const q = input.value.trim(), off = hiddenAllergens();
+    const q = input.value.trim(), off = hiddenAllergens(), tip = advice(q), limit = priceLimit(q);
+    counts(off);
+    $('[data-find-advice]').hidden = !tip; $('[data-find-advice]').textContent = tip;
     $('[data-find-index]').hidden = !!q;
     $('[data-find-clear]').hidden = !q;
     $('[data-find-menu]').hidden = !asksDailyMenu(q);
@@ -29,7 +42,7 @@ export function initFinder() {
     $('[data-find-info]').textContent = '';
     if (!q) return;
     const all = [...dishes], fits = matcher(q, all.map(([, d]) => d.text));
-    const found = all.filter(([, d]) => fits(d.text));
+    const found = all.filter(([, d]) => fits(d.text) && (limit === Infinity || Math.min(...d.options.map((o) => o.price ?? Infinity)) <= limit));
     const shown = found.filter(([, d]) => !d.options[0]!.dish.allergens.some((a) => off.includes(a)));
     shown.sort((a, b) => Number(b[1].options[0]!.slug === here) - Number(a[1].options[0]!.slug === here)); // primero, la categoría en la que está
     for (const [id, d] of shown) {
@@ -48,18 +61,18 @@ export function initFinder() {
     }
     render(); // pone las cantidades que ya haya en la lista
     const hidden = found.length - shown.length;
-    const hint = asksDailyMenu(q) || asksAllergens(q);
+    const hint = asksDailyMenu(q) || asksAllergens(q) || !!tip;
     $('[data-find-index]').hidden = found.length > 0 || hint;
     const info = !found.length ? (hint ? '' : `«${q}» no sale en la carta de la web. Pregúntanos o prueba por categorías:`) : !shown.length ? `Hay ${hidden === 1 ? '1 plato' : `${hidden} platos`} con «${q}», oculto${hidden === 1 ? '' : 's'} por tu filtro.` : `${shown.length === 1 ? '1 plato' : `${shown.length} platos`}${hidden ? `. ${hidden === 1 ? 'Hay 1 más oculto' : `Hay ${hidden} más ocultos`} por tu filtro` : ''}`;
     $('[data-find-info]').textContent = info;
-    announce(info || [...sheet!.querySelectorAll<HTMLElement>('[data-find-menu]:not([hidden]), [data-find-allergens]:not([hidden])')].map((x) => x.textContent!.trim()).join(' '));
+    announce(info || [...sheet!.querySelectorAll<HTMLElement>('[data-find-menu]:not([hidden]), [data-find-allergens]:not([hidden]), [data-find-advice]:not([hidden])')].map((x) => x.textContent!.trim()).join(' '));
   }
   // El teclado del móvil tapa la parte de abajo del panel: se le deja ese hueco
   const view = window.visualViewport;
   const fit = () => { sheet.style.paddingBottom = view && view.scale < 1.01 && sheet.open ? `${Math.max(0, innerHeight - view.height - view.offsetTop)}px` : ''; };
   view?.addEventListener('resize', fit); view?.addEventListener('scroll', fit); sheet.addEventListener('close', fit);
   input.addEventListener('input', run);
-  addEventListener('barracu:filtro', run);
+  addEventListener('barracu:filtro', refilter);
   $('[data-find-clear]').addEventListener('click', () => { input.value = ''; run(); input.focus(); });
   $('form').addEventListener('submit', (e) => { e.preventDefault(); input.blur(); });
 }

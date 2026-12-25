@@ -16,7 +16,7 @@ const description = dish.description && !words(dish.description).every((w) => in
 <li id={`p-${slugify(dish.name)}`} data-dish data-price={Math.min(...dishPrices(dish), 999)} data-text={searchText(getCategory(slug)!, dish)} data-allergens={dish.allergens.join(' ')} data-unknown={lacksData(dish) ? '' : undefined}
   class:list={['border-b border-ink/12 py-4', two ? 'sm:flex sm:items-start sm:justify-between sm:gap-6' : 'linea xl:last:odd:col-span-2']}>
   <div class="flex min-w-0 flex-1 items-start gap-3">
-   <img src={image} alt="" width="72" height="72" loading="lazy" decoding="async" class:list={['no-papel -ml-1 h-18 w-18 shrink-0', !two && '-mb-6']} />
+   <img src={image} alt="" width="72" height="72" loading="lazy" decoding="async" class:list={['no-papel plato-mini -ml-1 h-18 w-18 shrink-0', !two && '-mb-6']} />
    <div class="min-w-0 flex-1">
     <H class="text-lg leading-snug font-bold">{dish.name}</H>
     {description && <p class="mt-0.5 leading-snug text-gris">{description}</p>}

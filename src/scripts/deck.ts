@@ -73,10 +73,11 @@ export function initDeck() {
       },
     });
   }
+  const read = (e: Entry) => `${e.name}, ${priceText(e.price)}. ${allergenText(e.dish)}`;
   const tell = (text: string) => {
     const next = queue[0];
     done.hidden = false; done.querySelector('span')!.textContent = text;
-    announce(`${text}${next ? ` Ahora: ${next.name}, ${priceText(next.price)}` : ''}`);
+    announce(`${text}${next ? ` Ahora: ${read(next)}` : ''}`);
   };
   function choose(yes: boolean) {
     const top = stack.querySelector<HTMLElement>('[data-top]');
@@ -100,8 +101,13 @@ export function initDeck() {
     tell(yes ? `Apuntado: ${optionName(e.name, e.label)}. Llevas ${summary()}.` : `Descartado: ${e.name}.`);
     $('[data-deck-list]').hidden = !yes;
   }
-  $('[data-deck-yes]').addEventListener('click', () => choose(true));
-  $('[data-deck-no]').addEventListener('click', () => choose(false));
+  let tapped = -1e4;
+  const press = (yes: boolean) => (e: MouseEvent) => {
+    if (e.detail && e.timeStamp - tapped < 350) return; // el segundo toque de un doble toque caería en un plato que aún no se ha visto
+    tapped = e.timeStamp; choose(yes);
+  };
+  $('[data-deck-yes]').addEventListener('click', press(true));
+  $('[data-deck-no]').addEventListener('click', press(false));
   $('[data-deck-undo]').addEventListener('click', () => {
     if (!last) return;
     const { e, yes } = last;
@@ -109,7 +115,7 @@ export function initDeck() {
     queue = [e, ...queue.filter((x) => id(x) !== id(e))]; last = null;
     draw(); done.hidden = true;
     $('[data-deck-yes]').focus({ preventScroll: true });
-    announce(`Deshecho. Ahora: ${e.name}, ${priceText(e.price)}`);
+    announce(`Deshecho. Ahora: ${read(e)}`);
   });
   // Si cambia el filtro (aquí, en otra pestaña o al volver atrás), se quitan los platos que ya no valen
   let used = '';

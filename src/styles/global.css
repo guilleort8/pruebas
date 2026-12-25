@@ -16,6 +16,7 @@
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-padding-block: 4.75rem calc(var(--barra) + 1rem + var(--aviso, 0px)); }
   html:has(dialog[open]) { overflow: hidden; }
+  @media (min-width: 768px) { html { scrollbar-gutter: stable; } } /* al abrir un panel se va la barra de desplazamiento: que la página no se mueva */
   body { @apply font-sans text-[1.0625rem] leading-normal text-ink antialiased; display: flex; flex-direction: column; min-height: 100dvh; padding: 0 env(safe-area-inset-right, 0px) var(--barra) env(safe-area-inset-left, 0px); }
   /* Esquinas de la pantalla con las hojas de la carta, difuminadas detrás del contenido */
   body::before { content: ''; position: fixed; z-index: -1; inset: 0 0 var(--barra); pointer-events: none; opacity: 0.6; background: url('../assets/hojas/td.webp') right top / min(38vw, 18rem) auto no-repeat, url('../assets/hojas/ti.webp') left top / min(27vw, 13rem) auto no-repeat, url('../assets/hojas/bd.webp') right bottom / min(42vw, 20rem) auto no-repeat, url('../assets/hojas/bi.webp') left bottom / min(30vw, 14rem) auto no-repeat; }
@@ -51,6 +52,7 @@
   .cartel { @apply relative rounded-xl border border-olive/25 bg-white/90 shadow-sm px-6 py-6 text-center sm:px-10; }
   main:has(> .hojas:last-child) + footer { margin-top: 0 !important; }
   .hojas.con-mapa { height: 26rem; }
+  .plato-mini { filter: drop-shadow(0 2px 3px rgb(52 66 40 / 0.3)); }
   .plato { filter: drop-shadow(0 6px 9px rgb(52 66 40 / 0.24)); }
 
   /* Listas que se deslizan con el dedo */
@@ -69,8 +71,9 @@
 
   /* Pestañas de categorías */
   .tab { @apply relative inline-flex min-h-12 items-center px-3 text-[0.9375rem] font-bold whitespace-nowrap text-gris; }
+  .tab:focus-visible { outline-offset: -4px; }
   .tab:hover { color: #1a1a1a; }
-  .tab[aria-disabled] { opacity: 0.45; text-decoration: line-through; }
+  .tab[aria-disabled] { text-decoration: line-through; }
   .tab[aria-current] { color: #1a1a1a; }
   .tab[aria-current]::after { content: ''; position: absolute; inset: auto 0.75rem 0; height: 4px; background: #3f5235; border-radius: 4px 4px 0 0; }
   @media (min-width: 1024px) {
@@ -148,6 +151,7 @@
   }
   .hoja-alta { height: 88dvh; }
   .hoja-cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem 1.25rem; }
+  .hoja-pie.sombra { box-shadow: 0 -10px 14px -6px rgb(26 26 26 / 0.14); position: relative; }
   .hoja-pie { border-top: 1px solid #d5dec9; padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
   @media (min-width: 768px) {
     .hoja { inset: 0 0 0 auto; width: 26rem; height: 100dvh; max-height: none; border-radius: 0; padding-right: env(safe-area-inset-right, 0px); --fuera: translateX(100%); }

@@ -15,6 +15,7 @@
 .escena { position: relative; overflow: hidden; overflow: clip; }
 
 /* ---- 1. Bienvenida: al bajar, los platos se apartan flotando ---- */
+.escena-portada .hojas { background-size: min(44%, 19rem) auto, 0 0; } /* la hoja de abajo quedaría cortada por el menú del día, que es del mismo verde */
 .escena-portada .plato { --p: 0; }
 .mueve .escena-portada .plato { transform: translate(calc(var(--p) * var(--dx)), calc(var(--p) * var(--dy))) rotate(calc(var(--p) * var(--dr))); }
 .mueve [data-cerca] :is(.capa, .plato) { will-change: transform; }
@@ -109,3 +110,6 @@ html:not(.js) .resenas > * { grid-area: auto; min-height: 0; visibility: visible
   .burger-caja { gap: 0.6rem; }
   .burger { height: clamp(13rem, 100svh - var(--tapa) - 3.75rem - 15.5rem, 25rem); }
 }
+
+/* Impresa sin haber bajado por la página, la hamburguesa sale montada */
+@media print { .mueve .burger, .mueve .capa { transform: none !important; opacity: 1 !important; } }

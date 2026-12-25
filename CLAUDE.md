@@ -20,7 +20,8 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - `src/scripts/`: interacción sin librerías. `swipe.ts` (gesto de deslizar), `list.ts` (Mi lista), `filter.ts` (alérgenos ocultos), `finder.ts` (panel de búsqueda), `live.ts` (avisos para lectores de pantalla), `menu.ts` (buscador, filtro, pestañas, paso entre categorías), `deck.ts` (baraja de la portada), `scenes.ts` (escenas de la portada que avanzan con el scroll), `reviews.ts` (carrusel de reseñas), `app.ts` (arranque, horario, paneles).
 - `src/pages/`: `index`, `carta`, `[categoria]` (genera las 11 categorías desde `menu.ts`), `contacto`, `404`.
 - `scripts/verify-menu.ts`: comprueba platos y precios contra la carta acordada.
-- `scripts/verify-dist.ts`: comprueba la web generada (titles, canonical, JSON-LD, enlaces rotos).
+- `scripts/alergenos-esperados.json`: copia de los alérgenos confirmados; `verify:menu` falla si alguno cambia. Solo se toca cuando el usuario confirma un cambio de alérgenos o se añade o quita un plato.
+- `scripts/verify-dist.ts`: comprueba la web generada (titles, canonical, JSON-LD, enlaces y anclas rotos, menús del día en días cerrados).
 - `scripts/make-plates.ts`: dibuja los platos ilustrados y la imagen para redes (`npm run platos`).
 - `.github/workflows/deploy.yml`: publicación automática al subir cambios a `main`. Ahí están `SITE_URL`, `BASE_PATH` y `NOINDEX`.
 
@@ -55,6 +56,10 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - Diseño: líneas de carta, no tarjetas; sin fotos de stock, sin "foto pendiente", sin adornos genéricos.
 - Las descripciones de los platos que las llevan en la carta impresa (PDF) son literales de ella. Los dibujos y la hamburguesa por capas siguen las fotos reales del restaurante.
 - Al añadir un plato a la carta hay que dibujarlo en `dishArt` (`scripts/make-plates.ts`) y ejecutar `npm run platos`: el dibujo debe corresponder al plato.
+
+- Al quitar un plato: borrarlo de `menu.ts`, de `EXPECTED` y de `alergenos-esperados.json`, su foto (`src/assets/fotos/`) y su dibujo (`dishArt`), y ejecutar `npm run platos`. Si representaba a su categoría, elegir otro en `cover` (`images.ts`): la compilación avisa.
+- `npm run platos` puede redibujar también otros platos de la misma categoría: es normal.
+- El buscador (`src/lib/search.ts`) entiende sinónimos, inglés, frases («para niños») y precio máximo («menos de 10 €»): si alguien no encuentra algo que sí hay, añadirlo ahí con su test.
 
 ## Flujo obligatorio para cualquier cambio
 

@@ -8,6 +8,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
+import { categories, slugify } from './menu';
 import og from '../assets/img/og.png';
 
 export type SiteImage = { src: ImageMetadata; alt: string };
@@ -21,6 +22,8 @@ const cover: Record<string, string> = {
   salchipapas: 'salchipapas', raciones: 'cachopo-de-ternera-trinchado', bocadillos: 'bocadillo-de-lomo-a-la-plancha', tostajos: 'tostajo-de-carne',
   hamburguesas: 'hamburguesa-barracu', sandwiches: 'sandwich-vegetal', encargos: 'paella-mixta',
 };
+
+for (const c of categories) if (!c.dishes.some((d) => slugify(d.name) === cover[c.slug])) throw new Error(`images.ts · cover: el plato que representa a ${c.slug} (${cover[c.slug]}) ya no está en la carta`);
 
 async function plate(name: string, drawing: string, width: number): Promise<string> {
   const photo = photos[`../assets/fotos/${name}.webp`]?.default;

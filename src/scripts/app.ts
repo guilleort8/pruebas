@@ -61,6 +61,8 @@ addEventListener('popstate', () => {
   if (isOpen()) tap.x = -100; // cerrado con "atrás", no con un toque
   if (inSheet()) { if (!isOpen()) { skipped = true; openedAt = history.state.y ?? openedAt; history.back(); } return; } // paso de un panel ya cerrado: se salta
   document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+  // Con "#categoría" en la dirección, el navegador salta a ella al volver: se deja donde estaba (si se ha elegido una categoría en el panel no hay `y`: ahí sí se salta)
+  if (location.hash && history.state?.y !== undefined && history.scrollRestoration === 'manual') { const y = openedAt; requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })); }
   if (history.scrollRestoration === 'manual') { history.scrollRestoration = 'auto'; if (skipped) scrollTo({ top: openedAt, behavior: 'instant' }); }
   skipped = false;
 });

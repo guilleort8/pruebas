@@ -83,7 +83,7 @@ const categoryData: CategoryData[] = [
     slug: 'combos',
     name: 'Combos',
     cardName: 'Combos',
-    intro: 'Varias raciones juntas a un solo precio.',
+    intro: 'Tres platos juntos a un solo precio.',
     dishes: [
       { name: 'Lacón, bravas y oreja a la plancha', price: 18, allergens: ['gluten'], noData: 'del lacón y las bravas' },
       {
@@ -95,6 +95,7 @@ const categoryData: CategoryData[] = [
         name: 'Chopitos, alioli y cazón',
         price: 18,
         allergens: ['moluscos', 'huevo', 'gluten', 'lacteos', 'sulfitos', 'pescado', 'crustaceos'],
+        keywords: 'pescado',
       },
     ],
   },
@@ -400,6 +401,7 @@ const categoryData: CategoryData[] = [
       {
         name: 'Tostajo matrimonio',
         description: 'Pan crujiente con boquerones en vinagre, anchoas y tomate.',
+        keywords: 'pescado',
         price: 9,
         allergens: ['gluten', 'pescado', 'sulfitos'],
       },
@@ -412,6 +414,7 @@ const categoryData: CategoryData[] = [
       {
         name: 'Tostajo ahumado',
         description: 'Salmón ahumado con queso Philadelphia.',
+        keywords: 'pescado',
         price: 9,
         allergens: ['gluten', 'pescado', 'lacteos'],
       },
@@ -424,6 +427,7 @@ const categoryData: CategoryData[] = [
       {
         name: 'Tostajo de atún',
         description: 'Atún con pimientos rojos.',
+        keywords: 'pescado',
         price: 9,
         allergens: ['gluten', 'pescado'],
       },
@@ -495,12 +499,14 @@ const categoryData: CategoryData[] = [
     slug: 'encargos',
     name: 'Encargos personalizados',
     cardName: 'Encargos',
+    keywords: 'encargar',
     intro: 'Esto lo hacemos por encargo. Llámanos y lo hablamos.',
     byPhone: true,
     dishes: [
       {
         name: 'Paella mixta',
         description: 'Por encargo, mínimo 2 personas.',
+        keywords: 'arroz',
         priceNote: 'Consultar por teléfono',
         allergens: [],
       },
@@ -587,7 +593,7 @@ function buildSeoDescription(category: CategoryData): string {
   const { dishes } = category;
   const from = minPrice(category), to = Math.max(...dishes.flatMap(dishPrices));
   if (category.byPhone || from === null) {
-    return `${joinNames(dishes.map((d) => d.name))} por encargo en Barracu, Fuenlabrada. Llámanos por teléfono para consultar precio y hacer tu encargo.`;
+    return `${joinNames(dishes.map((d, i) => (i ? d.name.toLowerCase() : d.name)))} por encargo en Barracu, Fuenlabrada. Llámanos por teléfono para consultar el precio y hacer tu encargo.`;
   }
   const price = `${from === to ? '' : 'Desde '}${formatPrice(from)}, IVA incluido.`;
   if (dishes.length === 1) return `${dishes[0]!.name} en Barracu, Fuenlabrada. ${dishes[0]!.description} ${price}`;

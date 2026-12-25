@@ -40,7 +40,7 @@ export function warning(dish: Dish): string {
   const off = hiddenAllergens(), has = dish.allergens.filter((a) => off.includes(a));
   if (has.length) return `Ojo: lleva ${allergenNames(has)}`;
   if (!off.length || !lacksData(dish)) return '';
-  return dish.noData ? `Ojo: sin datos ${dish.noData}` : 'Ojo: no tenemos el dato de alérgenos';
+  return dish.noData ? `Ojo: sin datos de alérgenos ${dish.noData}` : 'Ojo: no tenemos el dato de alérgenos';
 }
 
 // ---- Aviso flotante ----
@@ -61,7 +61,7 @@ export function toast(text: string, action?: string, run?: () => void, { focus: 
   leaving?.cancel(); leaving = undefined;
   box.style.transform = box.style.transition = '';
   if (box.parentElement !== host) host.append(box); // por encima del panel abierto
-  $('[data-toast-text]')!.textContent = text;
+  $('[data-toast-text]')!.textContent = text.replace(/ €/g, '\u00a0€');
   btn.hidden = !action; btn.textContent = action ?? '';
   const born = performance.now();
   btn.onclick = (e) => { if (e.detail && performance.now() - born < 500) return; hideToast(); run?.(); }; // un doble toque en lo de antes no cuenta
@@ -114,13 +114,14 @@ function remove(key: string) {
     // Vuelve a su sitio sin tocar lo que se haya cambiado después
     const rest = [...items].filter(([k]) => k !== key);
     rest.splice(index, 0, [key, before + getQty(key)]);
-    items = new Map(rest); save(); focus(key, '[data-less]'); recovered();
+    items = new Map(rest); save(); refocus(() => focus(key, '[data-less]')); recovered();
   }, { focus: true, say: gone(key) });
 }
 const gone = (key: string) => `${getQty(key) ? `${getQty(key)} de` : 'Quitado:'} ${fullName(catalog.get(key)!)}. Total, ${formatPrice(total())}`;
 const say = (key: string) => announce(gone(key));
 const recovered = () => announce(`Recuperado. Total, ${formatPrice(total())}`);
 
+const hard = (n: number) => formatPrice(n).replace(' ', '\u00a0'); // el € no se queda solo en otra línea
 function row(key: string, qty: number) {
   const e = catalog.get(key)!;
   const li = document.createElement('li');
@@ -129,13 +130,13 @@ function row(key: string, qty: number) {
     <div class="relative flex touch-pan-y flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-cream py-2">
       <p class="min-w-0 flex-1 basis-32 leading-snug"><strong data-n translate="no"></strong><span class="num block" data-p></span><span class="block text-sm font-bold" data-c></span><span class="block text-sm text-gris" data-a></span><span class="block text-sm font-bold text-tomate" data-w></span></p>
       <div class="flex shrink-0 items-center rounded-lg border-2 border-ink/15 bg-white">
-        <button type="button" data-less class="h-11 w-11 text-xl font-bold"></button><span class="num w-6 text-center font-bold" data-q></span><button type="button" data-more class="h-11 w-11 text-xl font-bold">+</button>
+        <button type="button" data-less class="h-11 w-11 text-xl font-bold"></button><span class="num w-7 text-center text-xl font-bold" data-q></span><button type="button" data-more class="h-11 w-11 text-xl font-bold">+</button>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(s: string) => li.querySelector<T>(s)!;
   q('[data-n]').textContent = fullName(e);
-  q('[data-c]').textContent = /^A elegir/.test(e.dish.description ?? '') ? 'Al pedir, di con qué los quieres' : '';
-  q('[data-p]').textContent = qty > 1 && e.price !== null ? `${qty} × ${formatPrice(e.price)} = ${formatPrice(qty * e.price)}` : priceText(e.price);
+  q('[data-c]').textContent = (e.dish.description ?? '').match(/^A elegir con (.+)\.$/)?.[1]?.replace(/^/, 'Al pedir, elige: ') ?? '';
+  q('[data-p]').textContent = qty > 1 && e.price !== null ? `${qty} × ${hard(e.price)} = ${hard(qty * e.price)}` : priceText(e.price);
   const warn = warning(e.dish);
   q('[data-w]').textContent = warn;
   q('[data-a]').textContent = allergenText(e.dish);
@@ -158,6 +159,8 @@ function row(key: string, qty: number) {
   });
   return li;
 }
+/** Con la lista ya cerrada, el foco vuelve al botón «Mi lista». */
+const refocus = (inside: () => void) => ($('#hoja-lista[open]') ? inside() : [...document.querySelectorAll<HTMLElement>('[data-open-sheet="hoja-lista"]')].find((b) => b.getClientRects().length)?.focus({ preventScroll: true }));
 const focus = (key: string, sel: string) => document.querySelector<HTMLElement>(`[data-key="${key}"] ${sel}`)?.focus();
 
 export function render() {
@@ -171,7 +174,17 @@ export function render() {
     b.querySelector('[data-mas]')!.textContent = q ? String(q) : '+';
     b.ariaLabel = b.dataset.label! + (q ? `. Llevas ${q}` : '');
   });
-  $('[data-list-items]')!.replaceChildren(...[...items].map(([k, q]) => row(k, q)));
+  // Solo se rehacen las filas que cambian: así se puede ir quitando una mientras sale la anterior
+  const ul = $('[data-list-items]')!, mark = (k: string, q: number) => `${k}|${q}|${warning(catalog.get(k)!.dish)}`;
+  const want = [...items].map(([k, q]) => mark(k, q)), old = new Map(([...ul.children] as HTMLElement[]).map((li) => [li.dataset.sig!, li]));
+  old.forEach((li, sig) => { if (!want.includes(sig)) li.remove(); });
+  [...items].forEach(([k, q], i) => {
+    const li = old.get(want[i]!) ?? row(k, q);
+    li.dataset.sig = want[i]!;
+    if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] ?? null);
+  });
+  $('[data-list-n]')!.textContent = n === 1 ? '1 plato' : `${n} platos`;
+  $('[data-list-extra]')!.hidden = ![...items.keys()].some((k) => k.startsWith('bocadillos/'));
   $('[data-list-empty]')!.hidden = n > 0;
   document.querySelectorAll<HTMLElement>('[data-list-some]').forEach((x) => (x.hidden = n === 0));
   $('[data-list-total]')!.textContent = formatPrice(total());
@@ -225,7 +238,7 @@ export function initList(openSheet: (id: string) => void) {
       const now = items;
       items = new Map(before);
       now.forEach((q, k) => items.set(k, (items.get(k) ?? 0) + q)); // conserva lo apuntado mientras tanto
-      save(); $('[data-list-clear]')!.focus(); recovered();
+      save(); refocus(() => $('[data-list-clear]')!.focus()); recovered();
     }, { focus: true, ms: Infinity });
   };
 }

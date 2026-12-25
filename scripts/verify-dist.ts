@@ -8,11 +8,11 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { business } from '../src/data/business';
+import { business, openingHours, specialDays } from '../src/data/business';
 import { categories } from '../src/data/menu';
 import daily from '../src/data/menu-del-dia.json';
 import { parseDailyMenus } from '../src/lib/dailyMenu';
-import { isoDate } from '../src/lib/openingHours';
+import { DAY_KEYS, isoDate } from '../src/lib/openingHours';
 
 const DIST = join(process.cwd(), 'dist');
 const base = (process.env.BASE_PATH || '/').replace(/\/+$/, '');
@@ -21,6 +21,9 @@ const errors: string[] = [];
 const pages = ['index', 'carta', 'contacto', '404', ...categories.map((c) => c.slug)];
 const titles = new Map<string, string>();
 const descriptions = new Map<string, string>();
+
+/** ¿Cierra el bar ese día? */
+const closedOn = (date: string) => { const s = specialDays.find((d) => d.date === date); return !(s ? s.hours : openingHours[DAY_KEYS[(new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7]!]); };
 
 /** ¿Existe en dist/ el archivo al que apunta esta ruta interna? */
 function resolves(pathname: string): boolean {
@@ -83,6 +86,7 @@ for (const page of pages) {
   if (page === 'index' || page === 'carta') {
     if (/data-daily-example="false"/.test(html)) errors.push(`${page}: un menú del día apuntado saldría como ejemplo`);
     for (const m of parseDailyMenus(daily)) if (m.fecha >= isoDate(new Date()) && !html.includes(`data-daily="${m.fecha}"`)) errors.push(`${page}: falta el menú del día ${m.fecha}`);
+    for (const m of parseDailyMenus(daily)) if (m.fecha >= isoDate(new Date()) && closedOn(m.fecha)) errors.push(`${page}: hay menú del día apuntado para el ${m.fecha}, pero ese día está cerrado`);
     if (!html.includes('name="robots" content="noindex"') && html.includes('Platos de ejemplo')) errors.push(`${page}: los platos de ejemplo no pueden salir en la web definitiva`);
   }
 
@@ -93,6 +97,7 @@ for (const page of pages) {
     for (const part of set.split(',')) refs.add(part.trim().split(/\s+/)[0] ?? '');
   }
   for (const ref of refs) {
+    if (/^#./.test(ref) && !html.includes(`id="${ref.slice(1)}"`)) errors.push(`${page}: el enlace "${ref}" no lleva a ninguna parte de la página`);
     if (!ref || /^(https?:|mailto:|tel:|#|data:)/.test(ref)) continue;
     const pathname = ref.split(/[?#]/)[0] ?? '';
     if (!pathname.startsWith('/')) errors.push(`${page}: ruta relativa "${ref}"`);

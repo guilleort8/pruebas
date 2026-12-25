@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openingHours } from '../data/business';
+import { openingHours, specialDays } from '../data/business';
 import { getOpenStatus, getZonedParts, shortStatus } from './openingHours';
 
 // Semana de referencia (hora de Madrid, invierno, UTC+1):
@@ -70,5 +70,15 @@ describe('Aviso corto de la cabecera', () => {
     expect(shortStatus(status(16, '10:00'))).toBe('Abierto hasta las 0:00');
     expect(shortStatus(status(17, '12:00'))).toBe('Cerrado · abre mié 8:30');
     expect(shortStatus(status(22, '08:00'))).toBe('Cerrado · abre hoy 8:30');
+  });
+});
+
+describe('días especiales apuntados', () => {
+  it('tienen fechas que existen, sin repetir, y horas bien escritas', () => {
+    for (const d of specialDays) {
+      expect(new Date(`${d.date}T12:00:00Z`).toISOString().slice(0, 10), `la fecha ${d.date} no existe`).toBe(d.date);
+      if (d.hours) for (const h of [d.hours.open, d.hours.close]) expect(h).toMatch(/^([01]\d|2[0-3]):[0-5]\d$/);
+    }
+    expect(new Set(specialDays.map((d) => d.date)).size).toBe(specialDays.length);
   });
 });

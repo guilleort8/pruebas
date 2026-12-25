@@ -17,7 +17,7 @@ const adelantaScript = {
       for (const file of (await readdir(dir)).filter((f) => f.endsWith('.html'))) {
         const path = new URL(file, dir), html = await readFile(path, 'utf8');
         const src = html.match(/<script type="module" src="([^"]+)"/)?.[1];
-        if (src) await writeFile(path, html.replace('<link rel="preload"', `<link rel="modulepreload" href="${src}"><link rel="preload"`));
+        if (src) await writeFile(path, html.replace('<link rel="preload"', `<link rel="modulepreload" fetchpriority="high" href="${src}"><link rel="preload"`));
       }
     },
   },

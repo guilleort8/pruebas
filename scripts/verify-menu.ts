@@ -9,6 +9,7 @@
  * también la lista EXPECTED de abajo.
  */
 import { categories, formatPrice, totalDishes } from '../src/data/menu';
+import allergens from './alergenos-esperados.json';
 
 type Expected = number | 'consultar' | [montadito: number | null, bocadillo: number | null];
 
@@ -151,7 +152,14 @@ for (const category of categories) {
   }
 }
 
-// 4) Total
+// 4) Alérgenos: ninguno cambia sin querer. Si el usuario confirma un cambio, se cambia también en alergenos-esperados.json
+const wanted = allergens as Record<string, string>;
+const now = Object.fromEntries(categories.flatMap((c) => c.dishes.map((d) => [d.name, [...[...d.allergens].sort(), ...(d.noData ? [`sin datos ${d.noData}`] : [])].join(', ')])));
+for (const name of new Set([...Object.keys(wanted), ...Object.keys(now)])) {
+  if (wanted[name] !== now[name]) errors.push(`Alérgenos de "${name}": se esperaba [${wanted[name] ?? 'plato desconocido'}] y hay [${now[name] ?? 'plato quitado'}]`);
+}
+
+// 5) Total
 if (totalDishes !== EXPECTED_TOTAL) {
   errors.push(`Total: se esperaban ${EXPECTED_TOTAL} platos y hay ${totalDishes}`);
 }

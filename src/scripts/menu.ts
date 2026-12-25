@@ -1,5 +1,5 @@
 /** Carta: buscador, filtro de alérgenos, pestañas que siguen el scroll, orden por precio y deslizar entre categorías. */
-import { asksAllergens, asksDailyMenu, matcher } from '../lib/search';
+import { advice, asksAllergens, asksDailyMenu, matcher, priceLimit } from '../lib/search';
 import { hiddenAllergens, allergenNames } from './filter';
 import { announce, calm, smooth } from './live';
 import { onSwipe } from './swipe';
@@ -34,13 +34,13 @@ export function initMenu() {
   dishes.forEach((d) => { d.dataset.home = d.closest('[data-section]')?.id ?? ''; });
 
   function apply() {
-    const off = hiddenAllergens(), q = search?.value.trim() ?? '';
+    const off = hiddenAllergens(), q = search?.value.trim() ?? '', tip = advice(q), limit = priceLimit(q);
     const allowed = (d: HTMLElement) => !off.some((a) => d.dataset.allergens!.split(' ').includes(a));
-    const fits = matcher(q, dishes.map((d) => d.dataset.text!));
+    const text = matcher(q, dishes.map((d) => d.dataset.text!)), fits = (d: HTMLElement) => text(d.dataset.text!) && (limit === Infinity || Number(d.dataset.price) <= limit);
     let n = 0, unknown = 0, masked = 0;
     for (const d of dishes) {
-      d.hidden = !(allowed(d) && fits(d.dataset.text!));
-      if (q && d.hidden && fits(d.dataset.text!)) masked++;
+      d.hidden = !(allowed(d) && fits(d));
+      if (q && d.hidden && fits(d)) masked++;
       const noData = off.length > 0 && 'unknown' in d.dataset;
       d.classList.toggle('sin-datos', noData);
       if (!d.hidden) { n++; if (noData) unknown++; }
@@ -66,8 +66,9 @@ export function initMenu() {
     all('[data-search-clear]').forEach((c) => (c.hidden = !q));
     all('[data-hint-menu]').forEach((c) => (c.hidden = !asksDailyMenu(q)));
     all('[data-hint-allergens]').forEach((c) => (c.hidden = !asksAllergens(q)));
+    all('[data-hint-advice]').forEach((c) => { c.hidden = !tip; c.textContent = tip; });
     all('[data-con-platos]').forEach((c) => (c.hidden = n === 0));
-    one('[data-empty]').hidden = n > 0 || asksDailyMenu(q) || asksAllergens(q);
+    one('[data-empty]').hidden = n > 0 || asksDailyMenu(q) || asksAllergens(q) || !!tip;
     one('[data-empty] [data-filter-clear]').hidden = !(off.length && (!q || masked));
     one('[data-empty-text]').textContent = q ? (masked ? `Lo que hay con «${q}» declara ${allergenNames(off, ' o ')}: está oculto por tu filtro.` : `«${q}» no sale en la carta de la web. Pregúntanos.`) : `Con ese filtro no queda ningún plato a la vista: todos declaran ${allergenNames(off, ' o ')}.`;
     const live = document.querySelector('[data-search-count]');
@@ -76,7 +77,7 @@ export function initMenu() {
     return tally(n, unknown);
   }
   let starting = true;
-  addEventListener('barracu:filtro', () => { const text = apply(); if (!starting && document.querySelector('#hoja-filtro[open]')) announce(text); starting = false; });
+  addEventListener('barracu:filtro', () => { if (search && asksAllergens(search.value)) search.value = ''; /* ya respondido: si no, taparía los platos */ const text = apply(); if (!starting && document.querySelector('#hoja-filtro[open]')) announce(text); starting = false; });
 
   // ---- Buscador de la página de la carta: al borrar, vuelve a donde estaba ----
   let before = 0;
@@ -86,7 +87,7 @@ export function initMenu() {
   search?.addEventListener('input', () => {
     const starts = !document.documentElement.classList.contains('buscando');
     const n = apply();
-    announce([...all('[data-hint-menu]:not([hidden]), [data-hint-allergens]:not([hidden])')].map((x) => x.textContent!.trim()).join(' ') || n);
+    announce([...all('[data-hint-menu]:not([hidden]), [data-hint-allergens]:not([hidden]), [data-hint-advice]:not([hidden])')].map((x) => x.textContent!.trim()).join(' ') || n);
     // Al empezar a buscar, el buscador sube arriba: los platos quedan a la vista por encima del teclado
     if (starts && search.value.trim() && innerWidth < 1024) scrollTo({ top: search.getBoundingClientRect().top + scrollY - 8, behavior: 'instant' });
   });

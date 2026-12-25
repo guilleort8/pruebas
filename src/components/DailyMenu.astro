@@ -19,7 +19,7 @@ const example = process.env.NOINDEX === 'true' ? parseExample(file) : undefined;
 {[...menus.map((m) => ({ m, sample: false })), ...(example ? [{ m: example, sample: true }] : [])].map(({ m, sample }) => (
   <div data-daily={sample ? undefined : m.fecha} data-daily-example={sample || undefined} data-price={formatPrice(m.precio)} hidden={!sample}>
     <p class="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 text-base sm:text-lg md:justify-start"><span>{sample ? <strong class="rounded bg-olive px-2 py-0.5 text-white">Platos de ejemplo</strong> : <><span data-daily-next hidden>Próximo menú · </span>{longDate(m.fecha)}</>}</span><strong class="precio-dia num shrink-0 whitespace-nowrap font-serif text-[2.25rem] leading-none font-normal text-olive">{formatPrice(m.precio)}</strong></p>
-    <div class="mt-3 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+    <div class="mt-3 grid grid-cols-1 gap-x-10 wrap-anywhere gap-y-4 sm:grid-cols-2">
       {([['Primeros', m.primeros], ['Segundos', m.segundos]] as const).map(([title, dishes]) => (
         <div>
           <h3 class="border-b-2 border-olive/60 pb-1 font-serif text-2xl leading-tight">{title}</h3>
@@ -32,6 +32,7 @@ const example = process.env.NOINDEX === 'true' ? parseExample(file) : undefined;
       ))}
     </div>
     <p class="mt-3 text-lg font-bold">{m.incluye}</p>
+    {!sample && <p data-daily-next hidden class="mt-2 leading-snug"><span data-daily-open>El menú de hoy, <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="link">en nuestro Instagram<span class="sr-only"> (se abre en una pestaña nueva)</span></a>.</span><span data-daily-closed hidden>Hoy cerramos.</span></p>}
     <p class="mt-0.5 text-sm text-gris">{some(m) ? 'Si' : 'Sin datos de alérgenos: si'} tienes alguna alergia o intolerancia, consúltanos antes de pedir.</p>
     <p data-filter-on hidden class="mt-1 text-sm font-bold text-tomate">Tu filtro de alérgenos no se aplica al menú del día.</p>
   </div>
@@ -39,8 +40,11 @@ const example = process.env.NOINDEX === 'true' ? parseExample(file) : undefined;
 <div data-daily-none hidden={!!example}>
   <p class="precio-dia mt-2 num font-serif text-[2.25rem] leading-tight text-olive">{formatPrice(file.precio)}</p>
   <p class="mt-1 text-xl font-bold">{file.incluye}</p>
+  <p data-daily-closed hidden class="mt-3 text-lg">Hoy cerramos: no hay menú.</p>
+  <div data-daily-open>
   <p class="mt-3 max-w-md text-lg leading-snug">Los platos de hoy, en nuestro Instagram.</p>
   <a href={business.social.instagram} target="_blank" rel="noopener noreferrer" class="btn btn-olive mt-5 min-h-14 px-7 text-lg"><Icon name="instagram" />Ver el menú de hoy<span class="sr-only"> en Instagram (se abre en una pestaña nueva)</span></a>
+  </div>
 </div>
 
 {menus.length > 0 && (
@@ -52,9 +56,9 @@ const example = process.env.NOINDEX === 'true' ? parseExample(file) : undefined;
         var menu = [].filter.call(document.querySelectorAll('[data-daily]'), function (m) { return m.dataset.daily >= today; })[0];
         if (!menu) return;
         menu.hidden = false;
-        menu.querySelector('[data-daily-next]').hidden = menu.dataset.daily === today;
+        [].forEach.call(menu.querySelectorAll('[data-daily-next]'), function (x) { x.hidden = menu.dataset.daily === today; });
         [].forEach.call(document.querySelectorAll('[data-daily-none], [data-daily-example]'), function (x) { x.hidden = true; });
-        [].forEach.call(document.querySelectorAll('[data-daily-price]'), function (p) { p.dataset.usual = p.textContent; p.textContent = menu.dataset.price; });
+        if (menu.dataset.daily === today) [].forEach.call(document.querySelectorAll('[data-daily-price]'), function (p) { p.dataset.usual = p.textContent; p.textContent = menu.dataset.price; });
       } catch (_) {}
     })();
   </script>

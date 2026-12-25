@@ -23,7 +23,7 @@ export function initScenes() {
 
   // ---- Índice de la portada: marca por dónde va ----
   const index = document.querySelector<HTMLElement>('[data-indice]');
-  const tabs = [...(index?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? [])].map((a) => ({ a, to: document.querySelector<HTMLElement>(a.hash)! }));
+  const tabs = [...(index?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? [])].map((a) => ({ a, to: document.querySelector<HTMLElement>(a.hash)! })).filter((t) => t.to);
   let current: HTMLAnchorElement | undefined;
   function mark() {
     const end = innerHeight + scrollY >= document.body.scrollHeight - 4;

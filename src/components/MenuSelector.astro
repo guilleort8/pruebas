@@ -53,18 +53,19 @@ const plates = Object.fromEntries(await Promise.all(categories.flatMap((c) => c.
   <form role="search" class="relative mx-5 mb-4 shrink-0">
     <label for="buscar-panel" class="sr-only">Buscar en la carta</label>
     <Icon name="search" class="pointer-events-none absolute top-3.5 left-3.5 text-gris" size={22} />
-    <input id="buscar-panel" data-find type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca un plato" class="h-13 w-full appearance-none rounded-lg border-2 border-ink/45 bg-white pr-12 pl-11 text-[1.0625rem] placeholder:text-gris focus:border-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+    <input id="buscar-panel" data-find type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca un plato" class="h-13 w-full appearance-none rounded-lg border-2 border-ink/45 bg-white pr-12 pl-11 text-[1.0625rem] placeholder:text-gris focus:border-ink [&::-webkit-search-cancel-button]:hidden" />
     <button type="button" data-find-clear hidden aria-label="Borrar búsqueda" class="absolute top-1 right-1 inline-flex h-11 w-11 items-center justify-center"><Icon name="close" /></button>
   </form>
   <div class="hoja-cuerpo flex-1">
     <p data-find-menu hidden class="mb-3 rounded-lg bg-sage-light p-4">El menú del día cambia a diario. <a href={`${url('/')}#menu-del-dia`} class="link inline-flex min-h-11 items-center">Ver el menú del día</a></p>
     <p data-find-allergens hidden class="mb-3 rounded-lg bg-sage-light p-4">¿Buscas platos sin algún alérgeno? <button type="button" data-open-sheet="hoja-filtro" class="link min-h-11">Ocultar alérgenos</button></p>
+    <p data-find-advice hidden class="mb-3 rounded-lg bg-sage-light p-4"></p>
     <p data-filter-on hidden class="mb-3 border-l-4 border-tomate pl-3 text-[0.9375rem]">Ocultos los platos que declaran <strong data-filter-names></strong>. No es una garantía: confírmalo. <button type="button" data-open-sheet="hoja-filtro" class="link min-h-11">Cambiar</button></p>
     <p data-find-info class="num text-sm text-gris"></p>
     <ul data-find-list></ul>
     <ul data-find-index class="grid grid-cols-[repeat(auto-fit,minmax(max(5rem,30%),1fr))] gap-x-2 gap-y-4">
       {categories.map((c, i) => (
-        <li><a href={href(c.slug)} data-close-sheet data-goto={c.slug} data-index={i} aria-current={c.slug === current ? 'page' : undefined} class="flex flex-col items-center rounded-lg p-1 text-center text-[0.9375rem] leading-tight font-bold aria-[current]:bg-sage-light aria-disabled:opacity-40">
+        <li><a href={href(c.slug)} data-close-sheet data-goto={c.slug} data-index={i} aria-current={c.slug === current ? 'page' : undefined} class="flex flex-col items-center rounded-lg border-2 border-transparent p-1 text-center text-[0.9375rem] leading-tight font-bold aria-[current]:border-olive aria-[current]:bg-sage-light aria-disabled:line-through aria-disabled:[&_img]:opacity-35">
           <Plate slug={c.slug} size={84} class="w-[84px]" /><span class="mt-1">{c.cardName}</span><span class="text-sm font-normal text-gris" data-count data-words>{dishCountLabel(c)}</span>
         </a></li>
       ))}
