@@ -7,6 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { create } from 'fontkitten';
 import sharp from 'sharp';
 import { categories, slugify } from '../src/data/menu';
+import { logo, logoB } from '../src/lib/logo';
 
 const OUT = 'src/assets/platos';
 mkdirSync(`${OUT}/carta`, { recursive: true });
@@ -246,7 +247,6 @@ writeFileSync(`${OUT}/postre.svg`, svg(bodies.postre));
 
 // Letra de la web convertida en trazos, para que se vea igual en cualquier sitio
 const font = (file: string) => create(readFileSync(`node_modules/@fontsource/${file}`));
-const serif = font('dm-serif-display/files/dm-serif-display-latin-400-normal.woff') as any;
 const sans = font('lato/files/lato-latin-700-normal.woff') as any;
 const text = (f: any, str: string, x: number, y: number, size: number, fill: string) => {
   const k = size / f.unitsPerEm;
@@ -255,8 +255,11 @@ const text = (f: any, str: string, x: number, y: number, size: number, fill: str
   return `<g transform="translate(0 ${y}) scale(${k} ${-k})" fill="${fill}">${glyphs.map((g: any) => { const out = `<path transform="translate(${n(pen)} 0)" d="${g.path.toSVG()}"/>`; pen += g.advanceWidth; return out; }).join('')}</g>`;
 };
 
+/** Logo centrado en (x, y) con el ancho dado. */
+const mark = (l: typeof logo, x: number, y: number, w: number, fill: string) => `<path transform="translate(${n(x - w / 2)} ${n(y - (l.height * w) / l.width / 2)}) scale(${w / l.width})" fill="${fill}" fill-rule="evenodd" d="${l.path}"/>`;
+
 // Icono de la pestaña del navegador
-const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#EEF3E6"/>${text(serif, 'B', 32, 48, 47, C.oliva)}</svg>`;
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#EEF3E6"/>${mark(logoB, 32, 32, 48, C.oliva)}</svg>`;
 writeFileSync('public/favicon.svg', icon);
 await sharp(Buffer.from(icon), { density: 288 }).resize(48, 48).png().toFile('public/favicon-48.png');
 await sharp(Buffer.from(icon.replace(' rx="14"', '')), { density: 600 }).resize(180, 180).png().toFile('public/apple-touch-icon.png');
@@ -275,7 +278,7 @@ const dish_ = (name: string, w: number, x: number, y: number) => layer(`src/asse
 await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#EEF3E6' } }).composite(await Promise.all([
   leaf_('td', 420, 560, 0), leaf_('ti', 230, 250, 0), leaf_('bi', 260, 270, 210), leaf_('bd', 330, 600, 105),
   dish_('productos-del-mar--fritura-de-pescado', 400, -90, -70), dish_('huevos-rotos--huevos-rotos', 380, -40, 300), dish_('ensaladas--ensalada-barracu', 380, 900, -90), dish_('hamburguesas--hamburguesa-barracu', 400, 850, 270),
-  { input: Buffer.from(svg(text(serif, 'Barracu', 600, 335, 150, C.oliva) + text(sans, 'Cocina casera en Fuenlabrada', 600, 402, 37, '#1A1A1A'), 1200, 630)), left: 0, top: 0 },
+  { input: Buffer.from(svg(mark(logo, 600, 300, 520, C.oliva) + text(sans, 'Cocina casera en Fuenlabrada', 600, 402, 37, '#1A1A1A'), 1200, 630)), left: 0, top: 0 },
 ])).png({ palette: true }).toFile('src/assets/img/og.png');
 
 if (process.argv[2]) {

@@ -1,0 +1,7 @@
+---
+/** Logo de Barracu (`src/lib/logo.ts`). El nombre lo dice quien lo usa: aquí es solo el dibujo. Toma el color del texto. */
+import { logo } from '../lib/logo';
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<svg viewBox={`0 0 ${logo.width} ${logo.height}`} width={logo.width} height={logo.height} class={className} fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d={logo.path} /></svg>
