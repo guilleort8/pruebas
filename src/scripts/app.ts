@@ -51,6 +51,7 @@ function openSheet(id: string) {
   if (inSheet()) return;
   openedAt = scrollY;
   history.scrollRestoration = 'manual'; // al cerrar no debe moverse la página de debajo
+  history.replaceState({ ...history.state, y: scrollY }, ''); // por si desde el panel se va a otra página y luego se vuelve
   history.pushState({ hoja: true, y: scrollY }, '');
 }
 // El botón "atrás" del móvil cierra el panel, no la página
@@ -63,13 +64,26 @@ addEventListener('popstate', () => {
   if (history.scrollRestoration === 'manual') { history.scrollRestoration = 'auto'; if (skipped) scrollTo({ top: openedAt, behavior: 'instant' }); }
   skipped = false;
 });
+addEventListener('pageshow', () => {
+  if (inSheet() || history.scrollRestoration !== 'manual') return;
+  history.scrollRestoration = 'auto';
+  scrollTo({ top: history.state?.y ?? 0, behavior: 'instant' });
+});
 addEventListener('pageshow', () => { leaving = false; if (inSheet() && !isOpen()) { skipped = true; openedAt = history.state.y ?? 0; history.back(); } });
 document.addEventListener('click', (e) => {
   const t = e.target as Element;
   const opener = t.closest<HTMLElement>('[data-open-sheet]');
   if (opener) { e.preventDefault(); return openSheet(opener.dataset.openSheet!); }
   if (t.closest('[aria-disabled="true"]')) return e.preventDefault();
-  if (t.closest('[data-close-sheet]')) { leaving = !!t.closest('a[data-close-sheet]'); return t.closest<HTMLDialogElement>('dialog')?.close(); }
+  if (t.closest('[data-close-sheet]')) {
+    const link = t.closest<HTMLAnchorElement>('a[data-close-sheet]'), here = link?.pathname === location.pathname;
+    if (link && here && !link.hash) e.preventDefault(); // ya estás en esa página: basta con cerrar
+    leaving = !!link && !e.defaultPrevented && !(e.ctrlKey || e.metaKey || e.shiftKey);
+    t.closest<HTMLDialogElement>('dialog')?.close();
+    // La página nueva ocupa el sitio del panel en el historial: así "atrás" y "adelante" van de página en página
+    if (leaving && !here && inSheet()) { e.preventDefault(); location.replace(link!.href); }
+    return;
+  }
   if (t.matches('dialog.hoja')) { // toque en el fondo: solo si cae de verdad fuera del panel
     const r = t.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) (t as HTMLDialogElement).close();

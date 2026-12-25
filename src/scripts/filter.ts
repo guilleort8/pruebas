@@ -4,14 +4,15 @@ import { toast } from './list';
 import { announce } from './live';
 
 const KEY = 'barracu:alergenos';
-let memory: Allergen[] = [];
+let memory: Allergen[] = [], full = false; // full: el móvil no deja guardar
 export const hiddenAllergens = (): Allergen[] => {
+  if (full) return memory;
   try { return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Allergen[]).filter((a) => Object.hasOwn(allergenLabels, a)); } catch { return memory; }
 };
 const changed = () => dispatchEvent(new Event('barracu:filtro'));
 const save = (list: Allergen[]) => {
   memory = list;
-  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* sin almacenamiento */ }
+  try { localStorage.setItem(KEY, JSON.stringify(list)); full = false; } catch { full = true; }
   changed();
 };
 /** "gluten, huevo y lácteos" */

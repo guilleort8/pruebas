@@ -10,7 +10,9 @@ for (const c of categories) for (const dish of c.dishes) for (const o of dishOpt
 
 const KEY = 'barracu:lista';
 let items = new Map<string, number>();
+let full = false; // el móvil no deja guardar: manda lo que hay en la página
 const read = () => {
+  if (full) return;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '[]') as [string, number][];
     items = new Map(raw.filter(([k, q]) => typeof catalog.get(k)?.price === 'number' && Number.isInteger(q) && q > 0 && q < 100));
@@ -24,7 +26,7 @@ const fullName = (e: Entry) => optionName(e.name, e.label);
 export const summary = () => `${count() === 1 ? '1 plato' : `${count()} platos`}, ${formatPrice(total())}`;
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify([...items])); } catch { /* nada */ }
+  try { localStorage.setItem(KEY, JSON.stringify([...items])); full = false; } catch { full = true; }
   render();
 }
 export function setQty(key: string, qty: number) {
@@ -181,7 +183,7 @@ export function initList(openSheet: (id: string) => void) {
   read(); render(); initToastSwipe();
   const again = () => { read(); render(); };
   addEventListener('storage', (e) => { if (e.key === KEY) again(); });
-  addEventListener('pageshow', (e) => { if (e.persisted) again(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) { hideToast(); again(); } }); // el aviso de antes tendría un total viejo
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('dialog[open]')) again(); });
   addEventListener('barracu:filtro', render);
 
