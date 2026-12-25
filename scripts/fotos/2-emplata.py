@@ -21,7 +21,7 @@ def comp(a,minf):
   if n<2: return a
   sz=nd.sum(np.ones_like(a),lab,range(1,n+1)); keep=[i+1 for i,s in enumerate(sz) if s>minf*sz.sum()]
   return a*nd.binary_dilation(np.isin(lab,keep),iterations=3)
-def haz(src,out,m='bire',rot=0,k=.92,um=.34,mas=None,oscuro=False,quita=None,elipse=None,color=False,minf=.012,sat=1,gam=1,dx=0,dy=0,clip=False):
+def haz(src,out,m='bire',rot=0,k=.92,um=.34,mas=None,oscuro=False,quita=None,elipse=None,color=False,minf=.012,sat=1,gam=1,dx=0,dy=0,clip=False,asas=False):
   z0=Image.open(f'corte/{m}-{src}.png'); im=ImageOps.exif_transpose(Image.open(glob.glob(f'originales/{src}.*')[0])).convert('RGB'); am=z0.getchannel('A')
   if max(im.size)>1400: im.thumbnail((1400,1400),Image.LANCZOS)
   am=am.resize(im.size,Image.LANCZOS); rgb=np.asarray(im,float)/255; a=np.asarray(am,float)/255; h,w=a.shape; Y,X=np.mgrid[0:h,0:w]; Y=Y/h; X=X/w
@@ -39,6 +39,7 @@ def haz(src,out,m='bire',rot=0,k=.92,um=.34,mas=None,oscuro=False,quita=None,eli
   t=.7; g=(rgb-lo*t)/(1-lo*t); g=g/(1-t+t*max((hi-lo*t)/(1-lo*t),.55)/.95); g=g.clip(0,1)
   med=np.median((g@[.299,.587,.114])[M]); ga=np.clip(np.log(.57)/np.log(med),.6,1.12); g=g**(1+(ga-1)*.75*gam)
   Lg=(g@[.299,.587,.114])[...,None]; sm=((g.max(2)-g.min(2))/np.maximum(g.max(2),.01))[M].mean(); f=np.clip(.66/sm,.74,1.3)*sat; g=((Lg+(g-Lg)*f)*[1.055,.995,.93]).clip(0,1); bl=g[...,2]>g[...,0]; g[...,0]=np.where(bl,g.max(2),g[...,0]); g[...,2]=np.minimum(g[...,2],g[...,0]*.94)
+  if asas: from asas import completa; g,a=completa(g,a)
   p=Image.fromarray((np.dstack([g,a])*255).astype('uint8'),'RGBA')
   if rot: p=p.rotate(rot,Image.BICUBIC,expand=True)
   p=p.crop(p.getchannel('A').point(lambda v:255*(v>60)).getbbox()); w,h=p.size
@@ -52,7 +53,7 @@ def haz(src,out,m='bire',rot=0,k=.92,um=.34,mas=None,oscuro=False,quita=None,eli
 B='bocadillos--bocadillo-'
 T=[('combo-de-laca3n','combos--lacon-bravas-y-oreja-a-la-plancha',dict(k=.98,quita='((X-.5)/.5)**4+((Y-.5)/.42)**4>1')),('combo-de-calamares','combos--calamares-alioli-y-croquetas',dict(k=.98)),('combo-de-chopitos','combos--chopitos-alioli-y-cazon',dict(k=1)),
 ('fritura-de-pescado','productos-del-mar--fritura-de-pescado',dict(k=1)),('racia3n-de-chopitos','productos-del-mar--chopitos',{}),('racia3n-de-rabas','productos-del-mar--rabas-de-calamar',dict(oscuro=1,color=1,mas=(.765,.482,.165,.122))),('boquerones-en-vinagre','productos-del-mar--boquerones-en-vinagre',{}),('calamares','productos-del-mar--calamares',dict(oscuro=1,k=.95)),('caza3n','productos-del-mar--cazon-adobado',dict(quita='(X<.155)&(Y<.45)')),
-('ensalada-barracu','ensaladas--ensalada-barracu',{}),('ensalada-mixta','ensaladas--ensalada-mixta',{}),('huevos-rotos-con-jama3n','huevos-rotos--huevos-rotos',dict(m='isne',k=.9)),('salchipapas','salchipapas--salchipapas',dict(gam=1.5,k=.95)),
+('ensalada-barracu','ensaladas--ensalada-barracu',{}),('ensalada-mixta','ensaladas--ensalada-mixta',{}),('huevos-rotos-con-jama3n','huevos-rotos--huevos-rotos',dict(m='isne',k=1.07,asas=True)),('salchipapas','salchipapas--salchipapas',dict(gam=1.5,k=.95)),
 ('oreja-a-la-plancha','raciones--oreja-a-la-plancha',dict(color=1,oscuro=1)),('cachopo-recortado','raciones--cachopo-de-ternera-trinchado',dict(k=1,quita='((X-.5)/.5)**4+((Y-.5)/.5)**4>1')),('bravioli','raciones--patatas-bravioli',{}),('bravas','raciones--patatas-bravas',{}),('chorizos-al-infierno','raciones--chorizos-al-infierno',dict(quita='Y<.12')),('laca3n-a-la-gallega','raciones--lacon-a-la-gallega',dict(elipse=(.5,.475,.465,.415))),('croquetas-de-jama3n','raciones--croquetas-de-jamon',{}),('fingers-de-pollo','raciones--fingers-de-pollo',dict(oscuro=1)),
 ('bocadillo-de-pechuga-de-pollo',B+'de-pollo-crujiente',dict(rot=14,k=1)),('bocadillo-barracu',B+'barracu',dict(rot=14,k=1.02)),('montado-de-jama3n-serrano',B+'de-jamon-serrano',dict(rot=8,k=.86)),('bocadillo-de-calamares',B+'de-calamares',dict(rot=14,k=1,quita='(Y*600-180)*2>CURVA((X*800-80)*2)')),('montado-de-lomo-a-la-plancha',B+'de-lomo-a-la-plancha',dict(rot=12,k=.86)),('montado-de-panceta',B+'de-panceta',dict(rot=24,k=.84)),('bocadillo-de-chorizo-frito',B+'de-chorizo-frito',dict(rot=16,k=1)),('montado-de-salchichas-frescas',B+'de-salchichas-frescas',dict(rot=28,k=.84)),('bocadillo-de-morcilla',B+'de-morcilla-de-burgos',dict(rot=16,k=1)),('bocadillo-de-tortilla',B+'de-tortilla-de-patatas',dict(rot=16,k=1)),('montado-de-tortilla-francesa',B+'de-tortilla-francesa',dict(rot=16,k=.86)),('bocadillo-de-oreja',B+'de-oreja',dict(rot=14,k=1)),('montado-de-laca3nn',B+'de-lacon',dict(k=.84)),
 ('tostajo-de-carne','tostajos--tostajo-de-carne',dict(rot=8,k=.92)),('tostajo-de-salma3n','tostajos--tostajo-ahumado',dict(rot=8,k=.92)),('tostajo-de-jama3n','tostajos--tostajo-de-jamon',{}),('tostajo-de-ataon','tostajos--tostajo-de-atun',dict(rot=22,k=.92)),
