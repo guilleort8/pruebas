@@ -69,7 +69,7 @@ export function initMenu() {
     all('[data-con-platos]').forEach((c) => (c.hidden = n === 0));
     one('[data-empty]').hidden = n > 0 || asksDailyMenu(q) || asksAllergens(q);
     one('[data-empty] [data-filter-clear]').hidden = !(off.length && (!q || masked));
-    one('[data-empty-text]').textContent = q ? (masked ? `Lo que hay con «${q}» declara ${allergenNames(off, ' o ')}: está oculto por tu filtro.` : `No tenemos «${q}» en la carta de la web.`) : `Con ese filtro no queda ningún plato a la vista: todos declaran ${allergenNames(off, ' o ')}.`;
+    one('[data-empty-text]').textContent = q ? (masked ? `Lo que hay con «${q}» declara ${allergenNames(off, ' o ')}: está oculto por tu filtro.` : `«${q}» no sale en la carta de la web. Pregúntanos.`) : `Con ese filtro no queda ningún plato a la vista: todos declaran ${allergenNames(off, ' o ')}.`;
     const live = document.querySelector('[data-search-count]');
     if (live) live.textContent = q ? plates(n) : '';
     mark();

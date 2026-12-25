@@ -17,14 +17,14 @@ const home = path === '/'; // en el móvil, la portada deja fijo su índice
 ---
 <header class:list={['cabecera z-30 border-b border-ink/10 bg-cream', sticky && (home ? 'md:sticky md:top-0' : 'sticky top-0')]}>
   <div class="wrap flex min-h-[var(--cabecera)] items-center justify-between gap-3">
-    <a href={url('/')} class="inline-flex min-h-11 shrink-0 items-center text-olive" aria-label="Barracu, ir al inicio"><Logo class="h-[min(1.4rem,6vw)] w-auto md:h-[min(1.65rem,3.4vw)]" /></a>
+    <a href={url('/')} class="inline-flex min-h-11 shrink-0 items-center text-olive" aria-label="Barracu, ir al inicio"><Logo class="h-[min(1.4rem,5.6vw)] w-auto md:h-[min(1.65rem,3.4vw)]" /></a>
 
     <nav aria-label="Principal" class="hidden md:block">
       <ul class="flex gap-1">
         {nav.map((n) => (
           <li>
             <a href={url(n.path)} aria-current={n.path === path ? 'page' : n.key === section ? 'true' : undefined}
-              class="inline-flex min-h-11 items-center px-4 font-bold underline-offset-8 decoration-sage decoration-[3px] hover:underline aria-[current]:underline">{n.label}</a>
+              class="inline-flex min-h-11 items-center px-3 font-bold underline-offset-8 lg:px-4 decoration-sage decoration-[3px] hover:underline aria-[current]:underline">{n.label}</a>
           </li>
         ))}
       </ul>
@@ -33,7 +33,7 @@ const home = path === '/'; // en el móvil, la portada deja fijo su índice
     <a href={url('/contacto')} class="inline-flex min-h-11 items-center text-sm md:hidden"><OpenNowBadge short /><span class="sr-only">. Ver horario y contacto</span></a>
 
     <div class="hidden items-center gap-2 md:flex">
-      <button type="button" data-open-sheet="hoja-lista" class="btn relative min-h-11 hover:bg-crema2 solo-js">
+      <button type="button" data-open-sheet="hoja-lista" class="btn relative min-h-11 whitespace-nowrap hover:bg-crema2 solo-js">
         <Icon name="list" /> Mi lista <span data-list-count hidden class="num absolute -top-0.5 left-7 min-w-5 rounded-md bg-brote px-1 text-center text-xs leading-5"></span>
       </button>
       <a href={business.phoneHref} class="btn btn-olive min-h-11"><Icon name="phone" size={18} /> Reservar<span class="num hidden lg:inline">{business.phoneDisplay}</span></a>

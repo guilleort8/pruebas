@@ -50,7 +50,7 @@ export function initFinder() {
     const hidden = found.length - shown.length;
     const hint = asksDailyMenu(q) || asksAllergens(q);
     $('[data-find-index]').hidden = found.length > 0 || hint;
-    const info = !found.length ? (hint ? '' : `No tenemos «${q}» en la carta de la web. Prueba por categorías:`) : !shown.length ? `Hay ${hidden === 1 ? '1 plato' : `${hidden} platos`} con «${q}», oculto${hidden === 1 ? '' : 's'} por tu filtro.` : `${shown.length === 1 ? '1 plato' : `${shown.length} platos`}${hidden ? `. ${hidden === 1 ? 'Hay 1 más oculto' : `Hay ${hidden} más ocultos`} por tu filtro` : ''}`;
+    const info = !found.length ? (hint ? '' : `«${q}» no sale en la carta de la web. Pregúntanos o prueba por categorías:`) : !shown.length ? `Hay ${hidden === 1 ? '1 plato' : `${hidden} platos`} con «${q}», oculto${hidden === 1 ? '' : 's'} por tu filtro.` : `${shown.length === 1 ? '1 plato' : `${shown.length} platos`}${hidden ? `. ${hidden === 1 ? 'Hay 1 más oculto' : `Hay ${hidden} más ocultos`} por tu filtro` : ''}`;
     $('[data-find-info]').textContent = info;
     announce(info || [...sheet!.querySelectorAll<HTMLElement>('[data-find-menu]:not([hidden]), [data-find-allergens]:not([hidden])')].map((x) => x.textContent!.trim()).join(' '));
   }

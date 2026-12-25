@@ -109,15 +109,16 @@ export function initScenes() {
   const ask = () => { raf ||= requestAnimationFrame(frame); };
   // Al girar el móvil cambian todas las alturas: se recuerda la sección y por dónde iba para volver al mismo sitio
   const blocks = scenes.length ? [...document.querySelectorAll<HTMLElement>('main > *')] : [];
-  let width = innerWidth, place: { el: HTMLElement; at: number } | undefined;
+  // clientWidth y no innerWidth: en el iPhone innerWidth encoge al ampliar con dos dedos y parecería un giro
+  let width = root.clientWidth, place: { el: HTMLElement; at: number } | undefined;
   function remember() {
-    if (innerWidth !== width) return;
+    if (root.clientWidth !== width) return;
     const el = blocks.filter((x) => x.offsetHeight > 0 && x.getBoundingClientRect().top <= 80).at(-1), r = el?.getBoundingClientRect();
     place = el && r && scrollY > 0 ? { el, at: clamp((80 - r.top) / r.height) } : undefined;
   }
   function setup() {
-    const turned = innerWidth !== width, had = root.classList.contains('mueve');
-    width = innerWidth;
+    const turned = root.clientWidth !== width, had = root.classList.contains('mueve');
+    width = root.clientWidth;
     root.classList.toggle('mueve', moves.matches);
     if (turned && place) scrollTo({ top: place.el.getBoundingClientRect().top + scrollY - 79 + place.at * place.el.offsetHeight, behavior: 'instant' });
     // Safari cambia el alto al esconder su barra: ahí el movimiento sigue como iba, sin saltos

@@ -103,7 +103,7 @@ const categoryData: CategoryData[] = [
     name: 'Productos del mar',
     cardName: 'Productos del mar',
     intro: 'Fritos, a la plancha y en vinagre.',
-    keywords: 'marisco',
+    keywords: 'marisco pescado',
     dishes: [
       {
         name: 'Fritura de pescado',

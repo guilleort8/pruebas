@@ -49,17 +49,17 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
         <a href={business.phoneHref} class="btn btn-line num min-h-14 px-6 text-lg"><span>Reservar: <span class="whitespace-nowrap">{business.phoneDisplay}</span></span></a>
       </div>
       <p class="mt-3 flex flex-wrap items-center gap-x-6">
-        <a href="#menu-del-dia" class="link inline-flex min-h-11 items-center gap-x-1">Menú del día · <span class="num whitespace-nowrap" data-daily-price>{formatPrice(daily.precio)}</span></a>
+        <a href="#menu-del-dia" class="link inline-flex min-h-11 items-center"><span class="whitespace-nowrap">Menú del día · <span class="num" data-daily-price>{formatPrice(daily.precio)}</span></span></a>
         {closed && <span class="md:hidden">Cerramos {closed}</span>}
         <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" class="link hidden min-h-11 items-center md:inline-flex">Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
         <span class="hidden basis-full md:inline"><OpenNowBadge /></span>
       </p>
     </div>
-    <div class="hojas relative !bg-sage-light h-72 sm:h-96 lg:h-auto" aria-hidden="true">
-     <div class="relative h-72 sm:h-96 lg:absolute lg:inset-0 lg:h-auto lg:max-w-[46rem]">
+    <div class="hojas relative !bg-sage-light h-72 sm:h-[27rem] lg:h-auto" aria-hidden="true">
+     <div class="relative h-72 sm:h-[27rem] lg:absolute lg:inset-0 lg:h-auto lg:max-w-[46rem]">
       <Plate style="--dx:-18vw;--dy:1rem;--dr:-22deg" slug="huevos-rotos" size={300} sizes="(min-width: 1024px) 340px, 46vw" eager priority class="absolute top-[-14%] left-[-6%] w-[46%] max-w-[340px] lg:top-[4%] lg:left-[6%] lg:w-[52%]" />
       <Plate style="--dx:26vw;--dy:4rem;--dr:30deg" slug="productos-del-mar" size={320} sizes="(min-width: 1024px) 360px, 50vw" eager priority class="absolute top-[14%] left-[36%] w-[50%] max-w-[360px] lg:top-[34%] lg:left-[42%] lg:w-[54%]" />
-      <Plate style="--dx:-22vw;--dy:0rem;--dr:-26deg" slug="raciones" size={240} sizes="(min-width: 640px) 260px, 36vw" eager class="absolute bottom-[4%] left-[3%] w-[36%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
+      <Plate style="--dx:-22vw;--dy:0rem;--dr:-26deg" slug="raciones" size={240} sizes="(min-width: 640px) 260px, 36vw" eager class="absolute bottom-[4%] left-[3%] w-[36%] sm:max-lg:bottom-[1%] sm:max-lg:left-[6%] sm:max-lg:w-[30%] max-w-[260px] lg:bottom-[2%] lg:left-[4%]" />
       <Plate style="--dx:14vw;--dy:0.5rem;--dr:20deg" slug="ensaladas" size={240} sizes="(min-width: 640px) 260px, 38vw" eager class="absolute top-[-24%] right-[-10%] w-[38%] max-w-[260px] lg:top-[-6%] lg:right-[-4%]" />
      </div>
     </div>
@@ -74,14 +74,14 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
       </div>
       <div class="flex items-center gap-5 border-t border-olive/20 py-6 md:-mt-10 md:flex-col md:items-start md:justify-end md:border-t-0 md:py-0 md:pb-12">
         <Plate slug="postre" size={200} class="w-[110px] shrink-0 md:w-[200px]" />
-        <div><h3 class="font-serif text-[1.75rem] leading-tight">Flan casero</h3><p class="mt-1">Con nata y caramelo. Según disponibilidad.</p><p class="mt-1 text-sm text-gris">Consulta alérgenos con el personal.</p></div>
+        <div class="min-w-0"><h3 class="font-serif text-[1.75rem] leading-tight">Flan casero</h3><p class="mt-1">Con nata y caramelo. Según disponibilidad.</p><p class="mt-1 text-sm text-gris">Consulta alérgenos con el personal.</p></div>
       </div>
     </div>
   </section>
 
   <section id="categorias" aria-labelledby="t-cat">
    <div class="rueda-caja pt-10 max-md:pb-10 sm:pt-16">
-    <div class="wrap flex items-end justify-between gap-4">
+    <div class="wrap flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
       <h2 id="t-cat" class="title">¿Qué te apetece?</h2>
       <RailArrows rail="rail-cat" name="Categorías" mobile />
     </div>
@@ -149,9 +149,9 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
   </section>
 
   {byPhone && (
-    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 md:flex-nowrap pb-14 sm:pb-16" aria-labelledby="t-enc">
+    <section id="encargos-inicio" class="wrap flex flex-wrap items-center gap-x-5 gap-y-5 pt-14 md:gap-x-10 sm:pt-16 xl:flex-nowrap pb-14 sm:pb-16" aria-labelledby="t-enc">
       <Plate slug="encargos" size={220} class="gira shrink-0 max-md:mx-auto max-md:w-[70vw] md:w-[220px]" />
-      <div class="min-w-0 flex-1 basis-full md:basis-40"><h2 id="t-enc" class="title">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p><p class="mt-2 text-sm text-gris">Alérgenos: consúltalos al hacer el encargo.</p></div>
+      <div class="min-w-0 flex-1 basis-full md:basis-80 xl:basis-40"><h2 id="t-enc" class="title">Paella y tortilla, por encargo</h2><p class="mt-2 max-w-md text-lg leading-snug">La paella mixta es para 2 personas como mínimo. Llámanos y dinos día, hora y cuántos sois.</p><p class="mt-2 text-sm text-gris">Alérgenos: consúltalos al hacer el encargo.</p></div>
       <div class="flex w-full flex-wrap gap-3 md:w-auto"><a href={business.phoneHref} class="btn btn-olive"><Icon name="phone" /><span>Llamar para encargar<span class="num hidden md:inline"> · {business.phoneDisplay}</span></span></a><a href={url(`/${byPhone.slug}`)} class="btn btn-line max-md:hidden">Ver encargos</a></div>
     </section>
   )}

@@ -31,7 +31,7 @@ const crumbs = [{ name: 'Inicio', path: '/' }, { name: 'Carta', path: '/carta' }
         <header class="flex items-center gap-4 border-b-2 border-ink pb-4">
           <div class="min-w-0 flex-1">
             <p class="num mb-1 text-sm text-gris md:hidden"><span class="sr-only">Categoría </span>{index + 1} de {categories.length}<span class="solo-js" aria-hidden="true"> · desliza para cambiar</span></p>
-            <h1 class="font-serif text-[min(2.2rem,8.6vw)] leading-[1.05] sm:text-5xl">{c.name}</h1>
+            <h1 class="font-serif text-[min(2.2rem,8vw)] leading-[1.05] sm:text-5xl">{c.name}</h1>
             <p class="mt-1.5 leading-snug text-gris">{c.intro}</p>
           </div>
           <Plate slug={c.slug} size={150} eager class="w-[96px] shrink-0 sm:w-36" />

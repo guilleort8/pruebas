@@ -24,6 +24,18 @@ describe('buscador', () => {
     expect(find('niños')).toContain('Hamburguesa Junior');
     expect(find('pizza')).toEqual([]);
   });
+  it('entiende otras formas de llamar a los platos', () => {
+    expect(find('bacon')).toEqual(find('beicon'));
+    expect(find('bacon').join()).not.toMatch(/lac[oó]n/i);
+    expect(find('ham')).toEqual(expect.arrayContaining(['Croquetas de jamón', 'Hamburguesa Barracu']));
+    expect(find('bocata de calamares')).toContain('Bocadillo de calamares');
+    expect(find('papas bravas')).toContain('Patatas bravas');
+    expect(find('cocretas')).toContain('Croquetas de jamón');
+    expect(find('gambas')).toContain('Gambón a la plancha');
+    expect(find('cazón en adobo')).toContain('Cazón adobado');
+    expect(find('vino')).toEqual([]);
+    expect(find('pescado').length).toBeGreaterThan(5);
+  });
   it('reconoce quien busca platos sin un alérgeno', () => {
     for (const q of ['sin gluten', 'sin crustáceos', 'sin frutos secos', 'celiaco']) expect(asksAllergens(q)).toBe(true);
     expect(asksAllergens('sin cebolla')).toBe(false);

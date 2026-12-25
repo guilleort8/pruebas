@@ -63,6 +63,7 @@ export function toast(text: string, action?: string, run?: () => void, { focus: 
   btn.hidden = !action; btn.textContent = action ?? '';
   const born = performance.now();
   btn.onclick = (e) => { if (e.detail && performance.now() - born < 500) return; hideToast(); run?.(); }; // un doble toque en lo de antes no cuenta
+  if (focusAction) box.style.transition = 'none'; // mientras aparece poco a poco no puede recibir el foco
   box.dataset.toast = 'on';
   document.documentElement.style.setProperty('--aviso', '5rem'); // que no tape lo que se enfoca con el teclado
   clearTimeout(timer); startTimer = () => {};

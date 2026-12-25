@@ -55,7 +55,7 @@ import { url } from '../lib/url';
           <section id={c.slug} data-section class="pt-8 first-of-type:pt-6 lg:first-of-type:pt-0" aria-labelledby={`t-${c.slug}`}>
             <div class="flex items-center gap-4 border-b-2 border-ink pb-3">
               <div class="min-w-0 flex-1">
-                <h2 id={`t-${c.slug}`} class="font-serif text-[min(1.875rem,8.6vw)] leading-tight sm:text-4xl"><a href={url(`/${c.slug}`)} class="hover:underline">{c.name}</a></h2>
+                <h2 id={`t-${c.slug}`} class="font-serif text-[min(1.875rem,8vw)] leading-tight sm:text-4xl"><a href={url(`/${c.slug}`)} class="hover:underline">{c.name}</a></h2>
                 <p class="leading-snug text-gris">{c.note && !c.dishes.some((d) => d.prices) ? c.note : c.intro}</p>
               </div>
               <Plate slug={c.slug} size={88} class="w-[88px] shrink-0" />

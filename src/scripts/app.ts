@@ -82,6 +82,7 @@ document.querySelectorAll<HTMLDialogElement>('dialog.hoja').forEach((d) => {
     move: (y) => { d.style.transition = 'none'; d.style.transform = `translateY(${Math.max(0, y)}px)`; },
     end: (y, v) => { d.style.transition = ''; void d.offsetWidth; d.style.transform = ''; if (y > 110 || (y > 30 && v > 0.5)) d.close(); },
   });
+  d.addEventListener('click', () => {}); // Safari antiguo no avisa del toque en el fondo si solo escucha document
   d.addEventListener('close', () => { changedAt = performance.now(); releaseToast(d); if (inSheet() && !isOpen() && !leaving) history.back(); leaving = false; });
 });
 
@@ -89,7 +90,7 @@ document.querySelectorAll<HTMLDialogElement>('dialog.hoja').forEach((d) => {
 document.querySelectorAll<HTMLElement>('[data-rail-for]').forEach((b) => {
   const rail = document.getElementById(b.dataset.railFor!)!;
   b.addEventListener('click', () => rail.scrollBy({ left: Number(b.dataset.step) * rail.clientWidth * 0.8, behavior: smooth() }));
-  const sync = () => { (b as HTMLButtonElement).disabled = Number(b.dataset.step) < 0 ? rail.scrollLeft < 8 : rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8; };
+  const sync = () => { const end = Number(b.dataset.step) < 0 ? rail.scrollLeft < 8 : rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8; if (end) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); /* no "disabled": perdería el foco */ };
   rail.addEventListener('scroll', sync, { passive: true });
   sync();
 });

@@ -1,6 +1,7 @@
 /** Alérgenos que la persona ha pedido ocultar. Se recuerdan en su dispositivo y siempre se ven en pantalla. */
 import { allergenLabels, type Allergen } from '../data/menu';
 import { toast } from './list';
+import { announce } from './live';
 
 const KEY = 'barracu:alergenos';
 let memory: Allergen[] = [];
@@ -34,12 +35,14 @@ export function initFilter() {
     const rest = hiddenAllergens().filter((a) => a !== b.value);
     save(b.checked ? [...rest, b.value as Allergen] : rest);
   }));
-  all('[data-filter-clear]').forEach((b) => b.addEventListener('click', () => {
+  all('[data-filter-clear]').forEach((b) => b.addEventListener('click', (e) => {
     const before = hiddenAllergens();
     if (!before.length) return;
     save([]);
-    if (!b.closest('dialog')) document.querySelector<HTMLElement>('[data-open-sheet="hoja-filtro"]')?.focus();
-    toast('Filtro de alérgenos quitado', 'Deshacer', () => save(before)); // por si ha sido un toque sin querer
+    const back = b.closest('dialog') ? b : document.querySelector<HTMLElement>('.selector [data-open-sheet="hoja-filtro"]');
+    back?.focus({ preventScroll: true });
+    // Por si ha sido un toque sin querer. Con teclado, el foco va al aviso para llegar a tiempo
+    toast('Filtro de alérgenos quitado', 'Deshacer', () => { save(before); back?.focus({ preventScroll: true }); announce('Filtro de alérgenos recuperado'); }, { focus: !e.detail });
   }));
   // Si al filtrar desaparece lo que estabas mirando, te llevamos al aviso que lo explica
   const sheet = document.getElementById('hoja-filtro'), note = document.querySelector<HTMLElement>('[data-filter-note]');

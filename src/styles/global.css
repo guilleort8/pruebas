@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @config '../../tailwind.config.mjs';
 
+/* Mientras carga Lato se ve Arial con su mismo ancho, para que el texto no salte */
+@font-face { font-family: 'Lato reserva'; font-weight: 400; src: local('Arial'), local('ArialMT'); size-adjust: 96.6%; }
+@font-face { font-family: 'Lato reserva'; font-weight: 700; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 97.5%; }
+
 /* Al pasar de una página a otra, el contenido se desliza (navegadores compatibles). */
 @view-transition { navigation: auto; }
 
@@ -19,6 +23,7 @@
   @media print { body::before { display: none; } }
   html { background: #fdfefb; }
   main { flex: 1; overflow-x: clip; }
+  @supports not (overflow: clip) { html { overflow-x: hidden; } }
   h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
   button, summary { cursor: pointer; }
   a, button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -60,6 +65,7 @@
     --rail-pad: max(1rem, calc((100vw - 72rem) / 2 + 1.5rem));
     padding-inline: var(--rail-pad);
   }
+  @media (min-width: 40rem) { .rail-bleed { --rail-pad: max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem)); } }
 
   /* Pestañas de categorías */
   .tab { @apply relative inline-flex min-h-12 items-center px-3 text-[0.9375rem] font-bold whitespace-nowrap text-gris; }
@@ -144,7 +150,7 @@
   .hoja-cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem 1.25rem; }
   .hoja-pie { border-top: 1px solid #d5dec9; padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
   @media (min-width: 768px) {
-    .hoja { inset: 0 0 0 auto; width: 26rem; height: 100dvh; max-height: none; border-radius: 0; --fuera: translateX(100%); }
+    .hoja { inset: 0 0 0 auto; width: 26rem; height: 100dvh; max-height: none; border-radius: 0; padding-right: env(safe-area-inset-right, 0px); --fuera: translateX(100%); }
     .hoja-cuerpo { flex: 1; }
   }
 }

@@ -14,7 +14,7 @@ export default {
       },
       fontFamily: {
         serif: ['"DM Serif Display"', 'Georgia', 'serif'],
-        sans: ['Lato', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['Lato', '"Lato reserva"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
     },
   },
