@@ -36,6 +36,9 @@ async function plate(name: string, drawing: string, width: number): Promise<stri
 /** Imagen de una categoría, o "postre" para el flan. */
 export const categoryPlate = (slug: string, width: number) => plate(cover[slug] ? `${slug}--${cover[slug]}` : slug, slug, width);
 
+/** Postre principal del menú del día, en su propio plato y con su ángulo (scripts/fotos/tarta.py). */
+export const cheesecake = (width: number) => plate('postre-tarta-de-queso', '', width);
+
 /** Imagen de un plato concreto. `key` = "raciones/patatas-bravas". */
 export const dishPlate = (key: string, width: number) => plate(key.replace('/', '--'), `carta/${key.replace('/', '--')}`, width);
 

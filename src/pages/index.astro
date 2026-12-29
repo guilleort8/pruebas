@@ -13,7 +13,7 @@ import Reviews from '../components/Reviews.astro';
 import '../styles/escenas.css';
 import { business, dayLabels, dayOrder, openingHours } from '../data/business';
 import daily from '../data/menu-del-dia.json';
-import { dishPlate, gallery } from '../data/images';
+import { cheesecake, dishPlate, gallery } from '../data/images';
 import FilterSheet from '../components/FilterSheet.astro';
 import { allergenText, categories, dishOptions, formatPrice, minPrice, slugify, type Dish } from '../data/menu';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -31,6 +31,7 @@ const byPhone = categories.find((c) => c.byPhone);
 const tones = ['#FDFEFB', '#E3EBD8', '#F1F6E9', '#D8E6C6', '#EEF3E6', '#E0EBD6'];
 const index: [string, string][] = [['menu-del-dia', 'Menú del día'], ['categorias', 'Carta'], ['la-de-la-casa', 'La casa'], ['que-pido', '¿Qué pido?'], ...(byPhone ? [['encargos-inicio', 'Encargos'] as [string, string]] : []), ['resenas', 'Reseñas'], ['horario', 'Horario']];
 const { address } = business;
+const cakeSmall = await cheesecake(450), cakeBig = await cheesecake(800);
 /** "los martes": días de cierre, sacados del horario. */
 const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].toLowerCase()).map((d) => `los ${d.endsWith('s') ? d : `${d}s`}`).join(' y ');
 ---
@@ -72,9 +73,16 @@ const closed = dayOrder.filter((d) => !openingHours[d]).map((d) => dayLabels[d].
       <div class="pt-7 pb-6 md:py-14 md:pr-12">
         <DailyMenu />
       </div>
-      <div class="flex items-center gap-5 border-t border-olive/20 py-6 md:-mt-10 md:flex-col md:items-start md:justify-end md:border-t-0 md:py-0 md:pb-12">
-        <Plate slug="postre" size={200} class="w-[110px] shrink-0 md:w-[200px]" />
-        <div class="min-w-0"><h3 class="font-serif text-[1.75rem] leading-tight">Flan casero</h3><p class="mt-1">Con nata y caramelo. Según disponibilidad.</p><p class="mt-1 text-sm text-gris">Consulta alérgenos con el personal.</p></div>
+      <div class="pb-7 md:flex md:flex-col md:justify-center md:py-14">
+        <h3 class="border-b-2 border-olive/60 pb-1 font-serif text-2xl leading-tight">Postres</h3>
+        <img src={cakeBig} srcset={`${cakeSmall} 450w, ${cakeBig} 800w`} sizes="(min-width: 768px) 30vw, 17rem" width="900" height="568" alt="" loading="lazy" decoding="async" draggable="false" class="plato mx-auto mt-4 w-[17rem] max-w-[80%] md:w-full md:max-w-[22rem]" />
+        <p class="mt-2 text-center font-serif text-[2rem] leading-tight">Tarta de queso</p>
+        <p class="text-center text-sm text-gris">Según disponibilidad</p>
+        <div class="mt-4 flex items-center gap-3 border-t border-olive/20 pt-3">
+          <Plate slug="postre" size={72} class="w-[72px] shrink-0" />
+          <div class="min-w-0"><p class="text-lg leading-tight font-bold">Flan casero</p><p class="leading-snug">Con nata y caramelo. Según disponibilidad.</p></div>
+        </div>
+        <p class="mt-3 text-sm text-gris">Consulta alérgenos con el personal.</p>
       </div>
     </div>
   </section>

@@ -53,6 +53,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - "Mi lista" no es un pedido: se guarda solo en el dispositivo del cliente y solo sirve para verla o borrarla (sin llamar, compartir ni imprimir).
 - Temática de la carta impresa: blanco, verdes claros y hojas de acuarela en las esquinas (`src/assets/hojas/`, clases `.hojas` y `.hojas-b`). Nada de fondos fuertes ni cuadros de mantel; el verde oscuro es solo para botones y textos.
 - Fotos de platos: siempre las reales del restaurante, recortadas y puestas en el mismo plato blanco con `scripts/fotos/` (nunca retocar la comida para que parezca otra cosa). `asas.py` solo completa las asas de la sartén de huevos rotos, que la foto original corta.
+- Postres del menú del día (portada): el principal es la tarta de queso, en su propio plato y con su ángulo (`scripts/fotos/tarta.py`), y debajo, más pequeño, el flan. No poner «casera» en la tarta: el usuario pidió no indicarlo.
 - Logo: `src/lib/logo.ts` (calcado del de la web anterior) y `Logo.astro`; no volver a escribir el nombre con otra letra donde va el logo.
 - Diseño: líneas de carta, no tarjetas; sin fotos de stock, sin "foto pendiente", sin adornos genéricos.
 - Las descripciones de los platos que las llevan en la carta impresa (PDF) son literales de ella. Los dibujos y la hamburguesa por capas siguen las fotos reales del restaurante.
