@@ -3,7 +3,7 @@
  *
  * Cada plato usa su foto real (src/assets/fotos/categoria--plato.webp: la comida recortada
  * y servida siempre en el mismo plato blanco). Si no hay foto, sale su dibujo (src/assets/platos/).
- * TODO: faltan fotos de sepia, boquerones fritos, gambón, morcilla, nuggets,
+ * TODO: faltan fotos de sepia, gambón, morcilla, nuggets,
  * revuelto, queso curado, bocadillo de beicon, tostajo matrimonio y hamburguesa Junior.
  */
 import type { ImageMetadata } from 'astro';

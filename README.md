@@ -51,7 +51,7 @@ Claude Code hace el cambio, comprueba que todo sigue funcionando, lo publica y t
 - Confirmar si la tortilla de patatas por encargo lleva huevo: el bocadillo de tortilla sí lo declara.
 - Confirmar los alérgenos de morcilla, bravas, oreja, lacón, chopitos y cazón: no coinciden entre platos parecidos.
 
-- [ ] **Fotos que faltan** (ahora se ve su dibujo): sepia, boquerones fritos, gambón, morcilla, nuggets, revuelto de morcilla, queso curado, bocadillo de beicon, tostajo matrimonio y hamburguesa Junior.
+- [ ] **Fotos que faltan** (ahora se ve su dibujo): sepia, gambón, morcilla, nuggets, revuelto de morcilla, queso curado, bocadillo de beicon, tostajo matrimonio y hamburguesa Junior.
 - [x] **Logo:** el de la web anterior, pasado a vectorial (`src/lib/logo.ts`).
 - [x] **PDF de la carta** (`public/carta-barracu.pdf`): es la carta de mayo. Si cambian los precios hay que sustituirlo.
 - [ ] **Validar los alérgenos antes de pasar a barracu.es:** el usuario revisa a mano los de la web actual de barracu.es, plato por plato, y los pasa; entonces se cambian en `src/data/menu.ts`. No darlos por buenos hasta entonces.
