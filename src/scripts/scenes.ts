@@ -1,5 +1,5 @@
 /** Portada: nada se queda fijo; las escenas avanzan mientras la página pasa. Sus piezas reciben `--p` (0 a 1) y el CSS hace el resto.
-    `--p` persigue al dedo con un muelle: si se baja deprisa va deprisa, y al parar se posa sin tirones. */
+    `--p` persigue al dedo con un muelle y al parar se posa sin tirones. */
 import { calm } from './live';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -16,7 +16,7 @@ export function initScenes() {
     burger: (el) => {
       const view = innerHeight - (bar?.offsetHeight ?? 0), r = el.getBoundingClientRect(), art = el.querySelector<HTMLElement>('.burger')!;
       const left = r.bottom + Math.max(0, view - 64 - r.height) * 0.9 - view; // si la sección es más baja que la pantalla, termina ya centrada
-      return 1 - (left - 80) / Math.max(view * 0.4, r.height - art.offsetTop - art.offsetHeight + view * 0.14);
+      return 1 - (left - 100) / Math.max(view * 0.4, r.height - art.offsetTop - art.offsetHeight + view * 0.14);
     },
   };
   const scenes = [...document.querySelectorAll<HTMLElement>('[data-escena]')].map((el) => ({ el, parts: [...el.querySelectorAll<HTMLElement>('.plato, .burger, .capa, .palabra')], to: progress[el.dataset.escena!]!, last: -1, x: -1, v: 0 }));
@@ -89,16 +89,17 @@ export function initScenes() {
     remember();
     if (busy) ask();
   }
-  /** Muelle: rigidez y freno. Se para en unas dos décimas, sin rebotar. */
-  const STIFF = 320, DAMP = 34, LAG = 0.06;
+  /** Muelle: rigidez y freno (36 = lo justo para posarse sin rebotar). La hamburguesa no pasa de PACE por segundo: si se baja muy deprisa,
+      se monta a su ritmo (en menos de un segundo) y todas las piezas se ven caer. Los platos de la bienvenida sí van pegados al dedo. */
+  const STIFF = 320, DAMP = 36, LAG = 0.06, PACE = 1.5;
   function advance(dt: number) {
     let busy = false;
     for (const s of scenes) {
-      const r = s.el.getBoundingClientRect(), to = clamp(s.to(s.el));
+      const r = s.el.getBoundingClientRect(), to = clamp(s.to(s.el)), paced = s.el.dataset.escena === 'burger';
       // Fuera de la pantalla, o la primera vez, se coloca en su sitio sin animarse
       if (s.x < 0 || r.bottom < 0 || r.top > innerHeight) { s.x = to; s.v = 0; }
-      else for (let k = 0; k < 4; k++) { s.v += ((to - s.x) * STIFF - s.v * DAMP) * (dt / 4); s.x += s.v * (dt / 4); }
-      s.x = Math.max(to - LAG, Math.min(to + LAG, s.x)); // en un deslizamiento muy rápido, nunca muy por detrás del dedo
+      else for (let k = 0; k < 4; k++) { s.v += ((to - s.x) * STIFF - s.v * DAMP) * (dt / 4); if (paced) s.v = Math.max(-PACE, Math.min(PACE, s.v)); s.x += s.v * (dt / 4); }
+      if (!paced) s.x = Math.max(to - LAG, Math.min(to + LAG, s.x));
       if (Math.abs(to - s.x) < 0.0004 && Math.abs(s.v) < 0.004) { s.x = to; s.v = 0; } else busy = true;
       const p = Math.round(clamp(s.x) * 1e4) / 1e4;
       s.el.toggleAttribute('data-cerca', r.bottom > -innerHeight && r.top < innerHeight * 2); // solo entonces se reservan capas de memoria

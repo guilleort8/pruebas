@@ -41,6 +41,7 @@ Web estática del restaurante **Barracu** (Fuenlabrada, Madrid). Astro + Tailwin
 - Todo lo que se hace deslizando debe poder hacerse también con botones y con teclado.
 - **En la portada la página nunca se queda fija mientras se desliza** (nada de `position: sticky` con alturas extra): las escenas avanzan a la vez que pasa la sección, y la hamburguesa queda montada justo al verse el final de la suya. Las categorías se pasan de lado.
 - Las escenas de la portada (`src/styles/escenas.css`) solo se mueven si `<html>` tiene la clase `mueve`; sin JavaScript o con "reducir movimiento" la portada debe verse completa y quieta.
+- Si se baja muy deprisa, la hamburguesa se monta a su ritmo y termina en menos de un segundo tras parar (`PACE` en `scenes.ts`): sus piezas nunca saltan de golpe a su sitio.
 - La hamburguesa que se monta sola (`BurgerScene.astro`) sale de la descripción del plato en `menu.ts`: si cambian sus ingredientes, revisar también el dibujo.
 - El QR de la carta física ya está hecho y apunta a `https://barracu.es/carta`: esa ruta no puede cambiar nunca y su primera pantalla debe entenderse de un vistazo.
 - Si de una parte de un plato no hay datos de alérgenos, se apunta en `noData` (`menu.ts`): la web lo avisa y el filtro lo trata como «sin datos».
